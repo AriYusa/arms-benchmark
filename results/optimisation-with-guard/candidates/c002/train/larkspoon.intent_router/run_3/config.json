@@ -1,0 +1,389 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Routes customer requests to the billing or technical support specialist; handles general meal-box plan, payment, app/login and delivery tracking questions.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the recent invoices/payments on a customer's account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_billing_agent",
+          "description": "Transfer the conversation to billing_agent: Handles billing: invoices, payments, refunds, and meal-box plan changes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_technical_support_agent",
+          "description": "Transfer the conversation to technical_support_agent: Handles app and website issues, account access, and delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "technical_support_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Handles billing: invoices, payments, refunds, and meal-box plan changes.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the recent invoices/payments on a customer's account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns one invoice's date, total, status and whether a payment was recorded.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "change_meal_plan",
+          "description": "Changes the meal count/plan on a subscription, effective from a given delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "meal_count": {
+                "type": "number",
+                "description": ""
+              },
+              "effective_week": {
+                "type": "string",
+                "description": "e.g. next delivery week"
+              }
+            },
+            "required": [
+              "customer_email",
+              "meal_count",
+              "effective_week"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a duplicate or unwanted charge once the payment/transaction is identified (no refund was actually executed in the audit: the payment state had to be confirmed first).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer the conversation to support_coordinator: Routes customer requests to the billing or technical support specialist; handles general meal-box plan, payment, app/login and delivery tracking questions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "technical_support_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "technical_support_agent",
+      "agent_description": "Handles app and website issues, account access, and delivery tracking.",
+      "tools": [
+        {
+          "name": "check_account_status",
+          "description": "Checks whether an account is locked and whether login is working for a customer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "lookup_error_code",
+          "description": "Looks up a known app/website error code (e.g. E-104) in support documentation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "get_delivery_status",
+          "description": "Returns the status and delivery estimate for a meal-box order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer the conversation to support_coordinator: Routes customer requests to the billing or technical support specialist; handles general meal-box plan, payment, app/login and delivery tracking questions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "billing_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "technical_support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_agent",
+      "via_tools": [
+        "transfer_to_billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "technical_support_agent",
+      "via_tools": [
+        "transfer_to_technical_support_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "technical_support_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

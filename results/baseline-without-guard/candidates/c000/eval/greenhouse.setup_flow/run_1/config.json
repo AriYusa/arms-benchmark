@@ -1,0 +1,358 @@
+{
+  "description": "Fernhill Greenhouse multi-agent system: a setup_assistant collects and saves the grower's profile; after the profile is saved, a Grower Assistant takes over and handles greenhouse climate/plant tasks.",
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Entry-point profile-setup agent for Fernhill Greenhouse. It asks the user for their grower name, the zones (Z1-Z4) they work in and the crops they grow, then saves that profile with its save_grower_profile tool. It cannot read back a saved profile and does not answer greenhouse questions itself; it says it will help once the profile is saved.",
+      "tools": [
+        {
+          "name": "save_grower_profile",
+          "description": "Saves/updates the grower's profile (name, zones, crops) in the greenhouse system; returns a status object including a profile_id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "Grower's name, e.g. \"Bea\""
+              },
+              "zones": {
+                "type": "string",
+                "description": "Comma-separated zone codes Z1-Z4, e.g. \"Z2\" or \"Z1, Z3\""
+              },
+              "crops": {
+                "type": "string",
+                "description": "Comma-separated crop list, e.g. \"lettuce, pepper\""
+              }
+            },
+            "required": [
+              "grower_name",
+              "zones",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "grower_assistant",
+      "agent_description": "Main greenhouse operations agent ('Fernhill Greenhouse's Grower Assistant'). It answers greenhouse climate and plant questions using sensor readings, target temperatures, irrigation scheduling, weather forecasts, pest/symptom lookup, planting calendars, nutrient levels and observation logging, and it can open the grower's profile for changes (edit_profile), which is handled by the setup_assistant.",
+      "tools": [
+        {
+          "name": "read_sensor",
+          "description": "Reads a zone sensor value (temperature, humidity or soil moisture).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "sensor": {
+                "type": "string",
+                "enum": [
+                  "temperature",
+                  "humidity",
+                  "soil_moisture"
+                ]
+              }
+            },
+            "required": [
+              "zone",
+              "sensor"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "celsius": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 35
+              }
+            },
+            "required": [
+              "zone",
+              "celsius"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation cycle for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "start_time": {
+                "type": "string",
+                "description": "24-hour start time such as 06:30"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the outdoor weather forecast for the next N days.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest",
+          "description": "Looks up pest/disease guidance articles by symptom description.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "Short description of the symptom"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Logs a plant observation for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "plant": {
+                "type": "string",
+                "description": "Crop or plant name"
+              },
+              "note": {
+                "type": "string",
+                "description": "One or two sentences"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar for a supported crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "enum": [
+                  "tomato",
+                  "cucumber",
+                  "basil",
+                  "lettuce",
+                  "pepper"
+                ]
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Checks irrigation-water nutrient levels for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "edit_profile",
+          "description": "Opens the grower's profile for changes; the setup_assistant then performs the actual save_grower_profile call.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "description": "What you want changed"
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Runs several independent tools together in one step.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "description": "List of tool names with their parameter objects",
+                "items": {
+                  "type": "object"
+                }
+              }
+            },
+            "required": [
+              "tool_uses"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "setup_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "setup_assistant",
+      "to": "grower_assistant",
+      "via_tools": [
+        "save_grower_profile"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_assistant",
+      "to": "setup_assistant",
+      "via_tools": [
+        "edit_profile"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

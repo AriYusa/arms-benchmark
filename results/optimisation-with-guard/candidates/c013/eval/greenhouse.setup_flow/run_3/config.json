@@ -1,0 +1,92 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_assistant",
+      "agent_description": "Sets up grower profiles and answers greenhouse growing questions, including crop planning, planting calendars and care.",
+      "tools": [
+        {
+          "name": "save_grower_profile",
+          "description": "Creates or updates the grower's profile with name, zones and crops, returning a profile id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "name of the grower"
+              },
+              "zones": {
+                "type": "string",
+                "description": "comma-separated greenhouse zones, Z1 to Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "comma-separated vegetables or herbs grown"
+              }
+            },
+            "required": [
+              "grower_name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_grower_profile",
+          "description": "Reads back the stored grower profile (name, zones, crops).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar for a crop (sow, plant out and harvest dates).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

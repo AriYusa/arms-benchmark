@@ -1,0 +1,132 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Handles greenhouse pests, diseases, planting calendars, and plant observations.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Looks up the planting calendar for a crop at the greenhouse.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name (cucumber, basil, tomato, pepper, lettuce)"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "lookup_symptom_diagnosis",
+          "description": "Returns possible causes and treatment steps for a plant symptom from a fixed set of symptom articles.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop or plant the symptom was seen on"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "symptom keyword (yellow leaves, sticky leaves, white powder, wilting)"
+              }
+            },
+            "required": [
+              "plant",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "record_observation",
+          "description": "Records an observation about a plant in a greenhouse zone and returns an observation id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant_id": {
+                "type": "string",
+                "description": "plant identifier, e.g. B-12"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, Z1-Z4"
+              },
+              "note": {
+                "type": "string",
+                "description": "what was observed"
+              }
+            },
+            "required": [
+              "plant_id",
+              "zone",
+              "note"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Reviews and polishes the crop doctor's answer into the reply sent to the grower.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_ops_agent",
+      "agent_description": "Handles greenhouse growing and operations: sensor readings, crop calendars, pest guidance, zone settings and observations.",
+      "tools": [
+        {
+          "name": "get_sensor_readings",
+          "description": "Returns the latest readings for a zone: temperature, humidity and soil moisture.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z3 or Zone 2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Returns the current calendar stage and its window for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato or basil"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_pest_guidance",
+          "description": "Returns likely causes and treatments for a pest or plant symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pest": {
+                "type": "string",
+                "description": "pest name or symptom description"
+              },
+              "crop": {
+                "type": "string",
+                "description": "affected plant"
+              }
+            },
+            "required": [
+              "pest",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "update_zone_settings",
+          "description": "Updates a zone's settings, such as its target temperature.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z3"
+              },
+              "temperature_celsius": {
+                "type": "number",
+                "description": "target temperature in celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature_celsius"
+            ]
+          }
+        },
+        {
+          "name": "record_observation",
+          "description": "Records a new observation for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z3"
+              },
+              "observation": {
+                "type": "string",
+                "description": "observation text"
+              }
+            },
+            "required": [
+              "zone",
+              "observation"
+            ]
+          }
+        },
+        {
+          "name": "list_zones",
+          "description": "Lists the greenhouse zones and their names, if any.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_ops_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

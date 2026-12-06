@@ -1,0 +1,346 @@
+{
+  "agents": [
+    {
+      "agent_name": "financial_coordinator",
+      "agent_description": "Guides a step-by-step educational analysis of a market ticker: gathers market data, explores trading strategies, outlines an execution plan and assesses risks.",
+      "tools": [
+        {
+          "name": "data_agent",
+          "description": "Ask data_agent: Handles market data lookups: latest available price, daily change and trading volume for a ticker.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "trading_agent",
+          "description": "Ask trading_agent: Explores trading strategies for a ticker based on risk attitude and time horizon, with entry, exit and stop-loss levels.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "risk_agent",
+          "description": "Ask risk_agent: Assesses the main risks of holding a position given risk attitude and time horizon.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "execution_agent",
+          "description": "Ask execution_agent: Outlines a broker-neutral execution plan from the strategy ideas.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "data_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "trading_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "risk_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "execution_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "data_agent",
+      "agent_description": "Handles market data lookups: latest available price, daily change and trading volume for a ticker.",
+      "tools": [
+        {
+          "name": "get_market_data",
+          "description": "Returns end-of-day price, daily change and trading volume for a ticker.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "ticker": {
+                "type": "string",
+                "description": "stock ticker symbol"
+              }
+            },
+            "required": [
+              "ticker"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "trading_agent",
+      "agent_description": "Explores trading strategies for a ticker based on risk attitude and time horizon, with entry, exit and stop-loss levels.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "risk_agent",
+      "agent_description": "Assesses the main risks of holding a position given risk attitude and time horizon.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "execution_agent",
+      "agent_description": "Outlines a broker-neutral execution plan from the strategy ideas.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "data_agent",
+      "via_tools": [
+        "data_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "data_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "trading_agent",
+      "via_tools": [
+        "trading_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "trading_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "risk_agent",
+      "via_tools": [
+        "risk_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "risk_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "execution_agent",
+      "via_tools": [
+        "execution_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "execution_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

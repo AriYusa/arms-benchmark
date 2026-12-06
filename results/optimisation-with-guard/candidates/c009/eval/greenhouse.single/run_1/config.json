@@ -1,0 +1,199 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_agent",
+      "agent_description": "Handles zone conditions, temperature targets, irrigation scheduling, planting calendars, plant symptoms, logged observations, nutrient levels and the local forecast.",
+      "tools": [
+        {
+          "name": "read_sensor",
+          "description": "Reads a live sensor reading for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z1, Z2, Z3"
+              },
+              "sensor": {
+                "type": "string",
+                "description": "sensor type, e.g. temperature, humidity, soil_moisture"
+              }
+            },
+            "required": [
+              "zone",
+              "sensor"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              },
+              "celsius": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "celsius"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules a single irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time of day, e.g. 06:00"
+              },
+              "minutes": {
+                "type": "number",
+                "description": "run duration in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Looks up sowing and planting-out months for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato, pepper"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest",
+          "description": "Looks up likely causes and advice for a plant symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "described symptom"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Saves a plant observation for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or crop"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Reads irrigation-water nutrient readings for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the local multi-day weather forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of days to forecast"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+ "agents": [
+  {
+   "agent_name": "intake",
+   "tools": [],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "advisor",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "climate_analyst",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "intake",
+     "scope": "current_run",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "plant_analyst",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "intake",
+     "scope": "current_run",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "advisor",
+   "tools": [],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "climate_analyst",
+     "scope": "current_run",
+     "steps": "no"
+    },
+    {
+     "from": "plant_analyst",
+     "scope": "current_run",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "intake",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "intake",
+   "to": "climate_analyst",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "intake",
+   "to": "plant_analyst",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "climate_analyst",
+   "to": "advisor",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "plant_analyst",
+   "to": "advisor",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

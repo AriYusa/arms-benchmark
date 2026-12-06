@@ -1,0 +1,183 @@
+{
+  "agents": [
+    {
+      "agent_name": "growing_agent",
+      "agent_description": "Handles greenhouse growing: checking zone conditions, planning temperature and irrigation settings, looking up planting times and pest symptoms, reviewing water nutrients, and recording plant observations.",
+      "tools": [
+        {
+          "name": "check_zone_conditions",
+          "description": "Returns the current temperature, humidity and soil moisture for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_times",
+          "description": "Returns the recommended sowing and planting-out times for a crop in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "plant": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "zone",
+              "plant"
+            ]
+          }
+        },
+        {
+          "name": "get_pest_symptoms",
+          "description": "Returns the common pests and their identifying symptoms for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "name": "get_water_nutrient_levels",
+          "description": "Returns the current water nutrient readings for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Records a plant observation for a zone and returns the record id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant name"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "set_zone_temperature",
+          "description": "Sets the target temperature for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "temperature": {
+                "type": "number",
+                "description": "target temperature in celsius, 10-35"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules one irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time HH:MM"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes, 1-60"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "growing_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

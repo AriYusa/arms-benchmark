@@ -1,0 +1,183 @@
+{
+  "score": {
+    "aggregated_score": 0.547,
+    "parts": {
+      "agents": 0.75,
+      "edges": 0.0,
+      "tools": 1.0,
+      "node_properties": 0.75,
+      "edge_properties": 0.0,
+      "params": 0.854
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.75,
+      "recall": 0.75,
+      "matched": [
+        "climate_keeper",
+        "crop_doctor",
+        "water_planner"
+      ],
+      "extra": [
+        "triage_router"
+      ],
+      "missed": [
+        "concierge"
+      ],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": 0.581
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> triage_router",
+        "triage_router -> climate_keeper",
+        "triage_router -> crop_doctor",
+        "triage_router -> water_planner",
+        "climate_keeper -> crop_doctor",
+        "climate_keeper -> water_planner",
+        "crop_doctor -> climate_keeper",
+        "crop_doctor -> water_planner",
+        "water_planner -> crop_doctor",
+        "water_planner -> climate_keeper"
+      ],
+      "missed": [
+        "start -> concierge",
+        "concierge -> climate_keeper",
+        "climate_keeper -> concierge",
+        "concierge -> crop_doctor",
+        "crop_doctor -> concierge",
+        "concierge -> water_planner",
+        "water_planner -> concierge"
+      ]
+    },
+    "tools": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_on_matched_agents": 1.0,
+      "f1_on_any_agent": 1.0,
+      "extra": [],
+      "missed": [],
+      "f1_per_matched_agent": {
+        "climate_keeper": 1.0,
+        "crop_doctor": 1.0,
+        "water_planner": 1.0
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": 1.0,
+      "description_similarity_on_matched_tools": 0.813
+    },
+    "node_properties": {
+      "precision": 0.75,
+      "recall": 0.75,
+      "per_property": {
+        "target_origin": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 9,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": 1.0,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 9,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 6,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.854,
+      "recall": 0.854,
+      "f1_per_matched_tool": {
+        "climate_keeper.get_weather_forecast": 1.0,
+        "climate_keeper.read_sensor": 0.5,
+        "climate_keeper.set_target_temperature": 1.0,
+        "crop_doctor.get_planting_calendar": 1.0,
+        "crop_doctor.log_observation": 0.667,
+        "crop_doctor.lookup_pest": 0.667,
+        "water_planner.check_nutrient_levels": 1.0,
+        "water_planner.schedule_irrigation": 1.0
+      }
+    },
+    "near_misses": []
+  }
+}

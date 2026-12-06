@@ -1,0 +1,89 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles greenhouse temperatures and weather, crop health and planting, and irrigation and nutrient questions across zones Z1 to Z4.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Gets the latest sensor readings (temperature, humidity, soil moisture) for one zone or for all monitored zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id (Z1, Z2, Z3, Z4); omit or 'all' to list every zone"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the greenhouse-site weather forecast for the next one or more days.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of forecast days (1 or 3)"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_readings",
+          "description": "Gets irrigation water-quality readings for a zone (pH, EC, nitrogen, potassium).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id (Z1, Z2, Z3, Z4)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

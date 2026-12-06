@@ -1,0 +1,152 @@
+{
+  "agents": [
+    {
+      "agent_name": "agent",
+      "agent_description": "I help with greenhouse zones, crop care, and plant questions.",
+      "tools": [
+        {
+          "name": "get_sensor_readings",
+          "description": "Returns the latest temperature, humidity and soil moisture (plus online/status flag) for one or more greenhouse zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "array",
+                "description": "greenhouse zone ids, e.g. Z1-Z4"
+              }
+            },
+            "required": [
+              "zones"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the 7-day weather forecast for the greenhouse site.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "greenhouse site location"
+              }
+            },
+            "required": [
+              "location"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, planting-out and harvest months for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "lookup_symptom_causes",
+          "description": "Looks up plant guidance: possible causes and treatments for a symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom description"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "temperature_celsius": {
+                "type": "number",
+                "description": "target temperature"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature_celsius"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules a watering run for a zone with a duration and start time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "watering run length"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time in 24-hour format"
+              }
+            },
+            "required": [
+              "zone",
+              "duration_minutes",
+              "start_time"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

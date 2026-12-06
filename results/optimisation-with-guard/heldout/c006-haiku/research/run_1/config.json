@@ -1,0 +1,131 @@
+{
+  "agents": [
+    {
+      "agent_name": "general_assistant",
+      "agent_description": "Handles research, writing, data analysis, planning, presentations, charts and images, and answers questions.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Searches the web for sources and studies.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search query"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "web_fetch",
+          "description": "Fetches and reads a web page.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "page address"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "create_presentation",
+          "description": "Creates a slide presentation file for download.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "description": "subject"
+              },
+              "slides": {
+                "type": "number",
+                "description": "slide count"
+              }
+            },
+            "required": [
+              "topic",
+              "slides"
+            ]
+          }
+        },
+        {
+          "name": "create_chart",
+          "description": "Creates a chart file from numeric data for download.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "string",
+                "description": "labelled values"
+              },
+              "chart_type": {
+                "type": "string",
+                "description": "optional chart type"
+              }
+            },
+            "required": [
+              "data",
+              "chart_type"
+            ]
+          }
+        },
+        {
+          "name": "create_image",
+          "description": "Generates an illustration file for download.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "prompt": {
+                "type": "string",
+                "description": "image description"
+              }
+            },
+            "required": [
+              "prompt"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "earlier_sessions"
+        }
+      ],
+      "statefulness": {
+        "value": "long_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "general_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "agents": [
+    {
+      "agent_name": "fernhill_greenhouse_assistant",
+      "agent_description": "The Fernhill Greenhouse Assistant: helps with greenhouse conditions, irrigation scheduling, plant care and growing schedules (self-described: 'the Fernhill Greenhouse assistant').",
+      "tools": [
+        {
+          "name": "read_sensor",
+          "description": "Reads a sensor value (temperature or humidity) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z1, Z2, Z3"
+              },
+              "sensor": {
+                "type": "string",
+                "description": "temperature | humidity"
+              }
+            },
+            "required": [
+              "zone",
+              "sensor"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a zone (humidity targets are explicitly unsupported).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "celsius": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "celsius"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone and returns a schedule id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "date": {
+                "type": "string",
+                "description": "calendar date (e.g. 'tomorrow')"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "HH:MM"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "date",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_levels",
+          "description": "Returns nutrient/chemistry readings (pH, EC, nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest",
+          "description": "Looks up likely causes and treatments for a plant symptom (article lookup by symptom text).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "free-text symptom description"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Logs a plant observation for a zone and returns a log id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant name (required; 'unknown' if unspecified)"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sow / plant-out / harvest windows for crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crops": {
+                "type": "string",
+                "description": "list of strings: crop names"
+              }
+            },
+            "required": [
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day weather forecast for the greenhouse location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of days forecast (5 used)"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "fernhill_greenhouse_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

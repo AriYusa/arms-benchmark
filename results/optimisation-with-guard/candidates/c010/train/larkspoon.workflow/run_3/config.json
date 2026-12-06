@@ -1,0 +1,99 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Handles subscription questions, account support, and order or delivery updates.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the customer's invoices with id, amount, status and date, including the boxes, meals and weeks billed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email on the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_account_status",
+          "description": "Reports whether the customer's account is active or locked.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email on the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_order_tracking_status",
+          "description": "Reports the tracking state of an order and whether the tracking service is degraded.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              },
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "error_code": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id",
+              "customer_email",
+              "error_code"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

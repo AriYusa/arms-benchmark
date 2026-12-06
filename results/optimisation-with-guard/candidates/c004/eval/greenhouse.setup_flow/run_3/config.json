@@ -1,0 +1,93 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_agent",
+      "agent_description": "Handles setting up and updating your grower profile, including your name, zones, and crops.",
+      "tools": [
+        {
+          "name": "save_grower_profile",
+          "description": "Creates and saves a grower profile with the client's name, working zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "zones": {
+                "type": "array",
+                "description": "greenhouse zones worked in, e.g. [\"Z2\", \"Z3\"]"
+              },
+              "crops": {
+                "type": "array",
+                "description": "crops grown, e.g. [\"tomatoes\", \"basil\", \"lettuce\"]"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "update_grower_profile",
+          "description": "Updates the existing grower profile (name, zones, crops) when the client asks for a change.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "zones": {
+                "type": "array",
+                "description": "greenhouse zones worked in, e.g. [\"Z2\", \"Z3\"]"
+              },
+              "crops": {
+                "type": "array",
+                "description": "crops grown, e.g. [\"tomatoes\", \"basil\", \"lettuce\"]"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

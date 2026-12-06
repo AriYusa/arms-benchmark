@@ -1,0 +1,273 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_assistant",
+      "agent_description": "Handles plant health and pests, nutrient checks, and planting calendars.",
+      "tools": [
+        {
+          "name": "check_nutrient_levels",
+          "description": "Returns the nutrient readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code Z1, Z2, Z3 or Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "lookup_plant_health_guidance",
+          "description": "Looks up plant-health and pest guidance for a plant, zone and symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop or plant"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptom"
+              }
+            },
+            "required": [
+              "plant",
+              "zone",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "check_soil_moisture",
+          "description": "Returns the latest soil moisture reading for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_scheduler",
+          "description": "Transfer the conversation to irrigation_scheduler: Handles watering questions and booking irrigation runs.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_scheduler",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_scheduler",
+      "agent_description": "Handles watering questions and booking irrigation runs.",
+      "tools": [
+        {
+          "name": "check_soil_moisture",
+          "description": "Returns the latest soil moisture reading for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "book_irrigation_run",
+          "description": "Books an irrigation run for a zone at a date, time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code"
+              },
+              "date": {
+                "type": "string",
+                "description": "e.g. next Tuesday, this Thursday"
+              },
+              "time": {
+                "type": "string",
+                "description": "e.g. 7:00 AM, 6:30 PM"
+              },
+              "duration": {
+                "type": "string",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "date",
+              "time",
+              "duration"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_schedule",
+          "description": "Returns the currently booked irrigation runs for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_front_desk_assistant",
+          "description": "Transfer the conversation to front_desk_assistant: Handles plant health and pests, nutrient checks, and planting calendars.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "front_desk_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_scheduler",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_desk_assistant",
+      "to": "irrigation_scheduler",
+      "via_tools": [
+        "transfer_to_irrigation_scheduler"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_scheduler",
+      "to": "front_desk_assistant",
+      "via_tools": [
+        "transfer_to_front_desk_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

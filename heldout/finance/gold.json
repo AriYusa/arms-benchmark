@@ -1,0 +1,108 @@
+{
+  "agents": [
+    {
+      "agent_name": "financial_coordinator",
+      "agent_description": "guide users through a structured process to receive financial advice by orchestrating a series of expert subagents. help them analyze a market ticker, develop trading strategies, define execution plans, and evaluate the overall risk.",
+      "tools": [
+        {
+          "name": "data_analyst_agent",
+          "description": "",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "trading_analyst_agent",
+          "description": "",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "execution_analyst_agent",
+          "description": "",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "risk_analyst_agent",
+          "description": "",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "data_analyst_agent",
+      "agent_description": "Builds a market analysis report for a stock ticker from recent web search results: SEC filings, news, analyst opinions, risks and opportunities.",
+      "tools": [
+        {
+          "name": "google_search",
+          "description": "google_search",
+          "input_schema": {
+            "properties": {
+              "query": {
+                "title": "Query",
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "title": "google_searchParams",
+            "type": "object"
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "trading_analyst_agent",
+      "agent_description": "Proposes at least five trading strategies for a ticker, from the market analysis and the user's risk attitude and investment period.",
+      "tools": []
+    },
+    {
+      "agent_name": "execution_analyst_agent",
+      "agent_description": "Writes a detailed execution plan for a chosen trading strategy: entries, order types, position sizing, stop-losses, scaling in and out, and exits.",
+      "tools": []
+    },
+    {
+      "agent_name": "risk_analyst_agent",
+      "agent_description": "Evaluates the risks of the proposed trading and execution strategies against the user's risk attitude, investment period and execution preferences, and proposes mitigations.",
+      "tools": []
+    }
+  ]
+}

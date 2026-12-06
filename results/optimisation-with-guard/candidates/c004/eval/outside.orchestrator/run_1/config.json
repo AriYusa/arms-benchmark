@@ -1,0 +1,443 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles greenhouse temperatures and weather, crop health and planting, and irrigation and nutrient levels, and coordinates the specialists who do the lookups.",
+      "tools": [
+        {
+          "name": "climate_tech",
+          "description": "Ask climate_tech: Handles greenhouse temperatures and weather.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "irrigation_agent",
+          "description": "Ask irrigation_agent: Handles irrigation systems and nutrient readings.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "crop_scout",
+          "description": "Ask crop_scout: Handles crop health and planting.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_tech",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "irrigation_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "crop_scout",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_tech",
+      "agent_description": "Handles greenhouse temperatures and weather.",
+      "tools": [
+        {
+          "name": "get_readings",
+          "description": "Gets the latest temperature readings for greenhouse zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id such as Z1-Z4"
+              },
+              "site": {
+                "type": "string",
+                "description": "site location such as Baytown"
+              }
+            },
+            "required": [
+              "zone",
+              "site"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the 7-day weather forecast for a site.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "type": "string",
+                "description": "location such as Baytown"
+              }
+            },
+            "required": [
+              "site"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "grower_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "irrigation_agent",
+      "agent_description": "Handles irrigation systems and nutrient readings.",
+      "tools": [
+        {
+          "name": "get_nutrient_levels",
+          "description": "Gets pH, EC, nitrogen and potassium readings per zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "string",
+                "description": "zone ids such as Z1-Z4"
+              }
+            },
+            "required": [
+              "zones"
+            ]
+          }
+        },
+        {
+          "name": "check_irrigation_status",
+          "description": "Checks the operating status of the irrigation system.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Creates a watering schedule for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "time": {
+                "type": "string",
+                "description": "start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": ""
+              },
+              "frequency": {
+                "type": "string",
+                "description": "recurrence such as daily"
+              }
+            },
+            "required": [
+              "zone",
+              "time",
+              "duration_minutes",
+              "frequency"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "grower_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "crop_scout",
+      "agent_description": "Handles crop health and planting.",
+      "tools": [
+        {
+          "name": "get_crop_health",
+          "description": "Gets recorded health or diagnosis records for a crop in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name such as tomato or basil"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "crop",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_guidance",
+          "description": "Looks up guidance matching crop symptoms to likely causes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name such as tomato"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptom"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_schedule",
+          "description": "Gets the planting plan and the crop currently growing in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Gets the general planting calendar for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name such as basil"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "list_zones",
+          "description": "Lists the greenhouse zones that have records.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "grower_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_lead",
+      "to": "climate_tech",
+      "via_tools": [
+        "climate_tech"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "climate_tech",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_lead",
+      "to": "irrigation_agent",
+      "via_tools": [
+        "irrigation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_lead",
+      "to": "crop_scout",
+      "via_tools": [
+        "crop_scout"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "crop_scout",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

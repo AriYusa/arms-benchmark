@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/google/adk-samples",
+  "commit": "e05958ea5c6577c84e04c0f5063fe1e8544f5b00",
+  "subdir": "contrib/python/financial-advisor",
+  "start": "the sample's FastAPI app via heldout/finance adapter"
+}

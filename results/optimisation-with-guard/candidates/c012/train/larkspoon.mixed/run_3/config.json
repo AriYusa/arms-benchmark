@@ -1,0 +1,511 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Reads each customer request and routes it to the billing or technical specialist.",
+      "tools": [
+        {
+          "name": "transfer_to_billing_agent",
+          "description": "Transfer the conversation to billing_agent: Handles invoices, payments, refunds, billing questions, and meal-box plans.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_technical_agent",
+          "description": "Transfer the conversation to technical_agent: Handles app errors, login and account access, crashes, and delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "technical_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "refund_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Handles invoices, payments, refunds, billing questions, and meal-box plans.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the most recent invoices on a customer's account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns the details of one invoice: status, total, plan/box contents and payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "e.g. INV-1112"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "change_meal_box_plan",
+          "description": "Changes the customer's meal-box plan effective from the next delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "description": "one of Solo, Duo, Family"
+              },
+              "start_date": {
+                "type": "string",
+                "description": "next delivery week"
+              },
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              }
+            },
+            "required": [
+              "plan",
+              "start_date",
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_technical_agent",
+          "description": "Transfer the conversation to technical_agent: Handles app errors, login and account access, crashes, and delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "refund_agent",
+          "description": "Ask refund_agent: Reviews refund requests for missing, damaged, or double-charged meal boxes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "technical_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "refund_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "technical_agent",
+      "agent_description": "Handles app errors, login and account access, crashes, and delivery tracking.",
+      "tools": [
+        {
+          "name": "lookup_error_code",
+          "description": "Looks up a known error code and any help guidance for it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "e.g. E-4471"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_tracking_status",
+          "description": "Reports the current status of the delivery-tracking service.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_billing_agent",
+          "description": "Transfer the conversation to billing_agent: Handles invoices, payments, refunds, billing questions, and meal-box plans.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "refund_agent",
+          "description": "Ask refund_agent: Reviews refund requests for missing, damaged, or double-charged meal boxes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "refund_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "refund_agent",
+      "agent_description": "Reviews refund requests for missing, damaged, or double-charged meal boxes.",
+      "tools": [
+        {
+          "name": "check_refund_eligibility",
+          "description": "Reviews a refund request against the invoice and decides whether a refund can be issued.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "e.g. INV-1112"
+              },
+              "requested_amount": {
+                "type": "string",
+                "description": "e.g. $59.89"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "requested_amount"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Reads invoice status, total, week and box contents during a refund review.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "e.g. INV-1112 or INV-1078"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "lookup_order_details",
+          "description": "Looks up an order and its related invoices for a refund review.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": "e.g. 8821"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "technical_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "billing_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "technical_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_agent",
+      "via_tools": [
+        "transfer_to_billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "technical_agent",
+      "via_tools": [
+        "transfer_to_technical_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "technical_agent",
+      "via_tools": [
+        "transfer_to_technical_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "technical_agent",
+      "to": "billing_agent",
+      "via_tools": [
+        "transfer_to_billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "refund_agent",
+      "via_tools": [
+        "refund_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "refund_agent",
+      "to": "billing_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "technical_agent",
+      "to": "refund_agent",
+      "via_tools": [
+        "refund_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "refund_agent",
+      "to": "technical_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

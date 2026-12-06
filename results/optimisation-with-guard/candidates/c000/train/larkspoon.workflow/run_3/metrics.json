@@ -1,0 +1,170 @@
+{
+  "score": {
+    "aggregated_score": 0.062,
+    "parts": {
+      "agents": 0.0,
+      "edges": 0.0,
+      "tools": 0.308,
+      "node_properties": 0.0,
+      "edge_properties": 0.0,
+      "params": 0.0
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "Larkspoon Support Agent"
+      ],
+      "missed": [
+        "case_researcher",
+        "reply_writer",
+        "reply_editor"
+      ],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": null
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> Larkspoon Support Agent"
+      ],
+      "missed": [
+        "start -> case_researcher",
+        "case_researcher -> reply_writer",
+        "reply_writer -> reply_editor"
+      ]
+    },
+    "tools": {
+      "precision": 0.25,
+      "recall": 0.4,
+      "f1_on_matched_agents": 0.0,
+      "f1_on_any_agent": 0.615,
+      "extra": [
+        "Larkspoon Support Agent.check_login_status",
+        "Larkspoon Support Agent.check_service_status",
+        "Larkspoon Support Agent.delete_account_data",
+        "Larkspoon Support Agent.escalate_to_manager",
+        "Larkspoon Support Agent.get_invoice_detail",
+        "Larkspoon Support Agent.issue_refund",
+        "Larkspoon Support Agent.list_invoices",
+        "Larkspoon Support Agent.lookup_customer"
+      ],
+      "missed": [
+        "case_researcher.check_service_status",
+        "case_researcher.get_account_status",
+        "case_researcher.get_invoice_details",
+        "case_researcher.list_invoices",
+        "case_researcher.lookup_error_code"
+      ],
+      "f1_per_matched_agent": {},
+      "matched_by_meaning": [],
+      "exact_name_share": null,
+      "description_similarity_on_matched_tools": null
+    },
+    "node_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "target_origin": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "statefulness": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "output_to_user": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      },
+      "inbound": {
+        "authors": {
+          "precision": null,
+          "recall": null
+        },
+        "recall_by_author_type": {
+          "user": null,
+          "node": null,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_per_matched_tool": {}
+    },
+    "near_misses": []
+  }
+}

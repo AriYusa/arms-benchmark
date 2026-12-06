@@ -1,0 +1,205 @@
+{
+  "agents": [
+    {
+      "agent_name": "profile_setup_agent",
+      "agent_description": "Sets up and updates greenhouse grower profiles: name, zones worked, and crops grown.",
+      "tools": [
+        {
+          "name": "setup_grower_profile",
+          "description": "Creates a grower profile with name, zones and crops and returns the saved profile id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "name of the grower"
+              },
+              "zones": {
+                "type": "string",
+                "description": "greenhouse zones worked, e.g. Z2, Z3"
+              },
+              "crops": {
+                "type": "string",
+                "description": "crops grown, e.g. tomatoes, basil"
+              }
+            },
+            "required": [
+              "grower_name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_profile_details",
+          "description": "Returns a grower profile's saved details and setup status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "name of the grower"
+              }
+            },
+            "required": [
+              "grower_name"
+            ]
+          }
+        },
+        {
+          "name": "update_grower_profile",
+          "description": "Updates an existing grower profile (display name, zones, crops added or removed).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "name of the grower"
+              },
+              "display_name": {
+                "type": "string",
+                "description": "new display name"
+              },
+              "crops_to_add": {
+                "type": "string",
+                "description": "crop to add, e.g. peppers"
+              },
+              "crops_to_remove": {
+                "type": "string",
+                "description": "crop to remove, e.g. lettuce"
+              },
+              "zones": {
+                "type": "string",
+                "description": "greenhouse zones worked, e.g. Z2, Z3"
+              }
+            },
+            "required": [
+              "grower_name",
+              "display_name",
+              "crops_to_add",
+              "crops_to_remove",
+              "zones"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_grower_agent",
+          "description": "Transfer the conversation to grower_agent: Continues grower assistance after profile setup, reporting saved grower profile records.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "grower_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "grower_agent",
+      "agent_description": "Continues grower assistance after profile setup, reporting saved grower profile records.",
+      "tools": [
+        {
+          "name": "get_profile_details",
+          "description": "Returns a saved grower profile record, including its profile id, zone and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "profile_id": {
+                "type": "string",
+                "description": "profile identifier, e.g. GP-38691"
+              }
+            },
+            "required": [
+              "profile_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "profile_setup_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "profile_setup_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "grower_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "profile_setup_agent",
+      "to": "grower_agent",
+      "via_tools": [
+        "transfer_to_grower_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

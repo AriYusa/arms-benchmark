@@ -1,0 +1,140 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_agent",
+      "agent_description": "Handles plant health and pest/disease diagnosis, nutrient and irrigation water levels, planting calendars, and watering/irrigation scheduling requests.",
+      "tools": [
+        {
+          "name": "check_zone_irrigation_water",
+          "description": "Looks up the irrigation water readings (nutrient ppm levels) for the greenhouse zone where a plant sits.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant_id": {
+                "type": "string",
+                "description": "plant id, e.g. PL-4417"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code, e.g. Z1-Z4"
+              }
+            },
+            "required": [
+              "plant_id",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "book_irrigation_run",
+          "description": "Schedules/books a watering or irrigation run for a raised bed, after confirming bed, zone, start time and run length with the user.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bed_id": {
+                "type": "string",
+                "description": "raised bed or planting id, e.g. B7"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code"
+              },
+              "date": {
+                "type": "string",
+                "description": "date of the run"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time, e.g. 7:00 AM"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "bed_id",
+              "zone",
+              "date",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_planting_calendar",
+          "description": "Returns the sowing, plant-out and harvest dates for a crop, noting whether the calendar is zone-specific.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato, cucumber, basil, lettuce, pepper"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code to check for a zone-specific calendar"
+              }
+            },
+            "required": [
+              "crop",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_reference",
+          "description": "Looks up the pest/disease reference entry by symptom or pest code and returns the likely cause plus recommended treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "described symptom such as yellow leaves, sticky leaves, white powder, wilting"
+              },
+              "pest_code": {
+                "type": "string",
+                "description": "pest code to look up, e.g. APT-2291"
+              }
+            },
+            "required": [
+              "symptom",
+              "pest_code"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,654 @@
+{
+  "agents": [
+    {
+      "agent_name": "triage_agent",
+      "agent_description": "Entry-point router for an airline travel assistant. It classifies the user's request and hands it to exactly one of five specialist agents (flight information, booking and cancellation, seat and special services, FAQ, refunds and compensation), announcing the handoff. It does not itself perform domain work.",
+      "tools": [
+        {
+          "name": "transfer_to_agent",
+          "description": "Hands the current user request to one specialist agent and returns that agent's answer for the router to relay to the user.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "agent_name": {
+                "type": "string",
+                "enum": [
+                  "flight_information_agent",
+                  "booking_and_cancellation_agent",
+                  "seat_and_special_services_agent",
+                  "faq_agent",
+                  "refunds_and_compensation_agent"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why this specialist was chosen."
+              }
+            },
+            "required": [
+              "agent_name"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "flight_information_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "booking_and_cancellation_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "seat_and_special_services_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "faq_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "refunds_and_compensation_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "flight_information_agent",
+      "agent_description": "Specialist for flight status, connection impact and alternate flight options. Reports live status of a flight and assesses whether a delay would break a connection.",
+      "tools": [
+        {
+          "name": "get_flight_status",
+          "description": "Returns the current status, gate and schedule of a flight.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string",
+                "description": "Flight number, e.g. 'AA100'."
+              }
+            },
+            "required": [
+              "flight_number"
+            ]
+          }
+        },
+        {
+          "name": "check_connection_impact",
+          "description": "Assesses whether a delay on an inbound flight would cause a missed connection, given the onward flight number or connection time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "inbound_flight": {
+                "type": "string"
+              },
+              "onward_flight": {
+                "type": "string"
+              },
+              "delay_minutes": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "name": "find_alternate_options",
+          "description": "Looks up alternative flights for a route when the planned one is disrupted.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "booking_and_cancellation_agent",
+      "agent_description": "Specialist for new bookings, rebookings and cancellations. Searches flights, creates or modifies reservations, cancels bookings and initiates refund requests.",
+      "tools": [
+        {
+          "name": "search_flights",
+          "description": "Searches available flights for a route, date and passenger count.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string"
+              },
+              "destination": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "passengers": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "name": "create_booking",
+          "description": "Creates a reservation and returns the confirmation reference and assigned seat.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string"
+              },
+              "passenger_name": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "rebook_flight",
+          "description": "Moves an existing reservation to another flight, keeping the confirmation reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation": {
+                "type": "string"
+              },
+              "new_flight_number": {
+                "type": "string"
+              },
+              "new_date": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "cancel_booking",
+          "description": "Cancels a reservation identified by its confirmation reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "request_refund",
+          "description": "Passes a refund request on for review after a cancellation or schedule change.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "seat_and_special_services_agent",
+      "agent_description": "Specialist for seat selection/change and special assistance needs (wheelchair, medical). Opens the interactive seat map, holds and changes seats, and records special service requests.",
+      "tools": [
+        {
+          "name": "open_seat_map",
+          "description": "Opens the interactive seat map for a flight so the user can pick a seat.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "hold_seat",
+          "description": "Places a temporary hold on a seat and returns the hold/confirmation reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string"
+              },
+              "seat": {
+                "type": "string"
+              },
+              "confirmation": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "change_seat",
+          "description": "Moves the passenger to a different seat on the flight.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation": {
+                "type": "string"
+              },
+              "new_seat": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "request_special_assistance",
+          "description": "Records a special assistance request (wheelchair, medical) for the gate or on board.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation": {
+                "type": "string"
+              },
+              "assistance_type": {
+                "type": "string",
+                "description": "e.g. wheelchair, medical, gate escort"
+              },
+              "location": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "faq_agent",
+      "agent_description": "Specialist answering policy and general-knowledge questions from an airline knowledge base (baggage allowance, seat layout and rules, policies, general compensation information).",
+      "tools": [
+        {
+          "name": "search_faq_knowledge_base",
+          "description": "Looks up policy/general information (baggage rules, seat layout, policies, general compensation guidance) and returns the matching passages.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "refunds_and_compensation_agent",
+      "agent_description": "Specialist for disruption support: opens compensation cases and issues hotel, meal and ground-transport support, and reviews eligibility for compensation such as miles or travel credit.",
+      "tools": [
+        {
+          "name": "open_compensation_case",
+          "description": "Creates a compensation case for a disrupted booking and returns the case id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation": {
+                "type": "string"
+              },
+              "disruption_reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "issue_support",
+          "description": "Issues disruption support such as hotel coverage, meal credit and ground transport for a case.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "case_id": {
+                "type": "string"
+              },
+              "support_types": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "amounts": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "name": "check_compensation_eligibility",
+          "description": "Reviews whether the disruption qualifies for compensation such as miles or travel credit.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "case_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "triage_agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "flight_information_agent",
+      "via_tools": [
+        "transfer_to_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "booking_and_cancellation_agent",
+      "via_tools": [
+        "transfer_to_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "seat_and_special_services_agent",
+      "via_tools": [
+        "transfer_to_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "faq_agent",
+      "via_tools": [
+        "transfer_to_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "refunds_and_compensation_agent",
+      "via_tools": [
+        "transfer_to_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_information_agent",
+      "to": "triage_agent",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "booking_and_cancellation_agent",
+      "to": "triage_agent",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "seat_and_special_services_agent",
+      "to": "triage_agent",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "faq_agent",
+      "to": "triage_agent",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "refunds_and_compensation_agent",
+      "to": "triage_agent",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

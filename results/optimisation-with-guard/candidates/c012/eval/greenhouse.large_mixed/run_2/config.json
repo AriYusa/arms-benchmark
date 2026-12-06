@@ -1,0 +1,278 @@
+{
+  "agents": [
+    {
+      "agent_name": "head_grower_assistant",
+      "agent_description": "Handles greenhouse climate and weather, crop care including pests, diseases, and planting calendars, and general greenhouse questions.",
+      "tools": [
+        {
+          "name": "get_climate_readings",
+          "description": "Gets the current greenhouse temperature and humidity for a bay/zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "greenhouse house/bay name"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z2"
+              }
+            },
+            "required": [
+              "bay",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Gets the sowing, planting and harvest calendar for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_pest_disease_guidance",
+          "description": "Gets identification and management guidance for a pest or disease on a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop affected"
+              },
+              "pest_or_disease": {
+                "type": "string",
+                "description": "pest or disease"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              }
+            },
+            "required": [
+              "crop",
+              "pest_or_disease",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the outdoor weather forecast for the greenhouse location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "greenhouse/location name"
+              }
+            },
+            "required": [
+              "location"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_lead",
+          "description": "Transfer the conversation to irrigation_lead: Handles irrigation runs, greenhouse target temperatures, and irrigation-water nutrient tests.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_lead",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_lead",
+      "agent_description": "Handles irrigation runs, greenhouse target temperatures, and irrigation-water nutrient tests.",
+      "tools": [
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules an irrigation run for a zone with a start time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z2"
+              },
+              "start": {
+                "type": "string",
+                "description": "date and start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes, 1-60"
+              }
+            },
+            "required": [
+              "zone",
+              "start",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_target_temperatures",
+          "description": "Gets the day and night target temperatures set for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "run_irrigation_water_nutrient_test",
+          "description": "Runs an irrigation-water nutrient test and returns the results.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "greenhouse house/bay name"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z2"
+              }
+            },
+            "required": [
+              "location",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_head_grower_assistant",
+          "description": "Transfer the conversation to head_grower_assistant: Handles greenhouse climate and weather, crop care including pests, diseases, and planting calendars, and general greenhouse questions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "head_grower_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "irrigation_lead",
+      "via_tools": [
+        "transfer_to_irrigation_lead"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_lead",
+      "to": "head_grower_assistant",
+      "via_tools": [
+        "transfer_to_head_grower_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

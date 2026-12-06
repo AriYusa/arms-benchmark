@@ -1,0 +1,443 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Handles billing, payments, refunds, meal-box plans, and technical issues like app access or delivery tracking, and consults or routes work to the billing and technical specialists.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer account with date, status and total.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_status",
+          "description": "Returns the payment status of one invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a paid invoice to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "billing_agent",
+          "description": "Ask billing_agent: Handles billing, invoices, refunds, payments, and meal-box plans.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "tech_agent",
+          "description": "Ask tech_agent: Handles technical issues: app access and login errors, and delivery tracking lookups.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "tech_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Handles billing, invoices, refunds, payments, and meal-box plans.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer account with date, status and total.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_status",
+          "description": "Returns the payment status of one invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a paid invoice to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "list_plan_sizes",
+          "description": "Lists the available meal-box plan sizes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "change_plan_size",
+          "description": "Changes the meal-box plan size, effective from the next delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "plan_size": {
+                "type": "string",
+                "description": "Solo, Duo or Family"
+              },
+              "effective_date": {
+                "type": "string",
+                "description": "date the new plan starts (target used the next delivery week)"
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan_size",
+              "effective_date"
+            ]
+          }
+        },
+        {
+          "name": "finish_task",
+          "description": "End your task and return the result to the agent that started it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "description": "The result of the task."
+              }
+            },
+            "required": [
+              "result"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "tech_agent",
+      "agent_description": "Handles technical issues: app access and login errors, and delivery tracking lookups.",
+      "tools": [
+        {
+          "name": "check_account_status",
+          "description": "Checks whether a customer account is active, locked or otherwise restricted.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_login_service_status",
+          "description": "Checks the operational status of the login service.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "name of the service, e.g. login"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        },
+        {
+          "name": "lookup_error_code",
+          "description": "Looks up a known reference for an app error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "get_shipment_status",
+          "description": "Looks up the live shipment status and location of an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              },
+              "tracking_number": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id",
+              "tracking_number"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "billing_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_agent",
+      "via_tools": [
+        "billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "finish_task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "tech_agent",
+      "via_tools": [
+        "tech_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "tech_agent",
+      "to": "support_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

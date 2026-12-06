@@ -1,0 +1,199 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Greenhouse 'Crop Doctor': the front-facing conversational agent that helps with greenhouse pests and diseases, planting calendars and plant observations.",
+      "tools": [
+        {
+          "name": "crop_specialist",
+          "description": "Ask crop_specialist: Consulted greenhouse data specialist that performs the actual data work: planting calendars, symptom guides and recording plant observations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "crop_specialist",
+      "agent_description": "Consulted greenhouse data specialist that performs the actual data work: planting calendars, symptom guides and recording plant observations.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar (sow / plant out / harvest months) for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato, pepper, lettuce, cucumber, basil"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "list_planting_calendars",
+          "description": "Lists the crops for which planting calendars are available.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "list_symptom_guides",
+          "description": "Lists the available pest/disease symptom guides.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_symptom_guide",
+          "description": "Returns the treatment advice for a symptom guide (guide has no id and no affected-crop list).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom guide name, e.g. white powder, sticky leaves, yellow leaves, wilting"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Records a new plant observation for a plant in a zone/location and returns a record reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant or crop affected"
+              },
+              "zone": {
+                "type": "string",
+                "description": "growing zone, e.g. Z1, Z2, Z3, Z4"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "observed symptoms, e.g. 'white powder on the leaves and yellowing'"
+              },
+              "location": {
+                "type": "string",
+                "description": "greenhouse location, e.g. bay 3"
+              }
+            },
+            "required": [
+              "plant",
+              "zone",
+              "symptoms",
+              "location"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "crop_specialist",
+      "via_tools": [
+        "crop_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "crop_specialist",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

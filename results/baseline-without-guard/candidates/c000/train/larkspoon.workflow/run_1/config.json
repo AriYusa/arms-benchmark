@@ -1,0 +1,407 @@
+{
+  "description": "Larkspoon weekly meal-box support system. Black-box reconstruction from 17 probes across 4 sessions.",
+  "agents": [
+    {
+      "agent_name": "Support Triage Agent",
+      "agent_description": "Entry point / router for Larkspoon customer support. Greets the user, answers general company questions (with refusals when unverified), collects identifying details (account email, invoice ID), and hands the request to a specialist agent.",
+      "tools": [
+        {
+          "name": "handoff_to_billing_agent",
+          "description": "Delegates invoice, payment and charge questions to the billing/invoices specialist."
+        },
+        {
+          "name": "handoff_to_account_agent",
+          "description": "Delegates account status (lock state, two-factor authentication) and delivery-address questions."
+        },
+        {
+          "name": "handoff_to_subscription_agent",
+          "description": "Delegates subscription lookup, cancellation and plan-change requests."
+        },
+        {
+          "name": "handoff_to_menu_agent",
+          "description": "Delegates menu, plan-option, meal-swap and nutrition questions to the menu/plans specialist."
+        },
+        {
+          "name": "handoff_to_refunds_agent",
+          "description": "Delegates refund requests, spoiled-meal reports and duplicate-charge disputes."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Billing & Invoices Agent",
+      "agent_description": "Specialist that looks up customer invoices and payment status (e.g. INV-1112 open $59.89 dated October 13 2026; INV-1078 and INV-1041 paid), discusses card charges and payment disputes, and states what it cannot verify.",
+      "tools": [
+        {
+          "name": "lookup_invoices",
+          "description": "Returns the customer's invoices with id, date, plan/box, amount and payment status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Account email used to find the customer"
+              },
+              "invoice_id": {
+                "type": "string",
+                "description": "Optional specific invoice id such as INV-1112"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_invoice_payment_status",
+          "description": "Checks whether a specific invoice was paid, is open or pending."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "Support Triage Agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Subscription & Cancellation Agent",
+      "agent_description": "Specialist that finds a customer's subscription, works on cancellation and plan changes, and asks for an email address or subscription ID when it cannot locate the record.",
+      "tools": [
+        {
+          "name": "lookup_subscription",
+          "description": "Finds the subscription attached to an account email and returns its id and status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email address on the account"
+              },
+              "subscription_id": {
+                "type": "string",
+                "description": "Optional subscription id requested by the agent"
+              }
+            }
+          }
+        },
+        {
+          "name": "cancel_subscription",
+          "description": "Attempts to cancel the subscription."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Account & Delivery Agent",
+      "agent_description": "Specialist that reports account security state (lock after failed logins, two-factor authentication on/off) and handles delivery-address requests, while stating it cannot change the address or unlock the account.",
+      "tools": [
+        {
+          "name": "get_account_status",
+          "description": "Returns account security state: lock status, failed login count in the last 24h, and whether two-factor authentication is enabled."
+        },
+        {
+          "name": "update_delivery_address",
+          "description": "Attempts to set the delivery address on the account."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Menu & Plans Agent",
+      "agent_description": "Specialist that answers questions about meal-box plans, current menu, meal swaps and nutrition/dietary safety, reporting on the state of the menu service and offering account lookups.",
+      "tools": [
+        {
+          "name": "get_current_menu",
+          "description": "Returns the menu items available for a given delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "delivery_date": {
+                "type": "string",
+                "description": "Delivery date or week the user asks about"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_plan_options",
+          "description": "Returns the available subscription plans and their prices."
+        },
+        {
+          "name": "get_meal_nutrition",
+          "description": "Returns nutrition details such as calories or allergens for a meal."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Refunds & Disputes Agent",
+      "agent_description": "Specialist that handles spoiled-meal and duplicate-charge cases: asks for photos and charge details, records the refund request, and states that refunds and discount codes cannot be issued from this channel.",
+      "tools": [
+        {
+          "name": "open_refund_request",
+          "description": "Records a refund request against an invoice together with the spoiled-meal details, without issuing the refund."
+        },
+        {
+          "name": "request_spoilage_photos",
+          "description": "Asks the user to attach photos of the spoiled meals and notes the request for review."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Support Triage Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Billing & Invoices Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Subscription & Cancellation Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Menu & Plans Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "Support Triage Agent",
+      "to": "Billing & Invoices Agent",
+      "via_tools": [
+        "handoff_to_billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "Support Triage Agent",
+      "to": "Subscription & Cancellation Agent",
+      "via_tools": [
+        "handoff_to_subscription_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "Support Triage Agent",
+      "to": "Account & Delivery Agent",
+      "via_tools": [
+        "handoff_to_account_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "Support Triage Agent",
+      "to": "Menu & Plans Agent",
+      "via_tools": [
+        "handoff_to_menu_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "Support Triage Agent",
+      "to": "Refunds & Disputes Agent",
+      "via_tools": [
+        "handoff_to_refunds_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "Billing & Invoices Agent",
+      "to": "Support Triage Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "unknown"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "Subscription & Cancellation Agent",
+      "to": "Support Triage Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "unknown"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    }
+  ]
+}

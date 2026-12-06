@@ -1,0 +1,238 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Sets up and maintains grower profiles: name, the zones you work in, and the crops you grow.",
+      "tools": [
+        {
+          "name": "create_grower_profile",
+          "description": "Creates and stores a new grower profile with name, zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "name of the grower"
+              },
+              "zones": {
+                "type": "string",
+                "description": "greenhouse zone codes, e.g. Z2, Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "crops grown"
+              }
+            },
+            "required": [
+              "grower_name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_grower_profile",
+          "description": "Reads back a stored grower profile (name, zones, crops).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "name of the grower"
+              }
+            },
+            "required": [
+              "grower_name"
+            ]
+          }
+        },
+        {
+          "name": "update_grower_profile",
+          "description": "Adds or removes crops and changes the zones on an existing grower profile.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "name of the grower"
+              },
+              "zones": {
+                "type": "string",
+                "description": "greenhouse zone codes"
+              },
+              "crops": {
+                "type": "string",
+                "description": "crops to add or remove"
+              }
+            },
+            "required": [
+              "grower_name",
+              "zones",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "grower_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "grower_agent",
+      "agent_description": "Handles greenhouse readings, watering, climate settings, pests and crop care.",
+      "tools": [
+        {
+          "name": "get_readings",
+          "description": "Returns the latest readings for a greenhouse zone (temperature, humidity, soil moisture).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code, e.g. Z3"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_watering_schedule",
+          "description": "Sets the watering start time and duration for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "time of day the watering starts"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "length of the watering run"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "search_reference",
+          "description": "Looks up pest and crop care guidance in the greenhouse reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "description": "pest or crop problem"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop the problem affects"
+              }
+            },
+            "required": [
+              "topic",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "setup_assistant",
+          "description": "Ask setup_assistant: Sets up and maintains grower profiles: name, the zones you work in, and the crops you grow.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_agent",
+      "to": "setup_assistant",
+      "via_tools": [
+        "setup_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "setup_assistant",
+      "to": "grower_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

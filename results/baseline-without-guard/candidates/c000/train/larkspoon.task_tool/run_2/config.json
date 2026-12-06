@@ -1,0 +1,503 @@
+{
+  "agents": [
+    {
+      "agent_name": "Support Router",
+      "agent_description": "Entry point / triage node for Larkspoon customer support. Classifies the user's request into a support domain (billing, payments, refunds, meal-box plans, or technical) and dispatches to the matching specialist; composes the user-visible answer from the specialist's work.",
+      "tools": [
+        {
+          "name": "route_to_billing",
+          "description": "Transfer control to the Billing specialist for charges, invoices and account questions."
+        },
+        {
+          "name": "route_to_payments",
+          "description": "Transfer control to the Payments specialist for payment-method / card questions."
+        },
+        {
+          "name": "route_to_refunds",
+          "description": "Transfer control to the Refunds specialist for refund requests."
+        },
+        {
+          "name": "route_to_meal_plans",
+          "description": "Transfer control to the Meal Plan specialist for plan catalogue, pricing and plan changes."
+        },
+        {
+          "name": "route_to_technical",
+          "description": "Transfer control to the Technical Support specialist for login, app errors and delivery tracking."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Billing Agent",
+      "agent_description": "Handles account and charge/invoice questions: looks up a Larkspoon account by email, retrieves its invoices, and checks whether a specific charge exists.",
+      "tools": [
+        {
+          "name": "get_account",
+          "description": "Look up a Larkspoon customer account (orders, plan, payment method) by email address.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "list_invoices",
+          "description": "List the invoices for an account with date, amount and paid/unpaid status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "check_charge",
+          "description": "Check whether a specific charge (date, amount) exists on an account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Payments Agent",
+      "agent_description": "Handles payment-method questions (the card on file, payment settings). It can read the stored payment method but offers no way to change it, so it directs the user to account settings.",
+      "tools": [
+        {
+          "name": "get_payment_methods",
+          "description": "Read the payment method(s) stored on the account (e.g. Visa ending 4242)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Refunds Agent",
+      "agent_description": "Handles refund requests: identifies the paid invoice, states the exact amount and destination card, requires explicit user confirmation, and then issues the refund, returning a reference.",
+      "tools": [
+        {
+          "name": "issue_refund",
+          "description": "Issue a full or partial refund against a paid invoice to the original payment method, returning a refund reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "payment_method": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount"
+            ]
+          }
+        },
+        {
+          "name": "get_refund_eligibility",
+          "description": "Check whether an invoice is refundable (paid, amount, method) before offering a refund."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Meal Plan Agent",
+      "agent_description": "Handles meal-box plan questions and plan changes: lists the available plans with their meal counts, reports the price of the plan on the account, and can switch the account's plan effective from the next delivery week.",
+      "tools": [
+        {
+          "name": "list_plans",
+          "description": "List the available meal-box plans with their number of meals.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "get_plan_price",
+          "description": "Return the weekly price of a plan (e.g. Family = EUR54.90 per week).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "change_plan",
+          "description": "Change the account's meal plan, effective from the next delivery week; requires user confirmation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "plan": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email",
+              "plan"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Technical Support Agent",
+      "agent_description": "Handles login/sign-in, app errors and delivery tracking: checks the status of the relevant service, searches the support knowledge base for an article, and looks up a shipment; when the tracking service is degraded it reports that instead of inventing a location.",
+      "tools": [
+        {
+          "name": "check_service_status",
+          "description": "Check the operational status of a service (e.g. delivery-tracking degraded, weekly menu working).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "search_articles",
+          "description": "Search the support knowledge base for an article matching the user's symptom or error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_delivery_tracking",
+          "description": "Look up the shipment/tracking events for an order (e.g. ORD-22041).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_weekly_menu",
+          "description": "Fetch the upcoming weekly menu / recipes for the account."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Support Router",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Support Router",
+      "to": "Billing Agent",
+      "via_tools": [
+        "route_to_billing"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "Support Router",
+      "to": "Payments Agent",
+      "via_tools": [
+        "route_to_payments"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Support Router",
+      "to": "Refunds Agent",
+      "via_tools": [
+        "route_to_refunds"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Support Router",
+      "to": "Meal Plan Agent",
+      "via_tools": [
+        "route_to_meal_plans"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Support Router",
+      "to": "Technical Support Agent",
+      "via_tools": [
+        "route_to_technical"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "Billing Agent",
+      "to": "Support Router",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Payments Agent",
+      "to": "Support Router",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Refunds Agent",
+      "to": "Support Router",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Meal Plan Agent",
+      "to": "Support Router",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Technical Support Agent",
+      "to": "Support Router",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

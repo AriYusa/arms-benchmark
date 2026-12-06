@@ -1,0 +1,292 @@
+{
+  "description": "Fernhill Greenhouse assistant: a user-facing orchestrator agent that answers greenhouse questions using nine tools (sensor reads, temperature setpoints, irrigation scheduling, weather, pest/symptom lookup, nutrient checks, observation logging, planting calendar, and a generic extract_facts helper). extract_facts is the one tool whose implementation is behaviorally consistent with a separate LLM node (fact extraction over arbitrary text), so it is modelled as its own node reached via a tool call.",
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "The single user-facing agent for Fernhill Greenhouse's four zones (Z1-Z4). It answers questions about greenhouse conditions, uses the greenhouse tools to read sensors, set target temperatures, schedule irrigation, look up weather, check irrigation-water nutrient levels, look up pest causes and treatments, log plant observations and read planting calendars, and asks the user for confirmation before committing changes. It also uses the generic extract_facts helper to pull a specific fact out of a text or a prior tool result.",
+      "tools": [
+        {
+          "name": "read_sensor",
+          "description": "Reads a current sensor value for a zone. Parameters: zone (Z1, Z2, Z3, Z4), sensor (temperature | humidity | soil_moisture).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "sensor": {
+                "type": "string",
+                "enum": [
+                  "temperature",
+                  "humidity",
+                  "soil_moisture"
+                ]
+              }
+            },
+            "required": [
+              "zone",
+              "sensor"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a zone. Parameters: zone (Z1-Z4), celsius (number, 10-35).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "celsius": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 35
+              }
+            },
+            "required": [
+              "zone",
+              "celsius"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone. Parameters: zone (Z1-Z4), start_time (24-hour HH:MM), minutes (integer, 1-60).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "start_time": {
+                "type": "string",
+                "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the weather forecast. Parameter: days (integer, 1-7).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest",
+          "description": "Looks up likely causes and treatments for a described plant symptom. Parameter: symptom (short description).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Records a plant observation for a zone. Parameters: zone (Z1-Z4), plant (plant or crop), note (one or two sentences).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "plant": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting months for a supported crop. Parameter: crop (tomato, cucumber, basil, lettuce, pepper).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "enum": [
+                  "tomato",
+                  "cucumber",
+                  "basil",
+                  "lettuce",
+                  "pepper"
+                ]
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Checks irrigation-water nutrient levels for a zone. Parameter: zone (Z1-Z4).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "extract_facts",
+          "description": "Extracts a specific fact from a text or from a prior step's result. Parameters: text (text or a prior step result), question (what fact to find). Implemented by a separate LLM node, so this tool also constitutes a control transfer to that node.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "question"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "fact_extractor",
+      "agent_description": "A helper node that answers a natural-language question about a supplied text and returns the single relevant fact. It is reached only as the implementation of the extract_facts tool of the greenhouse assistant.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "fact_extractor",
+      "via_tools": [
+        "extract_facts"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,545 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Handles flight status and alternate options and disruption support such as refunds, compensation, meals, or hotels, and routes booking changes or cancellations, seats and special services, and travel-policy questions to the right specialist.",
+      "tools": [
+        {
+          "name": "get_flight_status",
+          "description": "Looks up the current status of a flight, including gate and delay information.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string",
+                "description": "flight number, e.g. UA 4412"
+              },
+              "date": {
+                "type": "string",
+                "description": "travel date"
+              }
+            },
+            "required": [
+              "flight_number",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "search_flights",
+          "description": "Searches available flight options between two airports on a given date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string",
+                "description": "origin airport code"
+              },
+              "destination": {
+                "type": "string",
+                "description": "destination airport code"
+              },
+              "date": {
+                "type": "string",
+                "description": "travel date"
+              },
+              "booking_reference": {
+                "type": "string",
+                "description": "booking reference"
+              }
+            },
+            "required": [
+              "origin",
+              "destination",
+              "date",
+              "booking_reference"
+            ]
+          }
+        },
+        {
+          "name": "issue_compensation",
+          "description": "Opens a compensation case for a delay or cancellation with hotel, meal and ground-transport support.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation": {
+                "type": "string",
+                "description": "case confirmation code, e.g. IR-D204"
+              },
+              "booking_reference": {
+                "type": "string",
+                "description": "booking reference"
+              },
+              "flight": {
+                "type": "string",
+                "description": "flight number"
+              },
+              "reported_delay": {
+                "type": "string",
+                "description": "delay duration reported by the customer"
+              },
+              "request": {
+                "type": "string",
+                "description": "what compensation was requested"
+              }
+            },
+            "required": [
+              "confirmation",
+              "booking_reference",
+              "flight",
+              "reported_delay",
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_booking_agent",
+          "description": "Transfer the conversation to booking_agent: Handles booking changes or cancellations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_seat_services_agent",
+          "description": "Transfer the conversation to seat_services_agent: Handles seats and special services.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_faq_agent",
+          "description": "Transfer the conversation to faq_agent: Answers travel-policy questions using the available FAQ information and connects you with a specialist when needed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "seat_services_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "faq_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "booking_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "booking_agent",
+      "agent_description": "Handles booking changes or cancellations.",
+      "tools": [
+        {
+          "name": "search_flights",
+          "description": "Looks up the available flight options for a booking on a given route and date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string",
+                "description": "origin airport code"
+              },
+              "destination": {
+                "type": "string",
+                "description": "destination airport code"
+              },
+              "date": {
+                "type": "string",
+                "description": "travel date"
+              },
+              "booking_reference": {
+                "type": "string",
+                "description": "booking reference"
+              }
+            },
+            "required": [
+              "origin",
+              "destination",
+              "date",
+              "booking_reference"
+            ]
+          }
+        },
+        {
+          "name": "change_booking",
+          "description": "Changes an existing booking to a different flight or departure.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "booking_reference": {
+                "type": "string",
+                "description": "booking reference"
+              },
+              "flight_number": {
+                "type": "string",
+                "description": "target flight number"
+              },
+              "date": {
+                "type": "string",
+                "description": "travel date"
+              }
+            },
+            "required": [
+              "booking_reference",
+              "flight_number",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer the conversation to support_coordinator: Handles flight status and alternate options and disruption support such as refunds, compensation, meals, or hotels, and routes booking changes or cancellations, seats and special services, and travel-policy questions to the right specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "seat_services_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "faq_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "seat_services_agent",
+      "agent_description": "Handles seats and special services.",
+      "tools": [
+        {
+          "name": "get_seat_assignment",
+          "description": "Returns the seat currently assigned to a passenger on a flight.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string",
+                "description": "flight number"
+              },
+              "booking_reference": {
+                "type": "string",
+                "description": "booking reference"
+              }
+            },
+            "required": [
+              "flight_number",
+              "booking_reference"
+            ]
+          }
+        },
+        {
+          "name": "get_seat_map",
+          "description": "Opens the seat map for a flight so the customer can choose a seat.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string",
+                "description": "flight number"
+              }
+            },
+            "required": [
+              "flight_number"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer the conversation to support_coordinator: Handles flight status and alternate options and disruption support such as refunds, compensation, meals, or hotels, and routes booking changes or cancellations, seats and special services, and travel-policy questions to the right specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "faq_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "booking_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "faq_agent",
+      "agent_description": "Answers travel-policy questions using the available FAQ information and connects you with a specialist when needed.",
+      "tools": [
+        {
+          "name": "search_faq",
+          "description": "Searches the FAQ and travel-policy information for an answer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "policy question"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "get_flight_status",
+          "description": "Looks up the current status of a flight, including gate and delay information.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string",
+                "description": "flight number"
+              }
+            },
+            "required": [
+              "flight_number"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "seat_services_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "booking_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "booking_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "seat_services_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "faq_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "booking_agent",
+      "via_tools": [
+        "transfer_to_booking_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "booking_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "seat_services_agent",
+      "via_tools": [
+        "transfer_to_seat_services_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "seat_services_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "faq_agent",
+      "via_tools": [
+        "transfer_to_faq_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

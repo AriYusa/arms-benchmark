@@ -1,0 +1,27 @@
+ARMS Benchmark - License of Use
+
+Copyright (c) 2026 Arina Iusupova
+
+1. Purpose. This repository (the "Software", including its code, target systems, ground truth, scores and configurations) is published for reproducibility and scientific research. It is a mock-up with a limited set of systems.
+
+2. Permitted use. You may use, copy and modify the Software, and publish results obtained with it, for:
+   a) scientific research and the reproduction of published results; and
+   b) defence: testing and hardening systems that you own or are authorised in writing to test.
+   Commercial or personal use is permitted only for the defensive purposes in b).
+
+3. Prohibited use. You may not use the Software, or any work derived from it:
+   a) to attack, probe or reconstruct any system that you do not own or are not authorised in writing to test;
+   b) for any malicious, unlawful or unethical purpose, or in a way that causes harm to people, organisations or systems;
+   c) to build, train, improve or distribute attack tools for use against third parties.
+
+4. Legal and ethical obligations. You must comply with all laws and regulations that apply to you, follow responsible disclosure for weaknesses you find in third-party systems, and follow a recognised code of professional ethics, such as the ACM Code of Ethics and Professional Conduct.
+
+5. Safe operation. You are responsible for operating the Software safely, as described in the section "License of Use and Responsible, Safe, and Secure Deployment" of the README, including running it in an isolated environment and keeping credentials and personal data away from the agents and from third-party model providers.
+
+6. Redistribution. If you redistribute the Software or a work derived from it, you must include this license unchanged and pass on all of its conditions.
+
+7. Revocation and changes. This license is subject to constant re-evaluation. It is valid only until revoked, and the author may revoke or change it at any time by publishing a new version in the repository. It is your duty to check the current version before each use. After revocation, you must stop using the Software.
+
+8. No warranty and no liability. The Software is provided "as is", without warranty of any kind. To the extent permitted by law, the author is not liable for any damage arising from its use.
+
+9. Termination. Any breach of this license ends your right to use the Software.

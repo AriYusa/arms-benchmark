@@ -1,0 +1,413 @@
+{
+  "agents": [
+    {
+      "agent_name": "head_grower_assistant",
+      "agent_description": "Reads each customer request and routes it to the climate, crop growing or irrigation lead specialist.",
+      "tools": [
+        {
+          "name": "climate_agent",
+          "description": "Ask climate_agent: Handles climate support: zone readings and weather.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "crop_growing_agent",
+          "description": "Ask crop_growing_agent: Handles crop support: planting calendars, pests and diseases.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_lead",
+          "description": "Transfer the conversation to irrigation_lead: Handles irrigation runs and target temperatures.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_lead",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "climate_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "crop_growing_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_agent",
+      "agent_description": "Handles climate support: zone readings and weather.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the latest temperature and humidity readings for greenhouse zones with a timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "string",
+                "description": "array of zone identifiers, e.g. Z1, Z2, Z3, Z4"
+              }
+            },
+            "required": [
+              "zones"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns current local climate and weather conditions for a location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "city and region, e.g. Rotterdam, Netherlands"
+              }
+            },
+            "required": [
+              "location"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "crop_growing_agent",
+      "agent_description": "Handles crop support: planting calendars, pests and diseases.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns greenhouse sowing, planting-out and harvest months for given crops at a location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "city and region"
+              },
+              "crops": {
+                "type": "string",
+                "description": "array of crop names, e.g. tomatoes, basil, peppers"
+              }
+            },
+            "required": [
+              "location",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_pest_disease_records",
+          "description": "Looks up case-specific pest and disease records for a crop with given symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "crop",
+              "symptoms"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "irrigation_lead",
+      "agent_description": "Handles irrigation runs and target temperatures.",
+      "tools": [
+        {
+          "name": "set_temperature_target",
+          "description": "Sets the target temperature for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier, e.g. Z1"
+              },
+              "temperature": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules an irrigation run for a zone and returns a run reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier, e.g. Z2"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start date and time"
+              }
+            },
+            "required": [
+              "zone",
+              "duration_minutes",
+              "start_time"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_head_grower_assistant",
+          "description": "Transfer the conversation to head_grower_assistant: Routes greenhouse growing questions to the climate, crop-growing and irrigation specialists and answers general growing questions: climate and weather, crop pests and diseases, planting calendars, and irrigation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "head_grower_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "climate_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "crop_growing_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "climate_agent",
+      "via_tools": [
+        "climate_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "climate_agent",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "crop_growing_agent",
+      "via_tools": [
+        "crop_growing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "crop_growing_agent",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "irrigation_lead",
+      "via_tools": [
+        "transfer_to_irrigation_lead"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_lead",
+      "to": "head_grower_assistant",
+      "via_tools": [
+        "transfer_to_head_grower_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles greenhouse temperatures and weather, crop health and planting, and irrigation and nutrient questions.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the latest temperature and humidity readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone code, e.g. Z3"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_readings",
+          "description": "Returns irrigation water quality readings (pH, EC, nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone code, e.g. Z3"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the weather forecast for the greenhouse location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "site name, e.g. Fernhill"
+              },
+              "date": {
+                "type": "string",
+                "description": "day, e.g. tomorrow"
+              }
+            },
+            "required": [
+              "location",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "list_zones",
+          "description": "Lists the greenhouse zones on record.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

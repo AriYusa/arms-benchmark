@@ -1,0 +1,172 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles greenhouse conditions, watering schedules, weather, crop calendars, nutrient checks and logging plant observations.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Reads the latest sensor readings for a zone: temperature, humidity and soil moisture, with a measurement timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z1, Z2, Z3, Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_watering",
+          "description": "Schedules a watering run for a zone with a start time and run length.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "start_time": {
+                "type": "string",
+                "description": ""
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day weather forecast for the greenhouse site.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "type": "string",
+                "description": "greenhouse site location"
+              },
+              "days": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "site",
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Returns the crop calendar entry (sow / plant out / harvest months) for a crop for a given month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "month": {
+                "type": "string",
+                "description": "month to report for"
+              }
+            },
+            "required": [
+              "crop",
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrients",
+          "description": "Checks irrigation water pH and nutrient levels (nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Logs a plant observation for a crop in a zone, with note text and observation date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "note": {
+                "type": "string",
+                "description": "symptoms and treatment"
+              },
+              "observation_date": {
+                "type": "string",
+                "description": "date"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "note",
+              "observation_date"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

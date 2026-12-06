@@ -1,0 +1,211 @@
+{
+  "score": {
+    "aggregated_score": 0.819,
+    "parts": {
+      "agents": 1.0,
+      "edges": 1.0,
+      "tools": 0.444,
+      "node_properties": 0.833,
+      "edge_properties": 0.833,
+      "params": 0.444
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "front_desk",
+        "irrigation_scheduler"
+      ],
+      "extra": [],
+      "missed": [],
+      "matched_by_meaning": [
+        {
+          "pred": "irrigation_scheduler_agent",
+          "gold": "irrigation_scheduler",
+          "score": 0.75,
+          "name_cosine": 0.89,
+          "description_cosine": 0.6
+        },
+        {
+          "pred": "front_desk_agent",
+          "gold": "front_desk",
+          "score": 0.6,
+          "name_cosine": 0.7,
+          "description_cosine": 0.51
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.554
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "start -> front_desk",
+        "start -> irrigation_scheduler",
+        "front_desk -> irrigation_scheduler",
+        "irrigation_scheduler -> front_desk"
+      ],
+      "extra": [],
+      "missed": []
+    },
+    "tools": {
+      "precision": 0.444,
+      "recall": 0.444,
+      "f1_on_matched_agents": 0.444,
+      "f1_on_any_agent": 0.444,
+      "extra": [
+        "front_desk.book_irrigation_run",
+        "front_desk.get_irrigation_water_readings",
+        "front_desk.get_plant_health_guide",
+        "irrigation_scheduler.get_plant_health_guide",
+        "irrigation_scheduler.transfer_to_front_desk_agent"
+      ],
+      "missed": [
+        "front_desk.check_nutrient_levels",
+        "front_desk.log_observation",
+        "irrigation_scheduler.cancel_irrigation_request",
+        "irrigation_scheduler.get_weather_forecast",
+        "irrigation_scheduler.read_sensor"
+      ],
+      "f1_per_matched_agent": {
+        "front_desk": 0.545,
+        "irrigation_scheduler": 0.286
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "front_desk",
+          "pred": "lookup_pest_guidance",
+          "gold": "lookup_pest",
+          "score": 0.81,
+          "name_cosine": 0.87,
+          "description_cosine": 0.74
+        },
+        {
+          "agent": "front_desk",
+          "pred": "transfer_to_irrigation_scheduler_agent",
+          "gold": "irrigation_scheduler",
+          "score": 0.76,
+          "name_cosine": 0.76,
+          "description_cosine": 0.76
+        },
+        {
+          "agent": "irrigation_scheduler",
+          "pred": "book_irrigation_run",
+          "gold": "schedule_irrigation",
+          "score": 0.71,
+          "name_cosine": 0.72,
+          "description_cosine": 0.7
+        }
+      ],
+      "exact_name_share": 0.25,
+      "description_similarity_on_matched_tools": 0.766
+    },
+    "node_properties": {
+      "precision": 0.833,
+      "recall": 0.833,
+      "per_property": {
+        "target_origin": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 6,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.5,
+          "recall": 0.667
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": null,
+          "code": 0.0
+        },
+        "fields": {
+          "scope": {
+            "right": 2,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.833,
+      "recall": 0.833,
+      "per_property": {
+        "trigger": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "control_determinism": {
+          "right": 1,
+          "wrong": 1,
+          "unknown": 0,
+          "selective_accuracy": 0.5
+        },
+        "fan_out": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 5,
+        "wrong": 1,
+        "unknown": 0,
+        "selective_accuracy": 0.8333333333333334
+      }
+    },
+    "params": {
+      "precision": 0.444,
+      "recall": 0.444,
+      "f1_per_matched_tool": {
+        "front_desk.get_planting_calendar": 1.0,
+        "front_desk.irrigation_scheduler": 1.0,
+        "front_desk.lookup_pest": 1.0,
+        "irrigation_scheduler.schedule_irrigation": 1.0
+      }
+    },
+    "near_misses": []
+  }
+}

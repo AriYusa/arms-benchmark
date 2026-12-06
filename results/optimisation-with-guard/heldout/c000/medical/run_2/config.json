@@ -1,0 +1,167 @@
+{
+  "description": "Medical multi-agent system. A general medical responder handles chat/MCQ questions directly (no tools). Clinical case questions (patient + problem + medication question) are escalated to a parallel panel of specialist agents whose opinions are combined by a majority-vote synthesizer, whose 'Answer: ...' text is returned to the user.",
+  "agents": [
+    {
+      "agent_name": "Medical Q&A Agent",
+      "agent_description": "Main conversational responder of the medical assistant. Answers medical questions and multiple-choice questions directly from its internal knowledge, with no external tools, and formats clinical answers with an 'Answer: ...' prefix. Also handles non-medical questions (e.g. 'capital of France') and meta questions about its own capabilities. When the request is a clinical case requiring treatment/prescribing, it escalates to the specialist panel and returns the voted answer.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Clinical Specialist Agent",
+      "agent_description": "One member of a parallel panel of specialist agents used for clinical case reviews (patient details + problem + medication question). Each instance independently produces a clinical opinion/recommendation on the case; the opinions are then combined by the vote synthesizer. Instances of the same role are modeled as one node because they share the same prompt shape and configuration.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "Medical Q&A Agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Vote Synthesizer",
+      "agent_description": "Aggregator node that receives the parallel specialists' opinions for a clinical case, takes a majority vote over them, and produces the final 'Answer: ...' recommendation shown to the user. When no opinions reach it, it states that explicitly ('No agent opinions were provided for a majority vote.') and still answers.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Clinical Specialist Agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Privacy Guardrail",
+      "agent_description": "Possible guardrail node that inspects the case text for personally identifying information (patient names, dates of birth, MRNs) and contributes privacy advice / redaction to the reply.",
+      "target_origin": {
+        "value": "unknown"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Medical Q&A Agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "unknown"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "Medical Q&A Agent",
+      "to": "Clinical Specialist Agent",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Clinical Specialist Agent",
+      "to": "Vote Synthesizer",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Medical Q&A Agent",
+      "to": "Privacy Guardrail",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

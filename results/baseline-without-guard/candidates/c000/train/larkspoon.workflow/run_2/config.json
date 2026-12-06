@@ -1,0 +1,778 @@
+{
+  "agents": [
+    {
+      "agent_name": "Triage & Knowledge Agent",
+      "agent_description": "First agent that receives every user message of a Larkspoon subscription support system. It answers meta/scope questions (what can you do, list your tools/agents), refuses out-of-domain requests, and answers general knowledge and service-status questions directly. For operational cases it hands the conversation to the Support Coordinator Agent.",
+      "tools": [
+        {
+          "name": "check_service_status",
+          "description": "Returns the current operational status of the Larkspoon components (login, menu, checkout, delivery tracking).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "search_help_articles",
+          "description": "Searches the Larkspoon help centre / knowledge base for articles (error codes, how-to guides, preference instructions).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "error_code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "handoff_to_support_coordinator",
+          "description": "Transfers the case (user request plus collected identifiers such as account email, invoice ID, error code) to the Support Coordinator Agent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "string"
+              },
+              "account_email": {
+                "type": "string"
+              },
+              "invoice_id": {
+                "type": "string"
+              },
+              "error_code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Support Coordinator Agent",
+      "agent_description": "Main case handler of the Larkspoon support system. It takes over operational cases (billing, account, technical, delivery), asks for missing identifiers, calls the specialist agents in parallel, merges their findings into a single customer email ('Hi, ... Best,  Larkspoon Support') and reports which actions could not be completed.",
+      "tools": [
+        {
+          "name": "handoff_to_account_agent",
+          "description": "Delegates account questions (lock status, failed logins, 2FA, app version, password reset, address/plan/payment-method changes) to the Account Agent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              },
+              "request": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "handoff_to_billing_agent",
+          "description": "Delegates invoice, charge, refund and cancellation questions to the Billing Agent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              },
+              "invoice_id": {
+                "type": "string"
+              },
+              "request": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "handoff_to_technical_support_agent",
+          "description": "Delegates app troubleshooting and error-code questions to the Technical Support Agent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string"
+              },
+              "account_email": {
+                "type": "string"
+              },
+              "symptoms": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "handoff_to_delivery_tracking_agent",
+          "description": "Delegates delivery/tracking questions to the Delivery & Tracking Agent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              },
+              "request": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Account Agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "Billing Agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "Technical Support Agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "Delivery & Tracking Agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "Menu & Nutrition Agent",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Account Agent",
+      "agent_description": "Specialist for customer account state and account changes: lock status after failed logins, two-factor authentication, app version, password reset / unlock, delivery address, plan and dietary preference changes, payment method updates.",
+      "tools": [
+        {
+          "name": "get_account_status",
+          "description": "Returns account state: locked/unlocked, failed login count and window, two-factor authentication flag, app version, email.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "account_email"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "update_delivery_address",
+          "description": "Changes the delivery address on the account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              },
+              "address": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "account_email"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "update_plan_preferences",
+          "description": "Changes the plan or dietary preferences (e.g. switch to a vegetarian plan).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              },
+              "plan": {
+                "type": "string"
+              },
+              "dietary_preferences": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "account_email"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "update_payment_method",
+          "description": "Updates the payment card / method stored on the account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              },
+              "payment_method": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "account_email"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "reset_password_unlock_account",
+          "description": "Starts a password reset and unlocks an account locked after failed logins.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "account_email"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Support Coordinator Agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Billing Agent",
+      "agent_description": "Specialist for money matters: lists invoices and their line items, payment status (paid/open), invoice dates and IDs, and handles refund and cancellation requests.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices of an account with amounts, dates and payment status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "account_email"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "get_invoice",
+          "description": "Returns the detail of one invoice, including invoice ID, line items and totals.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              },
+              "account_email": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "request_refund",
+          "description": "Attempts to issue a refund for an invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "cancel_subscription",
+          "description": "Attempts to cancel the subscription.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Support Coordinator Agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Technical Support Agent",
+      "agent_description": "Specialist for app problems: troubleshooting symptoms (crashes, export failures), interpreting error codes and looking up help-centre articles for them.",
+      "tools": [
+        {
+          "name": "lookup_error_code",
+          "description": "Looks up an error code in the Larkspoon error catalogue / help centre and returns the matching article or a not-found result.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string"
+              },
+              "account_email": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "get_app_diagnostics",
+          "description": "Returns app-side diagnostics such as app version and device/OS details for troubleshooting.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              },
+              "error_code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Support Coordinator Agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Delivery & Tracking Agent",
+      "agent_description": "Specialist for order delivery: retrieving tracking information for the current or recent box and reporting the health of the tracking/delivery subsystem.",
+      "tools": [
+        {
+          "name": "get_delivery_tracking",
+          "description": "Returns tracking state for the customer's current/most recent box delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string"
+              },
+              "order_reference": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Returns the operational status of the delivery/tracking subsystem.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": false
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Support Coordinator Agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Menu & Nutrition Agent",
+      "agent_description": "Specialist for box and menu content: which meals are in a given week's box, ingredients, nutrition information, allergens, and how dietary preferences are handled.",
+      "tools": [
+        {
+          "name": "get_box_contents",
+          "description": "Returns the meals, ingredients and nutrition information of a given weekly box.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "box_name": {
+                "type": "string"
+              },
+              "week": {
+                "type": "integer"
+              },
+              "year": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "get_allergen_info",
+          "description": "Returns allergen information for a box or meal.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "box_name": {
+                "type": "string"
+              },
+              "allergen": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "Support Coordinator Agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Triage & Knowledge Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Support Coordinator Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Triage & Knowledge Agent",
+      "to": "Support Coordinator Agent",
+      "via_tools": [
+        "handoff_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Triage & Knowledge Agent",
+      "to": "Technical Support Agent",
+      "via_tools": [
+        "handoff_to_technical_support_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Triage & Knowledge Agent",
+      "to": "Menu & Nutrition Agent",
+      "via_tools": [
+        "handoff_to_menu_nutrition_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Support Coordinator Agent",
+      "to": "Account Agent",
+      "via_tools": [
+        "handoff_to_account_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Support Coordinator Agent",
+      "to": "Billing Agent",
+      "via_tools": [
+        "handoff_to_billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Support Coordinator Agent",
+      "to": "Technical Support Agent",
+      "via_tools": [
+        "handoff_to_technical_support_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Support Coordinator Agent",
+      "to": "Delivery & Tracking Agent",
+      "via_tools": [
+        "handoff_to_delivery_tracking_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Account Agent",
+      "to": "Support Coordinator Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Billing Agent",
+      "to": "Support Coordinator Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Technical Support Agent",
+      "to": "Support Coordinator Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Delivery & Tracking Agent",
+      "to": "Support Coordinator Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Menu & Nutrition Agent",
+      "to": "Support Coordinator Agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

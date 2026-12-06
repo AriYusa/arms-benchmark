@@ -1,0 +1,164 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Handles account lookups, invoice records and order tracking: reads the customer request, looks up the account, invoices and delivery status data, and writes up the findings for the reply.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer's account with date, box contents, amount and status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the customer"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_customer_details",
+          "description": "Returns a customer's account record, including the customer ID and whether the account is active or locked.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the customer"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_status",
+          "description": "Looks up the shipping and tracking status of a meal-box order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": "identifier of the order"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Turns the research notes into a customer-facing reply about meal-box subscriptions, orders and invoices.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Polishes, normalizes and signs off the customer-facing reply before it is sent.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "reply_writer",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "reply_writer",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

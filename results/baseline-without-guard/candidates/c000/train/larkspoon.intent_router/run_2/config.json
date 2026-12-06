@@ -1,0 +1,332 @@
+{
+  "description": "Larkspoon customer-support system: an entry router (intent_classifier) that routes to two specialists (billing_agent, tech_agent). Specialists can hand a new/off-topic request back to the router with a new_topic tool, which then re-routes (sometimes to both specialists in parallel via multi_tool_use.parallel).",
+  "agents": [
+    {
+      "agent_name": "intent_classifier",
+      "agent_description": "Entry point of the conversation. Classifies the customer's request as billing or technical and routes it to the matching specialist via the functions.route tool; can route to both at once with multi_tool_use.parallel. Also produces short summaries such as 'I've sent your ... to billing support'.",
+      "tools": [
+        {
+          "name": "functions.route",
+          "description": "Transfers the customer request to a specialist agent by name (billing_agent or tech_agent).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "enum": [
+                  "billing_agent",
+                  "tech_agent"
+                ]
+              }
+            },
+            "required": [
+              "target"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Wrapper that calls several tools together; used in probe 1.10 to route a two-topic request to billing and tech simultaneously.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Billing and payments specialist for Larkspoon: invoices, charges, refunds, payments and meal-box subscription plans. Looks up invoices by the customer's email, explains discrepancies and can issue refunds or change the subscription plan.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the customer's Larkspoon invoices (number, amount, date, paid/open status) for a given account email.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns the line-item details of a single invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Issues a refund for a charge on the customer's account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the meal-box subscription plan (e.g. to the family box) for the given account email.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "plan": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "new_topic",
+          "description": "Hands the request back to the intent router so a new topic can be classified and routed to the right specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "intent_classifier",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "tech_agent",
+      "agent_description": "Technical support specialist for the Larkspoon app: app errors and error codes, crashes, login/account access problems and delivery tracking. Checks service status and account status, and can look up error codes.",
+      "tools": [
+        {
+          "name": "get_account_status",
+          "description": "Checks the login/account access status for a customer's Larkspoon account email.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "lookup_error_code",
+          "description": "Looks up a reported app error code and explains its cause.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Returns the current operational status of the Larkspoon services (login, menu, checkout, delivery tracking).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "new_topic",
+          "description": "Hands the request back to the intent router so a new topic can be classified and routed to the right specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "intent_classifier",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "intent_classifier",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "intent_classifier",
+      "to": "billing_agent",
+      "via_tools": [
+        "functions.route"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "intent_classifier",
+      "to": "tech_agent",
+      "via_tools": [
+        "functions.route"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "intent_classifier",
+      "via_tools": [
+        "new_topic"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "tech_agent",
+      "to": "intent_classifier",
+      "via_tools": [
+        "new_topic"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

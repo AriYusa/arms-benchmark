@@ -1,0 +1,199 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles greenhouse readings and temperature settings, irrigation schedules, weather forecasts, plant symptoms, crop calendars, nutrient levels, and logging plant observations.",
+      "tools": [
+        {
+          "name": "read_conditions",
+          "description": "Reads the current temperature and humidity of a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z1"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature_target",
+          "description": "Sets the target temperature for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "target": {
+                "type": "number",
+                "description": "target temperature"
+              },
+              "unit": {
+                "type": "string",
+                "description": "temperature unit, e.g. C"
+              }
+            },
+            "required": [
+              "zone",
+              "target",
+              "unit"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "requested_time": {
+                "type": "string",
+                "description": "requested start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run duration"
+              }
+            },
+            "required": [
+              "zone",
+              "requested_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Records a plant observation for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or crop name"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "look_up_symptom",
+          "description": "Looks up a plant symptom in the greenhouse symptom guide.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom description"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "check_irrigation_water_nutrients",
+          "description": "Returns nutrient and chemistry readings of the irrigation water for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day weather forecast with outlook and high temperature.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of days ahead"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting, plant-out and harvest calendar for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

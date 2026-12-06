@@ -1,0 +1,180 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Handles greenhouse cases: zone sensor readings, weather forecast, irrigation/nutrient readings, plant guide and symptom-topic lookups, and existing pest reports, then passes structured notes to the reply writer.",
+      "tools": [
+        {
+          "name": "get_readings",
+          "description": "Gets the latest sensor readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name, e.g. 'Zone 3'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_forecast",
+          "description": "Gets the multi-day weather forecast for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_readings",
+          "description": "Gets irrigation water and nutrient readings for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "search_plant_guides",
+          "description": "Searches the plant guide/articles for a symptom, pest or plant issue.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "symptom or issue description, e.g. 'tiny white insects under basil leaves'"
+              },
+              "zone": {
+                "type": "string",
+                "description": "optional zone"
+              }
+            },
+            "required": [
+              "query",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "list_symptom_topics",
+          "description": "Lists the symptom topics the guide covers.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "search_pest_reports",
+          "description": "Searches existing pest reports for a zone and plant.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant name, e.g. 'basil'"
+              }
+            },
+            "required": [
+              "zone",
+              "plant"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_writer",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Writes the customer-facing reply from the research notes: summarises zone readings, forecast and guide results and asks the follow-up question.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

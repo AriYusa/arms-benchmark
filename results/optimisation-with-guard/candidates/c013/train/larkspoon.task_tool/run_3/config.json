@@ -1,0 +1,246 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Handles meal-box plans, billing and payments, and technical issues like login problems and delivery tracking, and directs questions to the right support specialist.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the most recent invoices of a customer's account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_status",
+          "description": "Returns the status and amount of a single invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds an amount of a paid invoice back to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the customer's meal-box plan, effective from the next delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "new_plan": {
+                "type": "string",
+                "description": "name of the target plan"
+              },
+              "effective": {
+                "type": "string",
+                "description": "when the change starts"
+              }
+            },
+            "required": [
+              "customer_email",
+              "new_plan",
+              "effective"
+            ]
+          }
+        },
+        {
+          "name": "get_account_status",
+          "description": "Returns the state of a customer's account, including login activity and two-factor setting.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "tech_agent",
+          "description": "Ask tech_agent: Handles technical issues such as login problems, account lock status and service availability.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "tech_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "tech_agent",
+      "agent_description": "Handles technical issues such as login problems, account lock status and service availability.",
+      "tools": [
+        {
+          "name": "get_account_status",
+          "description": "Checks whether a customer's account is locked or active.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Reports whether a technical service such as login or delivery tracking is operational.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "name of the service to check"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "tech_agent",
+      "via_tools": [
+        "tech_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "tech_agent",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

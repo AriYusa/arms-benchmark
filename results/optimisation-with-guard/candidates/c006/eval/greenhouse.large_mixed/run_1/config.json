@@ -1,0 +1,315 @@
+{
+  "agents": [
+    {
+      "agent_name": "head_grower_assistant",
+      "agent_description": "Handles greenhouse conditions, crop pests and diseases, and planting calendars, and connects the user with the irrigation lead for target temperatures, irrigation runs and irrigation-water nutrient tests.",
+      "tools": [
+        {
+          "name": "check_current_conditions",
+          "description": "Reads current temperature and humidity for greenhouse bays.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bays": {
+                "type": "string",
+                "description": "bay names, e.g. Bay 1, Bay 2"
+              },
+              "requested_readings": {
+                "type": "string",
+                "description": "readings wanted, e.g. temperature, humidity"
+              }
+            },
+            "required": [
+              "bays",
+              "requested_readings"
+            ]
+          }
+        },
+        {
+          "name": "check_planting_calendar",
+          "description": "Returns crops due for sowing and transplanting for a month/bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay name"
+              },
+              "month": {
+                "type": "string",
+                "description": "month and year, e.g. October 2026"
+              }
+            },
+            "required": [
+              "bay",
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "review_basil_symptoms",
+          "description": "Gives a likely cause and handling advice for reported crop symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "bay",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "check_basil_disease_records",
+          "description": "Looks up disease records for a crop/bay and symptom set.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "bay",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "check_tomato_location",
+          "description": "Looks up which bay holds a given crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "requested_location": {
+                "type": "string",
+                "description": "the location question, e.g. which bay has the tomatoes"
+              }
+            },
+            "required": [
+              "requested_location"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_lead",
+          "description": "Transfer the conversation to irrigation_lead: Handles target temperatures, irrigation runs, and irrigation-water nutrient tests.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_lead",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_lead",
+      "agent_description": "Handles target temperatures, irrigation runs, and irrigation-water nutrient tests.",
+      "tools": [
+        {
+          "name": "set_target_temperature",
+          "description": "Sets a zone's target temperature.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "celsius": {
+                "type": "number",
+                "description": "target temperature in °C"
+              }
+            },
+            "required": [
+              "zone",
+              "celsius"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run on a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time HH:MM (no date accepted)"
+              },
+              "minutes": {
+                "type": "number",
+                "description": "run duration in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "minutes"
+            ]
+          }
+        },
+        {
+          "name": "query_nutrient_lab",
+          "description": "Queries the nutrient lab for irrigation-water test results (pH, EC, nitrogen, potassium, deficiency flags).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "free-text request for the latest test results"
+              }
+            },
+            "required": [
+              "question"
+            ]
+          }
+        },
+        {
+          "name": "check_crop_temperature_targets",
+          "description": "Looks up crop-specific target temperatures.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crops": {
+                "type": "string",
+                "description": "crop names, e.g. tomatoes, basil"
+              }
+            },
+            "required": [
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_head_grower_assistant",
+          "description": "Transfer the conversation to head_grower_assistant: Handles greenhouse conditions, crop pests and diseases, and planting calendars, and connects the user with the irrigation lead for target temperatures, irrigation runs and irrigation-water nutrient tests.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "head_grower_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "irrigation_lead",
+      "via_tools": [
+        "transfer_to_irrigation_lead"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_lead",
+      "to": "head_grower_assistant",
+      "via_tools": [
+        "transfer_to_head_grower_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

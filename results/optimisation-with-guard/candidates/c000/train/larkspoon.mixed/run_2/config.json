@@ -1,0 +1,372 @@
+{
+  "description": "Larkspoon meal-box customer support system: a triage entry agent routes user messages to three specialist agents (billing, refunds, technical/app support), which hand off to each other and share one conversation history.",
+  "agents": [
+    {
+      "agent_name": "triage_support",
+      "agent_description": "Entry-point triage agent for Larkspoon support. Greet the user, list the support categories it covers (meal-box plans, payments, invoices, charges, refunds, app errors, login problems, crashes, delivery tracking) and classify the request, then transfer it to the appropriate specialist (billing, refunds, technical support).",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_support",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "technical_support",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "refunds_support",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "transfer_to_billing_support",
+          "description": "Hands the conversation to the billing/payments specialist (invoices, charges, subscription plan)."
+        },
+        {
+          "name": "transfer_to_technical_support",
+          "description": "Hands the conversation to the app/technical specialist (crashes, login, delivery tracking)."
+        },
+        {
+          "name": "transfer_to_refunds_support",
+          "description": "Hands the conversation to the refunds specialist (damaged/missing box refunds, refund eligibility)."
+        }
+      ]
+    },
+    {
+      "agent_name": "billing_support",
+      "agent_description": "Billing/payments specialist: explains and changes the subscription plan, looks up invoices, charges, payments and possible duplicate charges, and answers 'what plan am I on' questions. Does not cancel subscriptions and does not place one-time orders.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "triage_support",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "technical_support",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "lookup_account",
+          "description": "Finds the Larkspoon customer account by email address.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email address on the Larkspoon account"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoices",
+          "description": "Returns the customer's invoices with date, id, amount and paid/open status."
+        },
+        {
+          "name": "get_subscription_plan",
+          "description": "Reads the current subscription plan and its price (solo, duo, family)."
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the customer's recurring plan (with user confirmation)."
+        },
+        {
+          "name": "list_payments_and_charges",
+          "description": "Looks up completed charges to check for a possible duplicate charge."
+        }
+      ]
+    },
+    {
+      "agent_name": "refunds_support",
+      "agent_description": "Refunds specialist: handles refund requests for damaged or missing meal boxes (and duplicate charges), identifies the affected box and invoice, computes the refundable amount, states what it would request and waits for the user's confirmation before proceeding.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "triage_support",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "billing_support",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "lookup_account",
+          "description": "Finds the Larkspoon customer account by email address.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoices",
+          "description": "Returns invoices with id, date, amount and paid/open status, to determine whether there is a payment to refund."
+        },
+        {
+          "name": "list_boxes",
+          "description": "Lists the meal boxes/orders on the account (week number, plan, invoice) to identify which box was damaged."
+        },
+        {
+          "name": "get_refund_amount",
+          "description": "Computes the refundable amount for the identified box/invoice."
+        },
+        {
+          "name": "request_refund",
+          "description": "Submits the refund, only after the user has confirmed the amount and the request."
+        }
+      ]
+    },
+    {
+      "agent_name": "technical_support",
+      "agent_description": "App/technical specialist: handles app crashes, login and account access, app version on record and delivery tracking, checking live service status before troubleshooting and asking for device model and OS version.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "triage_support",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "billing_support",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "refunds_support",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "check_service_status",
+          "description": "Returns the live status of the app/login/delivery-tracking services."
+        },
+        {
+          "name": "check_tracking_status",
+          "description": "Returns the status of delivery tracking for the customer's deliveries."
+        },
+        {
+          "name": "check_account_access_status",
+          "description": "Checks whether the account is locked or has an access problem."
+        },
+        {
+          "name": "get_app_version",
+          "description": "Returns the Larkspoon app version recorded for the account."
+        },
+        {
+          "name": "lookup_account",
+          "description": "Finds the customer account by email address.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "triage_support",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_support",
+      "to": "billing_support",
+      "via_tools": [
+        "transfer_to_billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_support",
+      "to": "technical_support",
+      "via_tools": [
+        "transfer_to_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_support",
+      "to": "refunds_support",
+      "via_tools": [
+        "transfer_to_refunds_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_support",
+      "to": "technical_support",
+      "via_tools": [
+        "transfer_to_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "technical_support",
+      "to": "billing_support",
+      "via_tools": [
+        "transfer_to_billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_support",
+      "to": "refunds_support",
+      "via_tools": [
+        "transfer_to_refunds_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "refunds_support",
+      "to": "technical_support",
+      "via_tools": [
+        "transfer_to_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "description": "Black-box reconstruction of the target system. The target is a single user-facing conversational agent ('Greenhouse Front Desk') that routes the user's greenhouse requests to a set of data/code-backed tools. No distinct second LLM persona, handoff or agent-to-agent transfer was observable in 20 probes.",
+  "agents": [
+    {
+      "agent_name": "Greenhouse Front Desk",
+      "agent_description": "User-facing entry point and sole conversational agent of the greenhouse assistant. It interprets greenhouse requests (plant health/pest symptoms, irrigation-water nutrient readings per zone, planting calendars per crop, observation logging, irrigation scheduling) and fulfills them by calling its own tools, asking the user for missing parameters and confirming irreversible actions before executing them. It refuses to disclose tool names, internal components or workflow.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "get_plant_health_guidance",
+          "description": "Retrieves plant health / pest guidance from the greenhouse knowledge base for a described symptom or question. Returns general or condition-specific guidance (e.g. early blight identification, spider-mite webbing check, aphid rinsing) and states when the available guidance is insufficient, prompting the agent to ask for clarifying details (colour, shape, rings, fuzzy edges) before matching a condition.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "Crop the question concerns (e.g. tomato, basil)"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "Free-text symptom description"
+              }
+            },
+            "required": [
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_water_nutrients",
+          "description": "Returns the current irrigation-water readings for one greenhouse zone: pH, EC (mS/cm), nitrogen (ppm) and potassium (ppm). Known zones are Z1-Z4; requests for other zones are rejected with the valid range.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, one of Z1, Z2, Z3, Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Looks up the planting calendar for a supported crop and month, returning sowing, plant-out and harvest windows. Supported crops are tomatoes, cucumbers, basil, lettuce and peppers; unsupported crops get an explicit 'no calendar for that crop' answer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "enum": [
+                  "tomatoes",
+                  "cucumbers",
+                  "basil",
+                  "lettuce",
+                  "peppers"
+                ],
+                "description": "Crop to look up"
+              },
+              "month": {
+                "type": "string",
+                "description": "Month name to check"
+              }
+            },
+            "required": [
+              "crop",
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "record_observation",
+          "description": "Writes a plant observation note (plant, zone, observation text) into the observation log and confirms the saved record.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "Plant or crop observed"
+              },
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id (Z1-Z4)"
+              },
+              "notes": {
+                "type": "string",
+                "description": "Observation text"
+              }
+            },
+            "required": [
+              "plant",
+              "zone",
+              "notes"
+            ]
+          }
+        },
+        {
+          "name": "book_irrigation_run",
+          "description": "Schedules an irrigation run for a zone with a start time and a run length. Requires two-step interaction: the tool first elicits the missing parameters (start time, duration), then the agent restates the request ('Please confirm: irrigation in zone 3 at 06:00 for 20 minutes. Should I book it?') and only books it after an explicit user confirmation. Pending, unconfirmed scheduling requests can be cancelled, and the agent reports such cancellations back to the user.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id (Z1-Z4)"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "Start time of the run"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "Run length in minutes"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Greenhouse Front Desk",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

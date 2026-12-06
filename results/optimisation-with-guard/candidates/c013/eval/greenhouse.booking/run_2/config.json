@@ -1,0 +1,125 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_agent",
+      "agent_description": "Handles plant health, pests, nutrient questions, planting calendars and arranging watering runs.",
+      "tools": [
+        {
+          "name": "lookup_plant_health_record",
+          "description": "Looks up symptom and pest guidance records with possible causes and next steps.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "the symptom or pest to look up"
+              },
+              "zone": {
+                "type": "string",
+                "description": "optional greenhouse zone (Z1-Z4)"
+              }
+            },
+            "required": [
+              "symptom",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "check_planting_calendar",
+          "description": "Returns the sow / plant-out / harvest schedule for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name (lettuce, basil, cucumber, tomato, pepper)"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_reading",
+          "description": "Returns current irrigation water readings (pH, EC, nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone (Z1-Z4)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "book_watering_run",
+          "description": "Books a watering / irrigation run in a zone for a date, start time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone Z1-Z4"
+              },
+              "date": {
+                "type": "string",
+                "description": "date of the run"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "length of the run"
+              }
+            },
+            "required": [
+              "zone",
+              "date",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

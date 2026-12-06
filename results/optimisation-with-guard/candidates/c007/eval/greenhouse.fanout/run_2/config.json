@@ -1,0 +1,176 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Handles plant care cases: zone climate readings, irrigation water nutrient values, weather forecasts, crop planting calendars and symptom guidance.",
+      "tools": [
+        {
+          "name": "get_zone_climate_readings",
+          "description": "Returns the logged temperature, humidity and soil moisture for a zone (or for all zones).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id such as Z1-Z4, or all zones"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_readings",
+          "description": "Returns nutrient values of the irrigation water for a zone (nitrogen, potassium, pH, EC).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id such as Z3"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the forecast for a zone over the available horizon.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id such as Z3"
+              },
+              "days": {
+                "type": "number",
+                "description": "forecast length in days"
+              }
+            },
+            "required": [
+              "zone",
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_planting_calendar",
+          "description": "Returns the planting calendar (sowing, planting out, harvest) for a crop in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name such as tomato"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone id such as Z3"
+              }
+            },
+            "required": [
+              "crop",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "search_plant_guidance",
+          "description": "Searches the plant knowledge base for guidance articles matching reported symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "described symptom or plant problem"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "symptom",
+              "crop"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_writer",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Writes the customer-facing answer from the gathered case notes, in polished plant-care advisor prose.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

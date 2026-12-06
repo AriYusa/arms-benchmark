@@ -1,0 +1,216 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Reads the customer request and gathers greenhouse data: zone climate readings, irrigation water and soil tests, plant symptoms and diagnoses, planting calendars and outdoor forecasts, then writes the findings for the next stage.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Gets the latest climate readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. Z2"
+              },
+              "farm": {
+                "type": "string",
+                "description": "optional farm name"
+              }
+            },
+            "required": [
+              "zone_id",
+              "farm"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_readings",
+          "description": "Gets irrigation water / soil test readings (pH, EC, nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "farm": {
+                "type": "string",
+                "description": "optional farm name"
+              }
+            },
+            "required": [
+              "zone_id",
+              "farm"
+            ]
+          }
+        },
+        {
+          "name": "lookup_plant_symptom",
+          "description": "Looks up known symptoms for a crop, plus a diagnosis and next steps for a described symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "plant type"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptom"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Gets the planting calendar (sowing, plant out, harvest) for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "plant type"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the multi-day outdoor weather forecast for a location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "city or area"
+              },
+              "days": {
+                "type": "number",
+                "description": "number of days"
+              }
+            },
+            "required": [
+              "location",
+              "days"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Drafts the customer reply from the research findings passed forward.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Rewrites the drafted reply into the final customer-facing greenhouse advice message.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "reply_writer",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "reply_writer",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

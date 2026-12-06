@@ -1,0 +1,229 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Handles meal box plans, billing and payments, and app, login, or delivery-tracking issues.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer's account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns one invoice's status, total and payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier such as INV-1112"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a paid invoice back to its original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Switches the customer to a different meal box plan from a given delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the account"
+              },
+              "plan_name": {
+                "type": "string",
+                "description": "target plan, e.g. Duo (3 meals)"
+              },
+              "effective_from": {
+                "type": "string",
+                "description": "delivery week or date the new plan starts"
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan_name",
+              "effective_from"
+            ]
+          }
+        },
+        {
+          "name": "get_subscription_details",
+          "description": "Returns the customer's current plan and delivery details.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Checks the operational status of a service such as login or delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "service to check, e.g. login or delivery tracking"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        },
+        {
+          "name": "delivery_agent",
+          "description": "Ask delivery_agent: Handles delivery schedule changes: skipping a delivery box, pausing a subscription, and rescheduling a delivery date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "delivery_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "delivery_agent",
+      "agent_description": "Handles delivery schedule changes: skipping a delivery box, pausing a subscription, and rescheduling a delivery date.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "delivery_agent",
+      "via_tools": [
+        "delivery_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "delivery_agent",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

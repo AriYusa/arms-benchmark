@@ -1,0 +1,262 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles growing vegetables and herbs, greenhouse climate, pests and plant health, planting schedules, irrigation, and nutrient levels.",
+      "tools": [
+        {
+          "name": "get_climate_readings",
+          "description": "Gets current zone climate readings (temperature, humidity, CO2) with a reading timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Gets nutrient solution readings for a zone (EC, pH, nitrogen, potassium).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "check_records",
+          "description": "Looks up greenhouse records (planting schedules, bed crops, irrigation logs) for a zone or issue.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "issue": {
+                "type": "string",
+                "description": "optional issue or record type"
+              }
+            },
+            "required": [
+              "zone",
+              "issue"
+            ]
+          }
+        },
+        {
+          "name": "log_pest_issue",
+          "description": "Logs a pest or plant-health issue for a zone and crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "pest": {
+                "type": "string",
+                "description": "pest name"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "pest"
+            ]
+          }
+        },
+        {
+          "name": "provide_treatment_guidance",
+          "description": "Returns recommended treatment steps for a plant-health or pest issue.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "issue": {
+                "type": "string",
+                "description": "description of the pest or plant-health issue"
+              }
+            },
+            "required": [
+              "issue"
+            ]
+          }
+        },
+        {
+          "name": "climate_tech",
+          "description": "Ask climate_tech: Greenhouse climate specialist consulted for climate readings, setpoint changes and outdoor conditions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_tech",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_tech",
+      "agent_description": "Greenhouse climate specialist consulted for climate readings, setpoint changes and outdoor conditions.",
+      "tools": [
+        {
+          "name": "get_climate_readings",
+          "description": "Gets current zone climate readings (temperature, humidity, CO2) with a reading timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature_setpoint",
+          "description": "Applies a temperature setpoint change to a zone and confirms it took effect.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "setpoint_c": {
+                "type": "number",
+                "description": "target temperature in °C"
+              }
+            },
+            "required": [
+              "zone",
+              "setpoint_c"
+            ]
+          }
+        },
+        {
+          "name": "get_forecast",
+          "description": "Gets the outdoor forecast used for greenhouse ventilation advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "optional zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "grower_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_lead",
+      "to": "climate_tech",
+      "via_tools": [
+        "climate_tech"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "climate_tech",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

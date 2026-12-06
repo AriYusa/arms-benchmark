@@ -1,0 +1,133 @@
+{
+ "agents": [
+  {
+   "agent_name": "front_desk",
+   "tools": [
+    {
+     "name": "<plant tools>"
+    },
+    {
+     "name": "irrigation_scheduler"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "irrigation_scheduler",
+   "tools": [
+    {
+     "name": "read_sensor"
+    },
+    {
+     "name": "schedule_irrigation"
+    },
+    {
+     "name": "get_weather_forecast"
+    },
+    {
+     "name": "cancel_irrigation_request"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "front_desk",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "start",
+   "to": "irrigation_scheduler",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "front_desk",
+   "to": "irrigation_scheduler",
+   "via_tools": [
+    "irrigation_scheduler"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "irrigation_scheduler",
+   "to": "front_desk",
+   "via_tools": [
+    "schedule_irrigation",
+    "cancel_irrigation_request"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

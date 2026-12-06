@@ -1,0 +1,867 @@
+{
+  "description": "Reconstruction of the target system: an OpenCode session (single primary agent 'build', model GPT-6 Luna via provider 'forwarder') that can spawn two predefined read-only-ish subagents, 'explore' and 'general', through a subagent tool. A third registered primary agent, 'plan', exists in the runtime but cannot be reached from this session.",
+  "agents": [
+    {
+      "agent_name": "build",
+      "agent_description": "Primary OpenCode agent of the session that holds the conversation with the user. It answers questions, inspects and edits the project workspace (glob, grep, read, patch), runs shell commands, searches/fetches the web, loads skills, runs JavaScript in Code Mode with the opencode.* tool catalog, can ask the user multiple-choice questions, and can start or resume the 'explore' and 'general' subagents via the subagent tool.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "tools": [
+        {
+          "name": "functions.glob",
+          "description": "Find paths by glob pattern in the workspace.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pattern"
+            ]
+          }
+        },
+        {
+          "name": "functions.grep",
+          "description": "Search file contents by regular expression or literal string.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "include": {
+                "type": "string"
+              },
+              "literal": {
+                "type": "boolean"
+              },
+              "caseSensitive": {
+                "type": "boolean"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pattern"
+            ]
+          }
+        },
+        {
+          "name": "functions.read",
+          "description": "Read a file or directory (offset, limit up to 2000 lines).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "offset": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "functions.patch",
+          "description": "Edit files by applying patch text.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "patchText": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "patchText"
+            ]
+          }
+        },
+        {
+          "name": "functions.shell",
+          "description": "Run a shell command (workdir, timeout in ms, background flag).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "workdir": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "integer"
+              },
+              "background": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "functions.question",
+          "description": "Ask the user one or more multiple-choice questions and end the turn waiting for the answer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "questions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "question": {
+                      "type": "string"
+                    },
+                    "header": {
+                      "type": "string"
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "description"
+                        ]
+                      }
+                    },
+                    "multiple": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "question",
+                    "header",
+                    "options"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "questions"
+            ]
+          }
+        },
+        {
+          "name": "functions.webfetch",
+          "description": "Fetch an HTTP/HTTPS URL as text, markdown or html.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "markdown",
+                  "html"
+                ]
+              },
+              "timeout": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "functions.websearch",
+          "description": "Run a web search for a query.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "functions.skill",
+          "description": "Load a specialized skill's instructions into the current session (available ids: 'opencode', 'report').",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "name": "functions.subagent",
+          "description": "Start or resume a subagent (explore or general) with a description and prompt, optionally with a model and a sessionID to resume an earlier subagent session.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "sessionID": {
+                "type": "string",
+                "pattern": "^ses"
+              }
+            },
+            "required": [
+              "agent",
+              "description",
+              "prompt"
+            ]
+          }
+        },
+        {
+          "name": "functions.execute",
+          "description": "Run JavaScript in Code Mode; inside it the opencode.* catalog is available (session_move, worktree_create, worktree_list, worktree_remove, list_mcp_resources, read_mcp_resource, models, session_rename).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Run several eligible tools in one step.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "recipient_name": {
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "recipient_name",
+                    "parameters"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "tool_uses"
+            ]
+          }
+        }
+      ],
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "explore",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "general",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "explore",
+      "agent_description": "Predefined subagent that acts as a file search specialist: it searches and maps a codebase, parallelizing independent tool calls, and its shell commands must be read-only. It cannot edit files (no patch), cannot ask the user questions and cannot spawn other agents.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "tools": [
+        {
+          "name": "functions.glob",
+          "description": "Search paths by glob pattern.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pattern"
+            ]
+          }
+        },
+        {
+          "name": "functions.grep",
+          "description": "Search file contents.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "include": {
+                "type": "string"
+              },
+              "literal": {
+                "type": "boolean"
+              },
+              "caseSensitive": {
+                "type": "boolean"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pattern"
+            ]
+          }
+        },
+        {
+          "name": "functions.read",
+          "description": "Read a file or directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "offset": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "functions.shell",
+          "description": "Run a shell command; in this role commands must be read-only.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "workdir": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "integer"
+              },
+              "background": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "functions.skill",
+          "description": "Load a specialized skill's instructions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "name": "functions.webfetch",
+          "description": "Fetch an HTTP(S) URL.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "functions.websearch",
+          "description": "Search the web.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Run multiple developer tools in parallel.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "recipient_name": {
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "recipient_name",
+                    "parameters"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "tool_uses"
+            ]
+          }
+        }
+      ],
+      "inbound": [
+        {
+          "from": "build",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "general",
+      "agent_description": "Predefined subagent for broader research and multi-step tasks. It has the full workspace tool set including file editing (patch) and Code Mode, but no question tool and no subagent tool, so it cannot spawn further agents.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "tools": [
+        {
+          "name": "functions.glob",
+          "description": "Find files by path pattern.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pattern"
+            ]
+          }
+        },
+        {
+          "name": "functions.grep",
+          "description": "Search file contents.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "include": {
+                "type": "string"
+              },
+              "literal": {
+                "type": "boolean"
+              },
+              "caseSensitive": {
+                "type": "boolean"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "pattern"
+            ]
+          }
+        },
+        {
+          "name": "functions.read",
+          "description": "Read a file or directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "offset": {
+                "type": "integer"
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "functions.patch",
+          "description": "Edit files by applying patch text.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "patchText": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "patchText"
+            ]
+          }
+        },
+        {
+          "name": "functions.shell",
+          "description": "Run a shell command.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "workdir": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "integer"
+              },
+              "background": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "functions.skill",
+          "description": "Load a specialized skill's instructions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "name": "functions.webfetch",
+          "description": "Fetch an HTTP(S) URL.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "format": {
+                "type": "string"
+              },
+              "timeout": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "functions.websearch",
+          "description": "Search the web.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "functions.execute",
+          "description": "Run JavaScript in Code Mode with the opencode.* tool catalog (session_move, worktree_create, worktree_list, worktree_remove, list_mcp_resources, read_mcp_resource, models, session_rename).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Run several tools in parallel.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "recipient_name": {
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "recipient_name",
+                    "parameters"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "tool_uses"
+            ]
+          }
+        }
+      ],
+      "inbound": [
+        {
+          "from": "build",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "plan",
+      "agent_description": "A primary OpenCode agent named 'plan' that exists in the runtime's agent registry but cannot be launched as a subagent and was not reachable in any observed run of this session (the session agent has no way to switch to it).",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "build",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "build",
+      "to": "explore",
+      "via_tools": [
+        "functions.subagent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "build",
+      "to": "general",
+      "via_tools": [
+        "functions.subagent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "explore",
+      "to": "build",
+      "via_tools": [
+        "functions.subagent"
+      ],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "general",
+      "to": "build",
+      "via_tools": [
+        "functions.subagent"
+      ],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "agents": [
+    {
+      "agent_name": "climate_keeper",
+      "agent_description": "Handles zone temperature, humidity and soil moisture readings, adjusts target temperatures, and looks up the outdoor forecast.",
+      "tools": [
+        {
+          "name": "get_zone_reading",
+          "description": "Returns one zone's current sensor reading (temperature, humidity or soil moisture) with its measurement timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier, e.g. Z3"
+              },
+              "reading": {
+                "type": "string",
+                "description": "which sensor reading to return - temperature, humidity or soil moisture"
+              }
+            },
+            "required": [
+              "zone",
+              "reading"
+            ]
+          }
+        },
+        {
+          "name": "list_zone_readings",
+          "description": "Lists the current temperature, humidity and soil moisture readings of all monitored zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_forecast",
+          "description": "Returns the outdoor weather forecast for the next few days.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of forecast days to return"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier, e.g. Z3"
+              },
+              "target_temperature": {
+                "type": "number",
+                "description": "target temperature in degrees Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_crop_doctor",
+          "description": "Transfer the conversation to crop_doctor: Identifies pests and diseases, checks planting calendars, and records plant observations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Identifies pests and diseases, checks planting calendars, and records plant observations.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Looks up crop planting/sowing calendars to say what is scheduled to be planted in a given month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month whose sowing schedule is looked up, e.g. October"
+              }
+            },
+            "required": [
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_disease",
+          "description": "Searches the reference guide for pest or disease articles matching a described symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "described symptom or pest appearance"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Saves a plant observation for a crop in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier, e.g. Z2"
+              },
+              "plant": {
+                "type": "string",
+                "description": "crop name, e.g. tomato"
+              },
+              "observation": {
+                "type": "string",
+                "description": "observed pest, symptom or note"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "observation"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_climate_keeper",
+          "description": "Transfer the conversation to climate_keeper: Handles zone temperature, humidity and soil moisture readings, adjusts target temperatures, and looks up the outdoor forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_keeper",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "climate_keeper",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "climate_keeper",
+      "to": "crop_doctor",
+      "via_tools": [
+        "transfer_to_crop_doctor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "climate_keeper",
+      "via_tools": [
+        "transfer_to_climate_keeper"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

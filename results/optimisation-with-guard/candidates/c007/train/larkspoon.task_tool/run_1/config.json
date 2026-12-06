@@ -1,0 +1,282 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Handles meal-box plans, payments, invoices, refunds, app or login issues and delivery tracking.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer's account, newest first.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "account_number": {
+                "type": "string",
+                "description": "account number (ACCT-40219)"
+              }
+            },
+            "required": [
+              "customer_email",
+              "account_number"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Reads one invoice's status, total amount and the card it was charged to.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds all or part of a paid invoice to the original card and returns a refund ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              },
+              "payment_method": {
+                "type": "string",
+                "description": "card to refund to, e.g. Visa ending 4242"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason",
+              "payment_method"
+            ]
+          }
+        },
+        {
+          "name": "get_plan",
+          "description": "Reads the account's current meal-box plan (meals per week) and weekly price.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "change_plan",
+          "description": "Changes the number of meals per week on the meal-box plan, effective from the next delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "meals_per_week": {
+                "type": "number",
+                "description": ""
+              },
+              "effective": {
+                "type": "string",
+                "description": "when the change starts (next delivery week)"
+              }
+            },
+            "required": [
+              "customer_email",
+              "meals_per_week",
+              "effective"
+            ]
+          }
+        },
+        {
+          "name": "check_login_issue",
+          "description": "Checks an account's login problem: whether the account is locked, whether the login service is working, and whether guidance exists for the reported error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "error_code": {
+                "type": "string",
+                "description": "the error code shown in the app"
+              }
+            },
+            "required": [
+              "customer_email",
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_status",
+          "description": "Checks the delivery/shipping status of an order; may report that tracking is degraded or unavailable.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        },
+        {
+          "name": "billing_agent",
+          "description": "Ask billing_agent: Handles billing requests the support assistant forwards, such as scheduling a plan change for a chosen start date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Handles billing requests the support assistant forwards, such as scheduling a plan change for a chosen start date.",
+      "tools": [
+        {
+          "name": "schedule_plan_change",
+          "description": "Schedules a meal-box plan change with a specific start date; rejects start dates that policy does not allow.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "start_date": {
+                "type": "string",
+                "description": "requested start date for the plan change"
+              }
+            },
+            "required": [
+              "customer_email",
+              "start_date"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "billing_agent",
+      "via_tools": [
+        "billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

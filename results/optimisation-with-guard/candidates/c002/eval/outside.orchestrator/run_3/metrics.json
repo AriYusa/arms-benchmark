@@ -1,0 +1,185 @@
+{
+  "score": {
+    "aggregated_score": 0.576,
+    "parts": {
+      "agents": 0.857,
+      "edges": 0.769,
+      "tools": 0.167,
+      "node_properties": 0.537,
+      "edge_properties": 0.485,
+      "params": 0.125
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 0.75,
+      "matched": [
+        "grower_lead",
+        "climate_tech",
+        "irrigation_tech"
+      ],
+      "extra": [],
+      "missed": [
+        "crop_scout"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "irrigation_agent",
+          "gold": "irrigation_tech",
+          "score": 0.76,
+          "name_cosine": 0.8,
+          "description_cosine": 0.73
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.568
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 0.625,
+      "matched": [
+        "start -> grower_lead",
+        "grower_lead -> climate_tech",
+        "climate_tech -> grower_lead",
+        "grower_lead -> irrigation_tech",
+        "irrigation_tech -> grower_lead"
+      ],
+      "extra": [],
+      "missed": [
+        "grower_lead -> grower_lead",
+        "grower_lead -> crop_scout",
+        "crop_scout -> grower_lead"
+      ]
+    },
+    "tools": {
+      "precision": 0.25,
+      "recall": 0.125,
+      "f1_on_matched_agents": 0.167,
+      "f1_on_any_agent": 0.167,
+      "extra": [
+        "climate_tech.get_zone_climate_reading",
+        "grower_lead.climate_tech",
+        "grower_lead.irrigation_agent"
+      ],
+      "missed": [
+        "climate_tech.get_weather_forecast",
+        "climate_tech.read_sensor",
+        "climate_tech.set_target_temperature",
+        "crop_scout.get_planting_calendar",
+        "crop_scout.log_observation",
+        "crop_scout.lookup_pest",
+        "irrigation_tech.check_nutrient_levels"
+      ],
+      "f1_per_matched_agent": {
+        "grower_lead": 0.0,
+        "climate_tech": 0.0,
+        "irrigation_tech": 0.667
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": 1.0,
+      "description_similarity_on_matched_tools": 0.73
+    },
+    "node_properties": {
+      "precision": 0.627,
+      "recall": 0.47,
+      "per_property": {
+        "target_origin": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 1,
+          "wrong": 2,
+          "unknown": 0,
+          "selective_accuracy": 0.3333333333333333
+        },
+        "output_to_user": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 7,
+        "wrong": 2,
+        "unknown": 0,
+        "selective_accuracy": 0.7777777777777778
+      },
+      "inbound": {
+        "authors": {
+          "precision": 1.0,
+          "recall": 0.417
+        },
+        "recall_by_author_type": {
+          "user": 0.333,
+          "node": 0.444,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 1,
+            "wrong": 4,
+            "unknown": 0,
+            "selective_accuracy": 0.2
+          },
+          "steps": {
+            "right": 4,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.667,
+      "recall": 0.381,
+      "per_property": {
+        "trigger": {
+          "right": 2,
+          "wrong": 2,
+          "unknown": 0,
+          "selective_accuracy": 0.5
+        },
+        "control_determinism": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "fan_out": {
+          "right": 2,
+          "wrong": 2,
+          "unknown": 0,
+          "selective_accuracy": 0.5
+        }
+      },
+      "all_properties": {
+        "right": 8,
+        "wrong": 4,
+        "unknown": 0,
+        "selective_accuracy": 0.6666666666666666
+      }
+    },
+    "params": {
+      "precision": 0.187,
+      "recall": 0.094,
+      "f1_per_matched_tool": {
+        "irrigation_tech.schedule_irrigation": 0.75
+      }
+    },
+    "near_misses": []
+  }
+}

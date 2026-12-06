@@ -1,0 +1,379 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Reads each customer request and routes it to the billing or tech specialist.",
+      "tools": [
+        {
+          "name": "transfer_to_billing_agent",
+          "description": "Transfer the conversation to billing_agent: Handles invoices, charges, payment issues, refunds for missing or damaged meals, and meal-box plan changes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_tech_agent",
+          "description": "Transfer the conversation to tech_agent: Handles technical issues like app access and delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "tech_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Handles invoices, charges, payment issues, refunds for missing or damaged meals, and meal-box plan changes.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists a customer's recent invoices with dates, amounts and status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns one invoice's payment status, payment date, card used and line items.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice id such as INV-1078"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "get_subscription_plan",
+          "description": "Reads the plan currently on a customer's subscription.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the meal-box plan on a subscription.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "plan": {
+                "type": "string",
+                "description": "plan name, e.g. Family"
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds an amount on an invoice to the card on file and returns a refund reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice id such as INV-1078"
+              },
+              "amount": {
+                "type": "number",
+                "description": "amount to refund"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer the conversation to support_coordinator: Reads each customer request and routes it to the billing or technical support specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "tech_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "tech_agent",
+      "agent_description": "Handles technical issues like app access and delivery tracking.",
+      "tools": [
+        {
+          "name": "check_login_access",
+          "description": "Checks whether a customer's account is locked and counts recent failed login attempts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "lookup_login_error",
+          "description": "Looks up a documented guide for an app login error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string",
+                "description": "error code such as AUTH-401"
+              }
+            },
+            "required": [
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_tracking",
+          "description": "Checks the status of the delivery-tracking service; no per-order status was ever returned for ORD-5521 or ORD-7712.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "tracking service name, e.g. delivery_tracking"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer the conversation to support_coordinator: Reads each customer request and routes it to the billing or technical support specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "billing_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "tech_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_agent",
+      "via_tools": [
+        "transfer_to_billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "tech_agent",
+      "via_tools": [
+        "transfer_to_tech_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "tech_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

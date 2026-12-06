@@ -1,0 +1,234 @@
+{
+  "agents": [
+    {
+      "agent_name": "head_grower_agent",
+      "agent_description": "Handles greenhouse vegetables and herbs: greenhouse climate, crop health, pests and diseases, and planting calendars.",
+      "tools": [
+        {
+          "name": "check_climate",
+          "description": "Returns current greenhouse climate readings per zone: temperature, humidity and soil moisture.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "array",
+                "description": "zone ids such as Z1, Z2, Z3, Z4; omit for all zones"
+              }
+            },
+            "required": [
+              "zones"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the greenhouse planting calendar guidance for sowing and harvesting crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month name or number to filter by"
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "get_pest_prevention_guide",
+          "description": "Returns the pest watch list and prevention guidance for a crop, together with any current scouting or sighting report if one exists.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "scope": {
+                "type": "string",
+                "description": "what to check, e.g. current pest activity and prevention"
+              }
+            },
+            "required": [
+              "crop",
+              "scope"
+            ]
+          }
+        },
+        {
+          "name": "assess_crop_symptoms",
+          "description": "Returns likely pest or disease possibilities for described crop symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "crop",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_agent",
+          "description": "Transfer the conversation to irrigation_agent: Handles irrigation runs and target temperatures.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_agent",
+      "agent_description": "Handles irrigation runs and target temperatures.",
+      "tools": [
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone and returns a schedule id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id such as Z2"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "HH:MM start time"
+              },
+              "minutes": {
+                "type": "number",
+                "description": "run duration in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "minutes"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_head_grower_agent",
+          "description": "Transfer the conversation to head_grower_agent: Handles greenhouse vegetables and herbs: greenhouse climate, crop health, pests and diseases, and planting calendars.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "head_grower_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_agent",
+      "to": "irrigation_agent",
+      "via_tools": [
+        "transfer_to_irrigation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "head_grower_agent",
+      "via_tools": [
+        "transfer_to_head_grower_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

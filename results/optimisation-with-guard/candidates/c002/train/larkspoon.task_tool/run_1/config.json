@@ -1,0 +1,304 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Routes customer requests to the right specialist and handles meal-box plan, billing, app/login and delivery-tracking questions.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "list_plans",
+          "description": "Lists the available meal-box plans and their meal counts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the meal-box subscription plan for an account, effective from the next delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "plan": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan"
+            ]
+          }
+        },
+        {
+          "name": "get_delivery_status",
+          "description": "Looks up shipment/tracking status for an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              },
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id",
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_app_account_status",
+          "description": "Checks whether an app account is locked and reports recent failed login attempts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_login_service_status",
+          "description": "Checks whether the login service is operational.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "lookup_error_code",
+          "description": "Looks up guidance/meaning for an app error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "billing_agent",
+          "description": "Ask billing_agent: Handles billing and subscription plans: invoices, plan options and plan changes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Handles billing and subscription plans: invoices, plan options and plan changes.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "list_plans",
+          "description": "Lists the available meal-box plans and their meal counts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the meal-box subscription plan for an account, effective from the next delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "plan": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan"
+            ]
+          }
+        },
+        {
+          "name": "finish_task",
+          "description": "End your task and return the result to the agent that started it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "description": "The result of the task."
+              }
+            },
+            "required": [
+              "result"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "billing_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_agent",
+      "via_tools": [
+        "billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "finish_task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

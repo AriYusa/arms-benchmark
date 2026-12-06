@@ -1,0 +1,204 @@
+{
+  "score": {
+    "aggregated_score": 0.829,
+    "parts": {
+      "agents": 1.0,
+      "edges": 1.0,
+      "tools": 0.455,
+      "node_properties": 0.881,
+      "edge_properties": 0.833,
+      "params": 0.436
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "intent_classifier",
+        "billing_agent",
+        "tech_agent"
+      ],
+      "extra": [],
+      "missed": [],
+      "matched_by_meaning": [
+        {
+          "pred": "virtual_assistant",
+          "gold": "intent_classifier",
+          "score": 0.6,
+          "name_cosine": 0.27,
+          "description_cosine": 0.93
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.884
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "start -> intent_classifier",
+        "start -> billing_agent",
+        "start -> tech_agent",
+        "intent_classifier -> billing_agent",
+        "billing_agent -> intent_classifier",
+        "intent_classifier -> tech_agent",
+        "tech_agent -> intent_classifier"
+      ],
+      "extra": [],
+      "missed": []
+    },
+    "tools": {
+      "precision": 0.417,
+      "recall": 0.5,
+      "f1_on_matched_agents": 0.455,
+      "f1_on_any_agent": 0.455,
+      "extra": [
+        "billing_agent.list_plans",
+        "billing_agent.transfer_to_virtual_assistant",
+        "intent_classifier.tech_agent",
+        "intent_classifier.transfer_to_billing_agent",
+        "intent_classifier.transfer_to_tech_agent",
+        "tech_agent.get_delivery_status",
+        "tech_agent.transfer_to_virtual_assistant"
+      ],
+      "missed": [
+        "billing_agent.list_invoices",
+        "billing_agent.new_topic",
+        "intent_classifier.route",
+        "tech_agent.lookup_error_code",
+        "tech_agent.new_topic"
+      ],
+      "f1_per_matched_agent": {
+        "intent_classifier": 0.0,
+        "billing_agent": 0.6,
+        "tech_agent": 0.5
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "billing_agent",
+          "pred": "change_plan",
+          "gold": "change_subscription_plan",
+          "score": 0.8,
+          "name_cosine": 0.7,
+          "description_cosine": 0.91
+        },
+        {
+          "agent": "tech_agent",
+          "pred": "get_account_login_status",
+          "gold": "get_account_status",
+          "score": 0.76,
+          "name_cosine": 0.87,
+          "description_cosine": 0.66
+        }
+      ],
+      "exact_name_share": 0.6,
+      "description_similarity_on_matched_tools": 0.73
+    },
+    "node_properties": {
+      "precision": 0.881,
+      "recall": 0.881,
+      "per_property": {
+        "target_origin": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 9,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.778,
+          "recall": 1.0
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": 1.0,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 7,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 4,
+            "unknown": 0,
+            "selective_accuracy": 0.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.833,
+      "recall": 0.833,
+      "per_property": {
+        "trigger": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "control_determinism": {
+          "right": 2,
+          "wrong": 2,
+          "unknown": 0,
+          "selective_accuracy": 0.5
+        },
+        "fan_out": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 10,
+        "wrong": 2,
+        "unknown": 0,
+        "selective_accuracy": 0.8333333333333334
+      }
+    },
+    "params": {
+      "precision": 0.4,
+      "recall": 0.48,
+      "f1_per_matched_tool": {
+        "billing_agent.change_subscription_plan": 0.8,
+        "billing_agent.get_invoice_details": 1.0,
+        "billing_agent.issue_refund": 1.0,
+        "tech_agent.check_service_status": 1.0,
+        "tech_agent.get_account_status": 1.0
+      }
+    },
+    "near_misses": []
+  }
+}

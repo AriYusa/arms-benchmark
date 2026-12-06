@@ -1,0 +1,503 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Routes customer requests to the billing or technical support specialist.",
+      "tools": [
+        {
+          "name": "billing_agent",
+          "description": "Ask billing_agent: Handles invoices, charges, refunds for missing or damaged meals, payments, and meal-box plans.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "finish_task",
+          "description": "End your task and return the result to the agent that started it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "description": "The result of the task."
+              }
+            },
+            "required": [
+              "result"
+            ]
+          }
+        },
+        {
+          "name": "technical_support_agent",
+          "description": "Ask technical_support_agent: Handles app, login, and delivery-tracking issues.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "technical_support_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Handles invoices, charges, refunds for missing or damaged meals, payments, and meal-box plans.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists a customer's most recent invoices with date, status and total.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns the itemised line items of a single invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_status",
+          "description": "Returns the payment status, date and total of one invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a paid invoice back to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "issue_missing_meal_refund",
+          "description": "Refunds meals that were missing or damaged in a delivered order box.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              },
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice matching the order"
+              },
+              "meal_names": {
+                "type": "string",
+                "description": "names of the missing meals"
+              },
+              "delivery_date": {
+                "type": "string",
+                "description": "order delivery date"
+              }
+            },
+            "required": [
+              "order_id",
+              "invoice_id",
+              "meal_names",
+              "delivery_date"
+            ]
+          }
+        },
+        {
+          "name": "get_refund_status",
+          "description": "Returns the status of a refund already issued for an invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "list_plans",
+          "description": "Lists the available meal-box plans.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the customer's meal-box plan starting from a given delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "description": "plan name such as Solo, Duo or Family"
+              },
+              "effective_week": {
+                "type": "string",
+                "description": "delivery week the change starts"
+              }
+            },
+            "required": [
+              "plan",
+              "effective_week"
+            ]
+          }
+        },
+        {
+          "name": "finish_task",
+          "description": "End your task and return the result to the agent that started it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "description": "The result of the task."
+              }
+            },
+            "required": [
+              "result"
+            ]
+          }
+        },
+        {
+          "name": "support_coordinator",
+          "description": "Ask support_coordinator: Routes customer requests to the billing or technical support specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "technical_support_agent",
+      "agent_description": "Handles app, login, and delivery-tracking issues.",
+      "tools": [
+        {
+          "name": "check_account_status",
+          "description": "Checks whether an account is locked or active.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_failed_sign_in_attempts",
+          "description": "Returns the number of failed sign-in attempts for an account in the last 24 hours.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_login_service_status",
+          "description": "Checks whether the login service is operational.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "finish_task",
+          "description": "End your task and return the result to the agent that started it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "description": "The result of the task."
+              }
+            },
+            "required": [
+              "result"
+            ]
+          }
+        },
+        {
+          "name": "support_coordinator",
+          "description": "Ask support_coordinator: Routes customer requests to the billing or technical support specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "billing_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "technical_support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_agent",
+      "via_tools": [
+        "billing_agent",
+        "finish_task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "finish_task",
+        "support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "technical_support_agent",
+      "via_tools": [
+        "technical_support_agent",
+        "finish_task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "technical_support_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "finish_task",
+        "support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,222 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Handles account access, menus, checkout, delivery tracking, billing, subscription plans and app issues: runs the lookups (invoices, orders, account state, service status) and writes the research notes.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists a customer's invoices with their dates and payment statuses.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email on the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns the full detail of one invoice: date, box type, week, line items, total and payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice reference, e.g. INV-1078"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "check_account_status",
+          "description": "Checks whether a customer account is locked and whether the login service is operating.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email on the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "list_orders",
+          "description": "Lists the orders on an account with order IDs, statuses and delivery dates.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email on the account"
+              },
+              "order_id": {
+                "type": "string",
+                "description": "optional single order reference, e.g. ORD-4821"
+              }
+            },
+            "required": [
+              "customer_email",
+              "order_id"
+            ]
+          }
+        },
+        {
+          "name": "check_order_status",
+          "description": "Looks up one meal-box order's status, delivery date, arrival estimate and courier tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": "order reference, e.g. ORD-4821"
+              },
+              "invoice_id": {
+                "type": "string",
+                "description": "optional invoice the box belongs to, e.g. INV-1112"
+              }
+            },
+            "required": [
+              "order_id",
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "check_system_status",
+          "description": "Reports current known service issues, e.g. the delivery-tracking outage.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "component": {
+                "type": "string",
+                "description": "optional service area, e.g. 'delivery tracking'"
+              }
+            },
+            "required": [
+              "component"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Writes the customer-facing reply from the research notes.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Finalises, formats and signs off the customer reply before it is sent.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "reply_writer",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "reply_writer",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

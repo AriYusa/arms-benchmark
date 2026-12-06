@@ -1,0 +1,154 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Handles greenhouse plant care: identifies plant pests and diseases, checks planting calendars, records plant observations, and suggests next steps for plant problems.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar for one crop (sowing, planting out, harvest months).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop to look up (tomato, cucumber, basil, lettuce, pepper)"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "lookup_symptom_guidance",
+          "description": "Searches the plant symptom and disease guidance articles for a crop and a symptom description and returns the matching guidance or reports that no article matched.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop the symptoms were seen on"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "symptoms to match against the guidance articles"
+              }
+            },
+            "required": [
+              "plant",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Records a plant observation for a greenhouse zone and bed, including the symptoms observed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop affected"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, Z1-Z4 (required before recording)"
+              },
+              "location": {
+                "type": "string",
+                "description": "house and bed, e.g. 'fern house bed 3'"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "symptoms that were observed"
+              },
+              "observer": {
+                "type": "string",
+                "description": "name of the person who spotted it"
+              }
+            },
+            "required": [
+              "plant",
+              "zone",
+              "location",
+              "symptoms",
+              "observer"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_writer",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Writes the reply the greenhouse user sees, in the Crop Doctor's voice, from the crop doctor's notes.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "crop_doctor",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

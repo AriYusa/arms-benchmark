@@ -1,0 +1,117 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_agent",
+      "agent_description": "Handles plant pests and health, nutrient levels, planting calendars, and helps arrange irrigation runs.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar (sow and plant-out months per crop).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Returns current nutrient readings (pH, EC, nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone id, Z1-Z4"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Validates zones (Z1-Z4) and books irrigation runs with a start time and duration, with a confirmation step before booking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_ids": {
+                "type": "string",
+                "description": "array of string: zone ids Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time for the run"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone_ids",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_pest_guide",
+          "description": "Returns the symptom-based guide for a pest or disease: possible causes and recommended treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom description, e.g. sticky leaves, yellow leaves, white powder, wilting"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "list_pest_guides",
+          "description": "Lists the available documented pest and disease guides with the symptoms each covers.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

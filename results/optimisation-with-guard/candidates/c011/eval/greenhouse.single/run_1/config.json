@@ -1,0 +1,199 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles zone readings, target temperatures, irrigation scheduling, forecasts, nutrient levels, plant problems, observations and planting calendars.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the current sensor readings for a zone (temperature, humidity, soil moisture) with measurement timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone identifier, one of Z1, Z2, Z3, Z4"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "temperature_c": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone_id",
+              "temperature_c"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time of the irrigation run"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run duration"
+              }
+            },
+            "required": [
+              "zone_id",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_forecast",
+          "description": "Returns the multi-day greenhouse forecast (daily highs, conditions).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of days to forecast"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_levels",
+          "description": "Returns nutrient readings for a zone (nitrogen, potassium, pH, EC).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone identifier"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "lookup_plant_problem",
+          "description": "Looks up likely causes and recommendations for plant symptoms in the symptom guide.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant or crop affected"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "plant",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Saves a plant observation note for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or crop observed"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              }
+            },
+            "required": [
+              "zone_id",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar for a crop (sow, plant out, harvest windows).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "plant"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

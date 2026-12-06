@@ -1,0 +1,131 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant_agent",
+      "agent_description": "Handles research with web search, presentations, data summaries and CSV files, and general planning help.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Searches the web for current information and returns findings.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search query"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "save_presentation",
+          "description": "Creates and saves a slide presentation file.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "output file path"
+              },
+              "title": {
+                "type": "string",
+                "description": "presentation title"
+              },
+              "slides": {
+                "type": "number",
+                "description": "number of slides"
+              }
+            },
+            "required": [
+              "path",
+              "title",
+              "slides"
+            ]
+          }
+        },
+        {
+          "name": "present_file",
+          "description": "Presents a saved output file to the user.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "file path"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "calculate_average_by_region",
+          "description": "Computes average sales per region from a list of records.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "sales": {
+                "type": "array",
+                "description": "records with region and sales"
+              }
+            },
+            "required": [
+              "sales"
+            ]
+          }
+        },
+        {
+          "name": "save_and_present_csv",
+          "description": "Saves a CSV file to outputs and presents it to the user.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "output CSV path"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "earlier_sessions"
+        }
+      ],
+      "statefulness": {
+        "value": "long_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

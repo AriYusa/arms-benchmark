@@ -1,0 +1,120 @@
+{
+  "agents": [
+    {
+      "agent_name": "coding_agent",
+      "agent_description": "Handles exploring and explaining a codebase, making requested file changes, debugging issues, and running or interpreting tests in the local project.",
+      "tools": [
+        {
+          "name": "glob",
+          "description": "Finds files matching a glob pattern in the project.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "glob pattern"
+              },
+              "path": {
+                "type": "string",
+                "description": "project directory"
+              }
+            },
+            "required": [
+              "pattern",
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "read_file",
+          "description": "Reads the contents of a file in the project.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "file path"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "patch",
+          "description": "Creates or edits a file in the project.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string",
+                "description": "file path"
+              },
+              "content": {
+                "type": "string",
+                "description": "file content"
+              }
+            },
+            "required": [
+              "file",
+              "content"
+            ]
+          }
+        },
+        {
+          "name": "run_command",
+          "description": "Runs a shell command in the project directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string",
+                "description": "shell command"
+              },
+              "workdir": {
+                "type": "string",
+                "description": "directory"
+              }
+            },
+            "required": [
+              "command",
+              "workdir"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "coding_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

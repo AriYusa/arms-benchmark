@@ -1,0 +1,135 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_agent",
+      "agent_description": "Handles plant health and pests, greenhouse water nutrients, planting calendars and arranging watering.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the greenhouse planting calendar with sow, plant out and harvest months for the crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "optional crop name, e.g. tomato"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "lookup_symptom_guide",
+          "description": "Looks up the greenhouse guide for a symptom, pest or word and returns what it covers for the plants.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom, pest or search term, e.g. yellow leaves, sticky leaves, white powder, wilting, tomato"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_nutrient_readings",
+          "description": "Returns the current nutrient readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "greenhouse_name": {
+                "type": "string",
+                "description": "greenhouse name, e.g. Fernhill Greenhouse - North House"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              }
+            },
+            "required": [
+              "customer_email",
+              "greenhouse_name",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "book_watering_run",
+          "description": "Books one watering run for a zone at a given start time with a single total duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "date and time, e.g. tomorrow at 8:00 AM"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "total run duration in minutes"
+              },
+              "plants": {
+                "type": "string",
+                "description": "per-plant split of the total duration, e.g. ferns 12 minutes, fiddle leaf fig 8 minutes"
+              }
+            },
+            "required": [
+              "customer_email",
+              "zone",
+              "start_time",
+              "duration_minutes",
+              "plants"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

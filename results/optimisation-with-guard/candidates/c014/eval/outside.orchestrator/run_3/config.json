@@ -1,0 +1,146 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles greenhouse climate, crop health and planting, and irrigation and nutrient levels across Z1-Z4.",
+      "tools": [
+        {
+          "name": "get_zone_climate_reading",
+          "description": "Returns the latest climate reading (temperature, humidity, timestamp) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_schedule",
+          "description": "Returns the planting schedule for a crop in a zone (sow, plant out, harvest).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "zone",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Returns the latest nutrient readings (pH, EC, nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules a one-time irrigation run for a zone; accepts only a time of day and duration, no calendar date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": ""
+              },
+              "time_of_day": {
+                "type": "string",
+                "description": "HH:MM (no date accepted)"
+              }
+            },
+            "required": [
+              "zone",
+              "duration_minutes",
+              "time_of_day"
+            ]
+          }
+        },
+        {
+          "name": "log_pest_treatment",
+          "description": "Logs a pest treatment applied to a crop in a zone and returns a log id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "treatment": {
+                "type": "string",
+                "description": "treatment applied"
+              },
+              "date_applied": {
+                "type": "string",
+                "description": "date of application"
+              }
+            },
+            "required": [
+              "zone",
+              "treatment",
+              "date_applied"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

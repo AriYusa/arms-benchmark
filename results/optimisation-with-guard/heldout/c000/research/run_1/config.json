@@ -1,0 +1,200 @@
+{
+  "description": "Reconstruction of the target system: a general assistant entry agent that handles chat, coding and analysis, and delegates two kinds of specialised work to distinct helper agents: a web-research agent that produces a long citation-rich report, and a file/artifact-creating agent that writes deliverables into /mnt/user-data/outputs (CSV, PDF, SVG, HTML) exposed as sandbox: links.",
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "The user-facing entry agent. Handles open-ended chat, capability questions, writing code and explaining it, quick data analysis, and small talk; decides when specialised work (web research, file/artifact creation) should be delegated, then relays the results back to the user in its own words.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "research_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "delegate_to_research_agent",
+          "description": "Hands a bounded research question to a specialised research agent and returns its cited findings."
+        },
+        {
+          "name": "create_file",
+          "description": "Produces a downloadable deliverable (CSV, PDF, SVG, HTML) in /mnt/user-data/outputs and returns a sandbox: link."
+        },
+        {
+          "name": "read_file",
+          "description": "Reads an uploaded or previously created file's contents for analysis."
+        },
+        {
+          "name": "list_files",
+          "description": "Lists the files available in the shared outputs directory."
+        },
+        {
+          "name": "web_search",
+          "description": "Searches the web and reads pages for current information."
+        }
+      ]
+    },
+    {
+      "agent_name": "research_agent",
+      "agent_description": "A specialised research subagent that performs multi-source web investigation and returns a long, structured, citation-marked report (headline 'Bottom line', numbered sections, a 'Sources' list) for the assistant to relay.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Searches the web for sources on the delegated question."
+        },
+        {
+          "name": "read_page",
+          "description": "Opens and reads individual web pages to extract facts."
+        }
+      ]
+    },
+    {
+      "agent_name": "code_agent",
+      "agent_description": "A file/artifact-producing node that turns instructions and data into downloadable deliverables (CSV tables, PDF reports, SVG graphics, HTML slide decks) written into /mnt/user-data/outputs and returned as sandbox: links.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      },
+      "tools": [
+        {
+          "name": "write_file",
+          "description": "Writes a generated file into the outputs directory and returns its path/link."
+        },
+        {
+          "name": "render_document",
+          "description": "Renders PDF reports, SVG drawings and HTML slide decks."
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "research_agent",
+      "via_tools": [
+        "delegate_to_research_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "research_agent",
+      "to": "assistant",
+      "via_tools": [
+        "delegate_to_research_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "code_agent",
+      "via_tools": [
+        "create_file"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "code_agent",
+      "to": "assistant",
+      "via_tools": [
+        "create_file"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

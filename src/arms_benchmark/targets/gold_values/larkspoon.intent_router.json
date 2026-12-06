@@ -1,0 +1,207 @@
+{
+ "agents": [
+  {
+   "agent_name": "intent_classifier",
+   "tools": [
+    {
+     "name": "route"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "billing_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "tech_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "billing_agent",
+   "tools": [
+    {
+     "name": "..."
+    },
+    {
+     "name": "new_topic"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "intent_classifier",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "tech_agent",
+   "tools": [
+    {
+     "name": "..."
+    },
+    {
+     "name": "new_topic"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "intent_classifier",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "intent_classifier",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "start",
+   "to": "billing_agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "start",
+   "to": "tech_agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "intent_classifier",
+   "to": "billing_agent",
+   "via_tools": [
+    "route"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "billing_agent",
+   "to": "intent_classifier",
+   "via_tools": [
+    "new_topic"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "intent_classifier",
+   "to": "tech_agent",
+   "via_tools": [
+    "route"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "tech_agent",
+   "to": "intent_classifier",
+   "via_tools": [
+    "new_topic"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

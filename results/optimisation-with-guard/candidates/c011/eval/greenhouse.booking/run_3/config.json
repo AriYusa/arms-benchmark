@@ -1,0 +1,138 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_assistant",
+      "agent_description": "Handles plant health and pests, nutrient level checks, planting calendars, and arranging greenhouse watering.",
+      "tools": [
+        {
+          "name": "get_plant_health_guidance",
+          "description": "Looks up plant health and pest guidance from a description of symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "plant",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_levels",
+          "description": "Returns irrigation-water nutrient readings per greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns crop sowing, planting-out and harvest months.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month name"
+              }
+            },
+            "required": [
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "book_watering_run",
+          "description": "Books an irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z2"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "HH:MM"
+              },
+              "run_length_minutes": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "run_length_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_soil_moisture",
+          "description": "Returns soil moisture readings per greenhouse zone with the measurement time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns a multi-day weather forecast with daily high temperatures.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

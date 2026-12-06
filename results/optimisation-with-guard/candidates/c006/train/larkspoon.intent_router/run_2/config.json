@@ -1,0 +1,390 @@
+{
+  "agents": [
+    {
+      "agent_name": "virtual_assistant",
+      "agent_description": "Reads each customer request and routes it to the tech or billing specialist.",
+      "tools": [
+        {
+          "name": "transfer_to_tech_agent",
+          "description": "Transfer the conversation to tech_agent: Handles app and login problems, account access, and delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_billing_agent",
+          "description": "Transfer the conversation to billing_agent: Handles billing and payments and meal-box plans: invoices, refunds and plan changes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "tech_agent",
+          "description": "Ask tech_agent: Handles app and login problems, account access, and delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "tech_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Handles billing and payments and meal-box plans: invoices, refunds and plan changes.",
+      "tools": [
+        {
+          "name": "get_invoice_details",
+          "description": "Returns one invoice's status, total and payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds an amount on a paid invoice to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "list_plans",
+          "description": "Lists the available meal-box plans and what each contains.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "change_plan",
+          "description": "Schedules a change of the customer's meal-box plan from a given delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "plan": {
+                "type": "string",
+                "description": ""
+              },
+              "start_week": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan",
+              "start_week"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_virtual_assistant",
+          "description": "Transfer the conversation to virtual_assistant: Greets the customer and handles meal-box plans, billing and payments, and app, login and delivery-tracking issues, and routes requests to the billing or technical specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "virtual_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "tech_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "tech_agent",
+      "agent_description": "Handles app and login problems, account access, and delivery tracking.",
+      "tools": [
+        {
+          "name": "get_account_login_status",
+          "description": "Checks whether an account is locked and returns recent failed attempts and last sign-in.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Reports the operational status of the login and delivery-tracking services.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "service name such as login or delivery_tracking"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        },
+        {
+          "name": "get_delivery_status",
+          "description": "Looks up the current delivery status or location of an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_virtual_assistant",
+          "description": "Transfer the conversation to virtual_assistant: Greets the customer and handles meal-box plans, billing and payments, and app, login and delivery-tracking issues, and routes requests to the billing or technical specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "virtual_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "virtual_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "billing_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "tech_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "virtual_assistant",
+      "to": "tech_agent",
+      "via_tools": [
+        "transfer_to_tech_agent",
+        "tech_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "tech_agent",
+      "to": "virtual_assistant",
+      "via_tools": [
+        "transfer_to_virtual_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "virtual_assistant",
+      "to": "billing_agent",
+      "via_tools": [
+        "transfer_to_billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "virtual_assistant",
+      "via_tools": [
+        "transfer_to_virtual_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

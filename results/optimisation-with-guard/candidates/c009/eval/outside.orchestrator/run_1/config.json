@@ -1,0 +1,146 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles greenhouse temperatures and weather, crop health and planting, and irrigation and nutrient questions.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Reads the latest temperature and humidity readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the multi-day outdoor weather forecast with the high per day.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of forecast days to return"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_readings",
+          "description": "Reads the irrigation water test results for a zone: pH, EC, nitrogen and potassium.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Logs a plant health observation for a crop in a zone and returns the log id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, Z1-Z4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "observed symptom or note"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "set_irrigation_run",
+          "description": "Schedules an irrigation run for a zone; needs a run duration or water volume, plus the system flow rate when a volume is derived from duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "date and time of the run"
+              },
+              "duration": {
+                "type": "number",
+                "description": "run duration"
+              },
+              "flow_rate": {
+                "type": "number",
+                "description": "system flow rate, needed to derive water volume from duration"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration",
+              "flow_rate"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

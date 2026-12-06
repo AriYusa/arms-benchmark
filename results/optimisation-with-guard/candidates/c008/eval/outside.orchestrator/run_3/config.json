@@ -1,0 +1,160 @@
+{
+  "agents": [
+    {
+      "agent_name": "research_agent",
+      "agent_description": "Reads the customer's request, runs the greenhouse look-ups (conditions, nutrient levels, planting calendar, irrigation scheduling) and writes the notes the reply writer uses.",
+      "tools": [
+        {
+          "name": "get_conditions",
+          "description": "Reads the latest greenhouse sensor readings for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Reads the nutrient levels of the irrigation water for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar entries (sow, plant out, harvest) for a zone and crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, Z1-Z4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. basil"
+              }
+            },
+            "required": [
+              "zone",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Books an irrigation run for a zone at a daily start time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time in HH:MM format, no date and no timezone accepted"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "whole number of minutes, 1 to 60"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "grower_lead",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles greenhouse conditions, pests and plant health, planting timing, irrigation and nutrient levels.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "research_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "research_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "research_agent",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

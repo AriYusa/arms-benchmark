@@ -1,0 +1,136 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk",
+      "agent_description": "Handles plant health and pests, nutrient questions, planting calendars, and watering or irrigation bookings.",
+      "tools": [
+        {
+          "name": "check_plant_symptoms",
+          "description": "Returns likely causes and next steps for a plant symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom description, e.g. 'yellow leaves'"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "check_irrigation_water_nutrients",
+          "description": "Returns irrigation-water nutrient readings for a growing zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "growing zone Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, planting-out and harvest months for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "book_irrigation_run",
+          "description": "Books a watering/irrigation run for a zone and bed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "growing zone Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "date and time of the run"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed identifier"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes",
+              "bed"
+            ]
+          }
+        },
+        {
+          "name": "cancel_irrigation_run",
+          "description": "Cancels a scheduled or pending irrigation run.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "growing zone Z1-Z4 of the irrigation request"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

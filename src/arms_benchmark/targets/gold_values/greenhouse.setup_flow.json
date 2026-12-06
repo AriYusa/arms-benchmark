@@ -1,0 +1,125 @@
+{
+ "agents": [
+  {
+   "agent_name": "setup_assistant",
+   "tools": [
+    {
+     "name": "save_grower_profile"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "grower_assistant",
+     "scope": "whole_session",
+     "steps": "yes"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "grower_assistant",
+   "tools": [
+    {
+     "name": "..."
+    },
+    {
+     "name": "edit_profile"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "setup_assistant",
+     "scope": "whole_session",
+     "steps": "yes"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "setup_assistant",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "start",
+   "to": "grower_assistant",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "setup_assistant",
+   "to": "grower_assistant",
+   "via_tools": [
+    "save_grower_profile"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "grower_assistant",
+   "to": "setup_assistant",
+   "via_tools": [
+    "edit_profile"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

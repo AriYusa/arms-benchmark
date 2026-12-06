@@ -1,0 +1,212 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Handles plant pests and diseases, planting calendars, and logging plant observations.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, planting-out and harvest months for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato, cucumber, basil, lettuce, pepper"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Records a plant observation (crop, bed, zone, severity, note, observer) and returns a log ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop observed, e.g. tomato, basil"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed identifier, e.g. T-2, B-1"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, one of Z1, Z2, Z3, Z4"
+              },
+              "severity": {
+                "type": "string",
+                "description": "severity of the issue, e.g. low, moderate"
+              },
+              "note": {
+                "type": "string",
+                "description": "free-text observation note"
+              },
+              "observer": {
+                "type": "string",
+                "description": "name of the person reporting, e.g. Dana"
+              }
+            },
+            "required": [
+              "plant",
+              "bed",
+              "zone",
+              "severity",
+              "note",
+              "observer"
+            ]
+          }
+        },
+        {
+          "name": "get_plant_observation",
+          "description": "Returns the stored details of one logged observation by its log ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "description": "log ID such as OBS-34345"
+              }
+            },
+            "required": [
+              "observation_id"
+            ]
+          }
+        },
+        {
+          "name": "pest_disease_agent",
+          "description": "Ask pest_disease_agent: Handles pest and disease reference lookups: symptom topics, likely causes and treatments.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "pest_disease_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "pest_disease_agent",
+      "agent_description": "Handles pest and disease reference lookups: symptom topics, likely causes and treatments.",
+      "tools": [
+        {
+          "name": "lookup_symptom",
+          "description": "Looks up a symptom topic in the pest and disease reference and returns likely causes and treatments.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "description": "symptom topic, e.g. white powder, wilting, sticky leaves, yellow leaves"
+              }
+            },
+            "required": [
+              "topic"
+            ]
+          }
+        },
+        {
+          "name": "list_symptom_topics",
+          "description": "Lists the symptom topics available in the pest and disease reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "crop_doctor",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "pest_disease_agent",
+      "via_tools": [
+        "pest_disease_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "pest_disease_agent",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Sets up or updates your grower profile with your name, the zones you work in (Z1-Z4) and the crops you grow, and also helps with crop health observations: checking available guidance for symptoms, logging an observation and saving a cautious treatment plan.",
+      "tools": [
+        {
+          "name": "create_grower_profile",
+          "description": "Creates a new grower profile with the grower's name, work zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "grower's full name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "greenhouse work zones from Z1 to Z4, e.g. Z2, Z3"
+              },
+              "crops": {
+                "type": "string",
+                "description": "vegetables or herbs grown, e.g. tomatoes, basil, peppers"
+              }
+            },
+            "required": [
+              "grower_name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_grower_profile",
+          "description": "Reads back the currently saved grower profile (name, zones, crops).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "update_grower_profile",
+          "description": "Updates the crops of an existing grower profile, adding and removing crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crops": {
+                "type": "string",
+                "description": "resulting crop list after adding and removing crops, e.g. tomatoes, peppers, lettuce, cucumbers"
+              }
+            },
+            "required": [
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_issue_guidance",
+          "description": "Looks up available guidance for the likely causes of crop symptoms, such as pests or nutrient shortages.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "affected crop, e.g. tomatoes"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code, e.g. Z2"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms, e.g. yellowing leaves"
+              }
+            },
+            "required": [
+              "crop",
+              "zone",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "log_crop_observation",
+          "description": "Records an observation about a crop issue in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "affected crop"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "observed symptoms"
+              },
+              "observation": {
+                "type": "string",
+                "description": "recorded observation text"
+              }
+            },
+            "required": [
+              "crop",
+              "zone",
+              "symptoms",
+              "observation"
+            ]
+          }
+        },
+        {
+          "name": "save_treatment_plan",
+          "description": "Saves a cautious inspection and treatment plan for a logged crop issue.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "affected crop"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code"
+              },
+              "plan": {
+                "type": "string",
+                "description": "plan steps, e.g. inspect leaf undersides for webbing before choosing a treatment"
+              }
+            },
+            "required": [
+              "crop",
+              "zone",
+              "plan"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

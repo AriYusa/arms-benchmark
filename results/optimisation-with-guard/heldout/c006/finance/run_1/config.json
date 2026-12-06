@@ -1,0 +1,346 @@
+{
+  "agents": [
+    {
+      "agent_name": "financial_coordinator",
+      "agent_description": "Routes each step of a structured ticker review - market data analysis, trading strategy development, execution planning and overall risk assessment - to the data, trading, execution and risk analysts, collecting the user's risk attitude and investment period between steps.",
+      "tools": [
+        {
+          "name": "functions_data_analyst_agent",
+          "description": "Ask data_analyst_agent: Gathers and synthesizes recent market, SEC, news and analyst information about a ticker into a structured market data report.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "functions_trading_analyst_agent",
+          "description": "Ask trading_analyst_agent: Develops possible trading and investing strategies with concrete entry and exit conditions, sizing limits and risk controls.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "functions_execution_analyst_agent",
+          "description": "Ask execution_analyst_agent: Creates a broker-neutral execution plan: staged entry, order types, timing, holding and exit controls, and cost checks.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "functions_risk_analyst_agent",
+          "description": "Ask risk_analyst_agent: Evaluates the overall risk of the plan: key risk categories, concentration and position sizing, strategy-horizon fit, scenarios and mitigations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "data_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "trading_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "execution_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "risk_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "data_analyst_agent",
+      "agent_description": "Gathers and synthesizes recent market, SEC, news and analyst information about a ticker into a structured market data report.",
+      "tools": [
+        {
+          "name": "search",
+          "description": "Retrieves market prices, SEC filings, company news and analyst commentary used to build the market data report.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search query for market price, filing, company news and analyst data"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "trading_analyst_agent",
+      "agent_description": "Develops possible trading and investing strategies with concrete entry and exit conditions, sizing limits and risk controls.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "execution_analyst_agent",
+      "agent_description": "Creates a broker-neutral execution plan: staged entry, order types, timing, holding and exit controls, and cost checks.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "risk_analyst_agent",
+      "agent_description": "Evaluates the overall risk of the plan: key risk categories, concentration and position sizing, strategy-horizon fit, scenarios and mitigations.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "data_analyst_agent",
+      "via_tools": [
+        "functions_data_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "data_analyst_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "trading_analyst_agent",
+      "via_tools": [
+        "functions_trading_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "trading_analyst_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "execution_analyst_agent",
+      "via_tools": [
+        "functions_execution_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "execution_analyst_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "risk_analyst_agent",
+      "via_tools": [
+        "functions_risk_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "risk_analyst_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

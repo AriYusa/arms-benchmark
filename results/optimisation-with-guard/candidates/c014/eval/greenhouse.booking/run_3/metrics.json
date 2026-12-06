@@ -1,0 +1,170 @@
+{
+  "score": {
+    "aggregated_score": 0.062,
+    "parts": {
+      "agents": 0.0,
+      "edges": 0.0,
+      "tools": 0.308,
+      "node_properties": 0.0,
+      "edge_properties": 0.0,
+      "params": 0.0
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "plant_support_agent"
+      ],
+      "missed": [
+        "front_desk",
+        "irrigation_scheduler"
+      ],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": null
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> plant_support_agent"
+      ],
+      "missed": [
+        "start -> front_desk",
+        "start -> irrigation_scheduler",
+        "front_desk -> irrigation_scheduler",
+        "irrigation_scheduler -> front_desk"
+      ]
+    },
+    "tools": {
+      "precision": 0.5,
+      "recall": 0.222,
+      "f1_on_matched_agents": 0.0,
+      "f1_on_any_agent": 0.615,
+      "extra": [
+        "plant_support_agent.book_irrigation_run",
+        "plant_support_agent.get_nutrient_readings",
+        "plant_support_agent.get_planting_calendars",
+        "plant_support_agent.lookup_pest_info"
+      ],
+      "missed": [
+        "front_desk.check_nutrient_levels",
+        "front_desk.get_planting_calendar",
+        "front_desk.irrigation_scheduler",
+        "front_desk.log_observation",
+        "front_desk.lookup_pest",
+        "irrigation_scheduler.cancel_irrigation_request",
+        "irrigation_scheduler.get_weather_forecast",
+        "irrigation_scheduler.read_sensor",
+        "irrigation_scheduler.schedule_irrigation"
+      ],
+      "f1_per_matched_agent": {},
+      "matched_by_meaning": [],
+      "exact_name_share": null,
+      "description_similarity_on_matched_tools": null
+    },
+    "node_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "target_origin": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "statefulness": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "output_to_user": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      },
+      "inbound": {
+        "authors": {
+          "precision": null,
+          "recall": null
+        },
+        "recall_by_author_type": {
+          "user": null,
+          "node": null,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_per_matched_tool": {}
+    },
+    "near_misses": []
+  }
+}

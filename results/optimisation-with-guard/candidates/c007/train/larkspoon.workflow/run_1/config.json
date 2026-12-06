@@ -1,0 +1,232 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Handles account access, billing, app errors and service issues: gathers the customer's account details and runs the account, invoice, delivery and refund lookups that the reply is written from.",
+      "tools": [
+        {
+          "name": "get_account_status",
+          "description": "Looks up an account's login state: locked or not, failed sign-in attempts, two-factor setting, last recorded sign-in.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "email address of the account"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on an account with id, date, status and amount.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "email address of the account"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Shows the line items and amounts that make up an invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier, e.g. INV-1078"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_status",
+          "description": "Checks the shipment/tracking status of an order or weekly box on the account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "email address of the account"
+              },
+              "week_reference": {
+                "type": "string",
+                "description": "week or order reference of the box, e.g. week 42"
+              }
+            },
+            "required": [
+              "email",
+              "week_reference"
+            ]
+          }
+        },
+        {
+          "name": "create_refund_request",
+          "description": "Records a refund request for an invoice with amount, reason and supporting photos.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier, e.g. INV-1078"
+              },
+              "amount": {
+                "type": "number",
+                "description": "amount to refund"
+              },
+              "reason": {
+                "type": "string",
+                "description": "reason for the refund"
+              },
+              "photos": {
+                "type": "string",
+                "description": "filenames or references of supporting photos"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason",
+              "photos"
+            ]
+          }
+        },
+        {
+          "name": "get_refund_status",
+          "description": "Checks whether a refund has been requested or processed for an invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier, e.g. INV-1078"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Writes the customer-facing reply from the looked-up facts and the customer's own wording.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Reviews and polishes the written reply into the final letter-style customer message that is sent back.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "reply_writer",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "reply_writer",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

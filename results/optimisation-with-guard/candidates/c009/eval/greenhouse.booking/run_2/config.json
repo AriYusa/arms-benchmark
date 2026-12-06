@@ -1,0 +1,166 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_agent",
+      "agent_description": "Handles plant health and pests, checks nutrient levels, looks up planting calendars and arranges watering.",
+      "tools": [
+        {
+          "name": "plant_health_check",
+          "description": "Diagnoses a plant health problem or pest from described symptoms and returns advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "described symptoms of the affected plant"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "nutrient_check",
+          "description": "Returns the nutrient readings of a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z1, Z2, Z3, Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "planting_calendar_check",
+          "description": "Returns the planting calendar (sowing, planting out, harvest months) for one or more crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crops": {
+                "type": "array",
+                "description": "crop names, e.g. tomato, cucumber, basil, lettuce, pepper"
+              }
+            },
+            "required": [
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "watering_schedule_request",
+          "description": "Submits a watering schedule request for a zone; recurring schedules are rejected, only a single irrigation run can be arranged.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z2"
+              },
+              "frequency": {
+                "type": "string",
+                "description": "requested frequency, e.g. 'twice a week'"
+              },
+              "time": {
+                "type": "string",
+                "description": "requested time of day, e.g. 'mornings'"
+              }
+            },
+            "required": [
+              "zone",
+              "frequency",
+              "time"
+            ]
+          }
+        },
+        {
+          "name": "book_watering_run",
+          "description": "Books one irrigation run for a zone after the customer confirms the details.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z3"
+              },
+              "time": {
+                "type": "string",
+                "description": "start date and time in UTC, e.g. 'tomorrow 07:00 UTC'"
+              },
+              "duration": {
+                "type": "string",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "time",
+              "duration"
+            ]
+          }
+        },
+        {
+          "name": "check_watering_request_status",
+          "description": "Reports the state of a zone's watering request and whether a run is booked.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "list_soil_moisture_readings",
+          "description": "Lists the latest soil moisture reading for every greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

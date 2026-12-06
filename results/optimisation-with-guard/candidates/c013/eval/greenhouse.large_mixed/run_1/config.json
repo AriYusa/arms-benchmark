@@ -1,0 +1,227 @@
+{
+  "agents": [
+    {
+      "agent_name": "head_grower_assistant",
+      "agent_description": "Handles greenhouse climate, crop care, pests and diseases, and planting calendars, and can connect you with the irrigation lead for irrigation runs, target temperatures and irrigation-water nutrient tests.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Gets the current temperature and humidity readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. 'Zone 3'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Gets the sowing, planting-out and harvest months for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. 'Tomato - San Marzano'"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_agent",
+          "description": "Transfer the conversation to irrigation_agent: Handles irrigation targets and runs, as well as irrigation-water nutrient tests, and greenhouse temperature targets.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_agent",
+      "agent_description": "Handles irrigation targets and runs, as well as irrigation-water nutrient tests, and greenhouse temperature targets.",
+      "tools": [
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Gets the nutrient test results for an irrigation water sample.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "sample_id": {
+                "type": "string",
+                "description": "irrigation water sample id, e.g. 'W-77'"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone the sample was taken from"
+              }
+            },
+            "required": [
+              "sample_id",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules an irrigation run for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone"
+              },
+              "date": {
+                "type": "string",
+                "description": "date of the run"
+              },
+              "time": {
+                "type": "string",
+                "description": "start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "date",
+              "time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "head_grower_assistant",
+          "description": "Ask head_grower_assistant: Handles greenhouse climate, crop care, pests and diseases, and planting calendars, and can connect you with the irrigation lead for irrigation runs, target temperatures and irrigation-water nutrient tests.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "head_grower_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "irrigation_agent",
+      "via_tools": [
+        "transfer_to_irrigation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "head_grower_assistant",
+      "via_tools": [
+        "head_grower_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    }
+  ]
+}

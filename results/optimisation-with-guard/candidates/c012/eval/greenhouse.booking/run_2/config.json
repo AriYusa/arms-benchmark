@@ -1,0 +1,125 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_agent",
+      "agent_description": "Handles plant health and pests, nutrient checks, planting calendars and arranging irrigation.",
+      "tools": [
+        {
+          "name": "check_zone_nutrient_levels",
+          "description": "Returns the current nutrient readings (pH, EC, nitrogen, potassium) for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone identifier, Z1-Z4"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar for a month, listing crops to sow or plant out.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month name"
+              }
+            },
+            "required": [
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_guidance",
+          "description": "Looks up pest and symptom guidance for a crop and the symptoms described.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop or plant type"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptom"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Books a single irrigation run for a zone at a given date, time and duration, after confirmation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "date": {
+                "type": "string",
+                "description": "date of the run"
+              },
+              "time": {
+                "type": "string",
+                "description": "start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone_id",
+              "date",
+              "time",
+              "duration_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

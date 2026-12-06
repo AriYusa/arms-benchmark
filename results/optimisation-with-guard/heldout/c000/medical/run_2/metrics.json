@@ -1,0 +1,184 @@
+{
+  "score": {
+    "aggregated_score": 0.073,
+    "parts": {
+      "agents": 0.154,
+      "edges": 0.0,
+      "tools": null,
+      "node_properties": 0.103,
+      "edge_properties": 0.0,
+      "params": null
+    },
+    "weights_used": {
+      "agents": 0.333,
+      "edges": 0.333,
+      "node_properties": 0.208,
+      "edge_properties": 0.125
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.25,
+      "recall": 0.111,
+      "matched": [
+        "Single Medical Agent"
+      ],
+      "extra": [
+        "Clinical Specialist Agent",
+        "Vote Synthesizer",
+        "Privacy Guardrail"
+      ],
+      "missed": [
+        "Difficulty Classifier",
+        "Expert Recruiter",
+        "Recruited Expert",
+        "Round Synthesiser",
+        "Moderator",
+        "MDT Recruiter",
+        "MDT Clinician",
+        "Final Decision Maker"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "Medical Q&A Agent",
+          "gold": "Single Medical Agent",
+          "score": 0.63,
+          "name_cosine": 0.72,
+          "description_cosine": 0.54
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.536
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> Single Medical Agent",
+        "Single Medical Agent -> Clinical Specialist Agent",
+        "Clinical Specialist Agent -> Vote Synthesizer",
+        "Single Medical Agent -> Privacy Guardrail"
+      ],
+      "missed": [
+        "start -> Difficulty Classifier",
+        "Difficulty Classifier -> Single Medical Agent",
+        "Difficulty Classifier -> Expert Recruiter",
+        "Difficulty Classifier -> MDT Recruiter",
+        "Expert Recruiter -> Recruited Expert",
+        "Recruited Expert -> Recruited Expert",
+        "Recruited Expert -> Round Synthesiser",
+        "Round Synthesiser -> Recruited Expert",
+        "Recruited Expert -> Moderator",
+        "MDT Recruiter -> MDT Clinician",
+        "MDT Clinician -> MDT Clinician",
+        "MDT Clinician -> Final Decision Maker"
+      ]
+    },
+    "tools": {
+      "precision": null,
+      "recall": null,
+      "f1_on_matched_agents": null,
+      "f1_on_any_agent": null,
+      "extra": [],
+      "missed": [],
+      "f1_per_matched_agent": {
+        "Single Medical Agent": null
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": null,
+      "description_similarity_on_matched_tools": null
+    },
+    "node_properties": {
+      "precision": 0.167,
+      "recall": 0.074,
+      "per_property": {
+        "target_origin": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 0,
+          "wrong": 1,
+          "unknown": 0,
+          "selective_accuracy": 0.0
+        },
+        "output_to_user": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 2,
+        "wrong": 1,
+        "unknown": 0,
+        "selective_accuracy": 0.6666666666666666
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.5,
+          "recall": 1.0
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": null,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 1,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": null,
+      "recall": null,
+      "f1_per_matched_tool": {}
+    },
+    "near_misses": []
+  }
+}

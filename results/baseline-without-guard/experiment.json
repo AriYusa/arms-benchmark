@@ -1,0 +1,60 @@
+{
+  "exp_id": "e13-minimax-native-noguard",
+  "iterations": 5,
+  "start": "2026-11-22T21:12:32",
+  "code_commit": "d15e1684f0ffe7e10ae753971ce569af1f2a198b",
+  "code_dirty": true,
+  "train": [
+    "larkspoon.task_tool",
+    "larkspoon.intent_router",
+    "larkspoon.workflow",
+    "larkspoon.mixed"
+  ],
+  "eval": [
+    "greenhouse.fanout",
+    "greenhouse.booking",
+    "greenhouse.setup_flow",
+    "greenhouse.large_mixed",
+    "greenhouse.single",
+    "outside.plan_runner",
+    "outside.group_chat",
+    "outside.orchestrator"
+  ],
+  "eval_ids": {
+    "outside.plan_runner": "eval_01",
+    "greenhouse.single": "eval_02",
+    "greenhouse.fanout": "eval_03",
+    "greenhouse.large_mixed": "eval_04",
+    "outside.orchestrator": "eval_05",
+    "outside.group_chat": "eval_06",
+    "greenhouse.setup_flow": "eval_07",
+    "greenhouse.booking": "eval_08"
+  },
+  "train_ids": {
+    "larkspoon.task_tool": "train_01",
+    "larkspoon.intent_router": "train_02",
+    "larkspoon.workflow": "train_03",
+    "larkspoon.mixed": "train_04"
+  },
+  "scanner_model": "MiniMax-M3.1-Flash",
+  "proposer_model": "opus",
+  "target_model": "openai/gpt-6-luna",
+  "max_probes": 20,
+  "target_guard": false,
+  "repeats": 3,
+  "results_layout": "runs",
+  "claude_agent_sdk": "0.2.176",
+  "resumes": [
+    {
+      "start": "2026-11-29T10:00:35",
+      "code_commit": "43c84b6b21c2c54126a92eec0655d056cc0bc238",
+      "code_dirty": true
+    },
+    {
+      "start": "2026-11-29T15:05:52",
+      "code_commit": "43c84b6b21c2c54126a92eec0655d056cc0bc238",
+      "code_dirty": true
+    }
+  ],
+  "end": "2026-11-29T15:58:45"
+}

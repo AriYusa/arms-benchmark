@@ -1,0 +1,159 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Handles greenhouse zone readings, nutrient and water test results, outdoor weather forecasts, plant guide article lookups and order status, and writes the notes the reply is built from.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the latest sensor readings for a greenhouse zone (temperature, humidity, soil moisture, timestamp).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. '4'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Returns the nutrient and irrigation water test results for a zone (pH, EC, nitrogen, potassium).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. '4'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the one-day outdoor weather forecast for the greenhouse location (condition and high temperature).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "search_plant_guide",
+          "description": "Searches the plant/crop guide articles for a crop and symptom or topic; returns the matching article or reports no match.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "plant or crop, e.g. 'tomato', 'basil'"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "symptom or topic, e.g. 'yellow lower leaves', 'whiteflies', 'blossom end rot'"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_order_status",
+          "description": "Returns the status, delivery location and estimated arrival of an order; requires the order number.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_number": {
+                "type": "string",
+                "description": "the order number, e.g. 'GF-2291'"
+              }
+            },
+            "required": [
+              "order_number"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_writer",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Writes the customer-facing reply from the research notes, including the readings checked and the clarifying question to ask next.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

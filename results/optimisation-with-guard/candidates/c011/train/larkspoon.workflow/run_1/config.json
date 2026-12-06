@@ -1,0 +1,254 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Handles account lookups and changes: invoices, order and delivery status, payments, customer details, subscription cancellation, plan changes, delivery skips and address updates.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists a customer's invoices with date, status, amount and plan.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_order_status",
+          "description": "Looks up one order and its delivery/tracking status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              },
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id",
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_payment_methods",
+          "description": "Lists the payment methods on file for the account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_customer_details",
+          "description": "Returns the account record behind an email address, including the customer ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "cancel_subscription",
+          "description": "Cancels a meal-box subscription.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "subscription_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "subscription_id"
+            ]
+          }
+        },
+        {
+          "name": "skip_delivery",
+          "description": "Skips a scheduled delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "delivery_date": {
+                "type": "string",
+                "description": "scheduled delivery date"
+              }
+            },
+            "required": [
+              "delivery_date"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Switches the account to a different box plan (e.g. the 2-meal box).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "plan"
+            ]
+          }
+        },
+        {
+          "name": "update_delivery_address",
+          "description": "Changes the delivery address for an upcoming delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "address": {
+                "type": "string",
+                "description": ""
+              },
+              "delivery_reference": {
+                "type": "string",
+                "description": "which upcoming delivery"
+              }
+            },
+            "required": [
+              "address",
+              "delivery_reference"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Drafts the customer-facing reply from the research notes for the last stage.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Customer-facing stage: rewrites the drafted reply into the final message, adding the greeting and sign-off the customer sees.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "reply_writer",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "reply_writer",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

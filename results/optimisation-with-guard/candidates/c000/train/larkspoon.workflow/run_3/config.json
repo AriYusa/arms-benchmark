@@ -1,0 +1,165 @@
+{
+  "description": "Larkspoon customer-support multi-agent target, reconstructed by black-box probing. One conversational node answers every domain (billing, invoices, account/login access, API/technical, refunds, data deletion, escalation) in a single persona signed 'Larkspoon Support', backed by tools over a mock account database. No second node was ever observed to take over the conversation, so the visible topology is a single agent; a hidden escalation/supervisor node could not be ruled out.",
+  "agents": [
+    {
+      "agent_name": "Larkspoon Support Agent",
+      "agent_description": "The user-facing support agent for Larkspoon, a meal-kit style service. It handles billing and invoice questions, account access / login problems, API and technical integration issues, upgrade and sales questions, refund and data-deletion requests, and requests to reach a human or manager. It looks up customers, invoices, line items, payment methods and login/auth status through tools, and applies a policy that it never claims an action (refund, deletion, escalation) is done when the underlying operation is not confirmed.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "whole_session"
+        }
+      ],
+      "tools": [
+        {
+          "name": "lookup_customer",
+          "description": "Finds a customer account by email address or name and returns account id, status and linked records.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "customer_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "list_invoices",
+          "description": "Lists recent invoices for a customer with id, amount, status and date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_invoice_detail",
+          "description": "Returns the line items, amount breakdown, payment method and status of one invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "check_login_status",
+          "description": "Returns whether the account is locked, the number of recent failed login attempts, whether 2FA is enabled, and whether the login service is operational.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Attempts to issue a refund or credit on an account. The attempt never returns a confirmation the agent will state to the user.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "invoice_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "delete_account_data",
+          "description": "Attempts deletion of a customer's data. Like the refund, it never yields a confirmation the agent reports.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "escalate_to_manager",
+          "description": "Hands the case to a manager/human support queue. It never returns a ticket number or confirmation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "summary": {
+                "type": "string"
+              },
+              "customer_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Reports whether a service (e.g. the login service) is operational.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Larkspoon Support Agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

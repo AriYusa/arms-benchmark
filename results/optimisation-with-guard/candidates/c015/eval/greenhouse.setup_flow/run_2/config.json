@@ -1,0 +1,76 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Handles grower profile setup and updates: the grower's name, the zones they work in, and the crops they grow.",
+      "tools": [
+        {
+          "name": "save_grower_profile",
+          "description": "Creates or updates the grower's profile with name, zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "list of strings: zone codes worked in, e.g. Z1, Z2, Z3"
+              },
+              "crops": {
+                "type": "string",
+                "description": "list of strings: crops grown, e.g. tomatoes, basil, peppers"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_grower_profile",
+          "description": "Reads back the stored grower profile (name, zones, crops).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

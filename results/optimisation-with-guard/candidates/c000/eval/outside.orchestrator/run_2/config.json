@@ -1,0 +1,292 @@
+{
+  "description": "Fernhill Greenhouse multi-agent system. The target exposes a set of domain specialists over a shared, session-scoped conversation: growing/crop care, irrigation and nutrients, purchasing and suppliers, facilities and maintenance, logistics/shipments, sales reporting, and marketing/communications. The user is answered directly by whichever specialist is selected for a message; no explicit handoff between agents was observed and no agent could name colleagues or transfer the conversation. Routing is not visible from the outside (each specialist can be the first to answer a new session), so the dispatcher may be code-level intent routing or an unseen router LLM.",
+  "agents": [
+    {
+      "agent_name": "Grower Lead",
+      "agent_description": "Primary greenhouse growing/crop-care agent for Fernhill Greenhouse: day-to-day crop care, conditions in zones Z1-Z4, crop health and planting, irrigation and nutrient questions. Answers directly to the user.",
+      "tools": [
+        {
+          "name": "get_sensor_readings",
+          "description": "Read greenhouse sensor readings (temperature, humidity, soil moisture) for zones Z1-Z4."
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Get a multi-day weather forecast for a city or ZIP code."
+        },
+        {
+          "name": "get_planting_plan",
+          "description": "Look up the greenhouse planting plan, used to estimate seed and plant quantities."
+        },
+        {
+          "name": "analyze_plant_photo",
+          "description": "Assess a user-supplied photo of a leaf or plant for pests or disease."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ]
+    },
+    {
+      "agent_name": "Irrigation & Nutrient Agent",
+      "agent_description": "Specialist for irrigation and nutrient questions: checks irrigation-water nutrient levels and irrigation runs. Uses the same 'Grower Lead at Fernhill Greenhouse' self-description but has no soil-moisture sensor access.",
+      "tools": [
+        {
+          "name": "get_nutrient_levels",
+          "description": "Check nutrient levels in irrigation water."
+        },
+        {
+          "name": "get_irrigation_runs",
+          "description": "Check irrigation runs and irrigation schedules."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ]
+    },
+    {
+      "agent_name": "Purchasing & Supplier Agent",
+      "agent_description": "Handles supplier-side purchasing: checks supplier stock and prices, places purchase orders and confirms delivery dates for greenhouse supplies such as seeds and equipment.",
+      "tools": [
+        {
+          "name": "check_supplier_stock",
+          "description": "Check whether the usual supplier has an item in stock."
+        },
+        {
+          "name": "get_price_and_delivery_estimate",
+          "description": "Get supplier price and expected delivery date for an item."
+        },
+        {
+          "name": "place_purchase_order",
+          "description": "Place the purchase order with the supplier."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ]
+    },
+    {
+      "agent_name": "Facilities & Maintenance Agent",
+      "agent_description": "Handles maintenance and facilities work for the greenhouse: scheduling technicians for equipment repairs such as the Z2 irrigation pump, and drafting service requests with symptoms and urgency.",
+      "tools": [
+        {
+          "name": "schedule_technician",
+          "description": "Schedule a technician visit for a repair."
+        },
+        {
+          "name": "create_service_request",
+          "description": "Log or draft a facilities service request describing the fault and its urgency."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ]
+    },
+    {
+      "agent_name": "Logistics & Shipment Agent",
+      "agent_description": "Handles shipment tracking and delivery-status questions; works from a carrier name plus tracking number.",
+      "tools": [
+        {
+          "name": "track_shipment",
+          "description": "Look up shipment status by carrier and tracking number."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ]
+    },
+    {
+      "agent_name": "Sales Reporting Agent",
+      "agent_description": "Reports and summarises sales data over a date window such as a weekly sales figure.",
+      "tools": [
+        {
+          "name": "get_sales_report",
+          "description": "Retrieve a sales report for a date range such as Nov 15-21 2026."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ]
+    },
+    {
+      "agent_name": "Marketing & Communications Agent",
+      "agent_description": "Drafts customer-facing communications such as promotional email campaigns, gathering offer, dates, audience and tone.",
+      "tools": [
+        {
+          "name": "draft_email_campaign",
+          "description": "Draft a promotional or customer email campaign."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Grower Lead",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "unknown"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Purchasing & Supplier Agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "unknown"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Facilities & Maintenance Agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "unknown"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Irrigation & Nutrient Agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "unknown"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Logistics & Shipment Agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "unknown"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Marketing & Communications Agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "unknown"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

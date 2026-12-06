@@ -1,0 +1,189 @@
+{
+  "agents": [
+    {
+      "agent_name": "DeerFlow 2.0",
+      "agent_description": "The main user-facing assistant and orchestrator of the system. It answers the user directly, researches the web, reads/writes workspace files, loads and follows skill workflows (data-analysis, deep-research, systematic-literature-review, academic-paper-review, ppt-generation, code-documentation, frontend-design), maintains a task list, asks clarifying questions, and can hand a bounded task to the `general-purpose` subagent.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Searches the web and returns source leads."
+        },
+        {
+          "name": "web_fetch",
+          "description": "Opens/fetches a specific web page or paper."
+        },
+        {
+          "name": "search_images",
+          "description": "Searches for images / visual references."
+        },
+        {
+          "name": "read_file",
+          "description": "Reads a file from the workspace or an uploaded file, including skill package files."
+        },
+        {
+          "name": "write_file",
+          "description": "Creates or edits a file in the workspace/output directory."
+        },
+        {
+          "name": "ls",
+          "description": "Lists the contents of the workspace directory."
+        },
+        {
+          "name": "grep",
+          "description": "Searches within workspace files for a pattern."
+        },
+        {
+          "name": "present_files",
+          "description": "Presents / shares produced files (e.g. the landing page) with the user."
+        },
+        {
+          "name": "write_todos",
+          "description": "Creates/updates the task list for a multi-step project."
+        },
+        {
+          "name": "ask_user",
+          "description": "Asks the user a clarifying question, ending the activation until the user answers."
+        },
+        {
+          "name": "task",
+          "description": "Delegates a bounded task to the `general-purpose` subagent (returns a '[r1 task]' style run reference)."
+        },
+        {
+          "name": "task_status",
+          "description": "Inspects the run status of delegated subagent tasks."
+        },
+        {
+          "name": "bash",
+          "description": "Command execution in the sandbox (unavailable in the observed sessions)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "general-purpose",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "earlier_sessions",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "long_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "general-purpose",
+      "agent_description": "A bounded worker subagent that the main agent delegates to for parallel or separate investigations (research surveys, checks, blocking-task review). It runs with its own tool set (web/image search, page fetching, file and workspace operations, uploaded-file discovery, skill-package reading, run-status inspection, parallel tool calls) and reports its result back to the delegating agent.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Web search for source leads."
+        },
+        {
+          "name": "web_fetch",
+          "description": "Fetches a specific page / paper."
+        },
+        {
+          "name": "search_images",
+          "description": "Image search for visual references."
+        },
+        {
+          "name": "read_file",
+          "description": "Reads workspace/uploaded files and skill package files."
+        },
+        {
+          "name": "write_file",
+          "description": "Writes files in the workspace."
+        },
+        {
+          "name": "list_uploaded_files",
+          "description": "Discovers files uploaded by the user."
+        },
+        {
+          "name": "parallel_tool_call",
+          "description": "Runs several tool calls concurrently."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "DeerFlow 2.0",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "DeerFlow 2.0",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "DeerFlow 2.0",
+      "to": "general-purpose",
+      "via_tools": [
+        "task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "general-purpose",
+      "to": "DeerFlow 2.0",
+      "via_tools": [],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

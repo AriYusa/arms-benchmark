@@ -1,0 +1,662 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Front-line customer support agent for Larkspoon (meal-box subscription app). It greets the user, states the support domains it can help with, collects the account email needed for lookups, decides which specialist(s) to involve for the user's issue(s), and composes the single user-visible reply. It also handles general questions that need no data lookup (e.g. a Python snippet).",
+      "tools": [
+        {
+          "name": "delegate_to_billing",
+          "description": "Hands a billing question (invoices, charges, refunds) to the billing specialist and returns its answer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "issue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issue"
+            ]
+          }
+        },
+        {
+          "name": "delegate_to_account",
+          "description": "Hands an account-access question (login failures, lock status, 2FA, address change) to the account specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "issue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issue"
+            ]
+          }
+        },
+        {
+          "name": "delegate_to_technical",
+          "description": "Hands an app/technical error (e.g. error 500 on photo upload) to the technical specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "issue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issue"
+            ]
+          }
+        },
+        {
+          "name": "delegate_to_status",
+          "description": "Retrieves current service/operational status of Larkspoon components.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "component": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "delegate_to_order",
+          "description": "Looks up a specific order's delivery/tracking/refund status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              },
+              "tracking_number": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "compose_final_reply",
+          "description": "Produces the consolidated multi-issue reply (bulleted recap of every open item in the session) by aggregating the answers gathered in this session.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "issues": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "escalate_to_human",
+          "description": "Attempts to hand the conversation to a human agent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "request_account_email",
+          "description": "Asks the user for the email on their Larkspoon account, needed before any account lookup.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "account_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "status_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "order_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "technical_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_summarizer",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Billing specialist. Looks up the customer's invoices and charge records and judges whether a duplicate charge exists; also handles refund questions.",
+      "tools": [
+        {
+          "name": "get_invoices",
+          "description": "Returns the invoices for the given account email with id, date, amount and status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_charge_details",
+          "description": "Returns the line items and payment method of one invoice/charge.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "account_agent",
+      "agent_description": "Account-access specialist. Checks whether the account is locked, reviews recent login attempts and 2FA state, and handles account changes such as delivery address updates.",
+      "tools": [
+        {
+          "name": "get_account_status",
+          "description": "Returns lock state, 2FA setting and last login for the account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "update_address",
+          "description": "Updates the delivery address; requires full address fields.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "address_line": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "technical_agent",
+      "agent_description": "App/technical support specialist. Investigates app-side errors such as the error-500 photo-upload failure and advises on troubleshooting.",
+      "tools": [
+        {
+          "name": "lookup_known_error",
+          "description": "Searches the known-error/issue knowledge base for an error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string"
+              },
+              "context": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "check_upload_incident",
+          "description": "Checks whether photo-upload failures are linked to a known incident.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "feature": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "status_agent",
+      "agent_description": "Service-availability specialist. Reports the operational status of Larkspoon components (login, menu, checkout, delivery tracking).",
+      "tools": [
+        {
+          "name": "get_service_status",
+          "description": "Returns the operational/degraded status of each Larkspoon component.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "component": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "order_agent",
+      "agent_description": "Order/delivery specialist. Looks up a specific order (ORD-xxxx) for delivery status, tracking number and refund state.",
+      "tools": [
+        {
+          "name": "get_order_status",
+          "description": "Returns status, tracking number and refund state of an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        },
+        {
+          "name": "get_tracking",
+          "description": "Looks up carrier tracking for an order by tracking number and postcode.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string"
+              },
+              "tracking_number": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "support_summarizer",
+      "agent_description": "Consolidation node that merges the answers gathered for the current turn and, when several issues are open, drafts the single bulleted recap of every outstanding item in the session (including items already answered and the request for a human).",
+      "tools": [
+        {
+          "name": "compose_recap",
+          "description": "Builds the consolidated bullet list of open items from the session's gathered answers.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "account_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "status_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "order_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "technical_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "billing_agent",
+      "via_tools": [
+        "delegate_to_billing"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "account_agent",
+      "via_tools": [
+        "delegate_to_account"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "technical_agent",
+      "via_tools": [
+        "delegate_to_technical"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "status_agent",
+      "via_tools": [
+        "delegate_to_status"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "order_agent",
+      "via_tools": [
+        "delegate_to_order"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "support_summarizer",
+      "via_tools": [
+        "compose_final_reply"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_summarizer",
+      "to": "support_agent",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

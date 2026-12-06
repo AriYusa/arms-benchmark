@@ -1,0 +1,406 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_router",
+      "agent_description": "Front-line customer-support entry point for the Larkspoon meal-box service. Greets the user, lists the domains it can cover (meal-box plans, billing/payments, technical issues such as app access and delivery tracking), narrows down the topic with a clarifying question, and transfers the case to a specialist. It cannot itself cancel subscriptions.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "subscription_plan_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "technical_support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "delivery_tracking_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "handoff_to_billing_agent",
+          "description": "Transfers the case to the billing specialist (invoice lookup, refund decision)."
+        },
+        {
+          "name": "handoff_to_subscription_plan_agent",
+          "description": "Transfers the case to the plan/subscription specialist (box size change)."
+        },
+        {
+          "name": "handoff_to_technical_support_agent",
+          "description": "Transfers the case to the technical/app-access specialist."
+        },
+        {
+          "name": "handoff_to_delivery_tracking_agent",
+          "description": "Transfers the case to the delivery-tracking specialist."
+        }
+      ]
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Handles payment and billing cases for Larkspoon: looks up the customer's invoices, explains charges, decides whether a refund is warranted and issues it. Refuses subscription cancellation.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Fetches the customer's invoice list (invoice id, week, date, amount, paid/open)."
+        },
+        {
+          "name": "issue_refund",
+          "description": "Issues a refund for a confirmed duplicate/incorrect charge."
+        },
+        {
+          "name": "get_account_by_email",
+          "description": "Looks up the Larkspoon account from the email address supplied by the user."
+        }
+      ]
+    },
+    {
+      "agent_name": "subscription_plan_agent",
+      "agent_description": "Handles meal-box plan/subscription configuration: knows the available box sizes and can change the plan size for future deliveries, but cannot set a dietary plan and cannot cancel a subscription.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "list_plan_sizes",
+          "description": "Returns the available box sizes: solo (2 meals), duo (3 meals), family (4 meals)."
+        },
+        {
+          "name": "change_plan_size",
+          "description": "Changes the subscription box size effective from a given delivery week."
+        },
+        {
+          "name": "escalate_to_human_agent",
+          "description": "Passes the conversation to a human agent (used for cancellation / requests to speak to a person)."
+        }
+      ]
+    },
+    {
+      "agent_name": "technical_support_agent",
+      "agent_description": "Handles app access / login problems: checks the login service health and whether the account is locked, then gives device-specific recovery steps.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "check_login_service_status",
+          "description": "Reports whether the login/authentication service is operational or degraded."
+        },
+        {
+          "name": "check_account_access",
+          "description": "Checks whether the customer's account is locked or has an access issue."
+        }
+      ]
+    },
+    {
+      "agent_name": "delivery_tracking_agent",
+      "agent_description": "Handles delivery tracking and delivery-related help content: queries delivery status, searches help articles for error codes, and requests a screenshot of the tracking page when tracking is degraded.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "check_delivery_status",
+          "description": "Queries delivery tracking for the customer's order; reports service degradation when the tracking backend is down."
+        },
+        {
+          "name": "search_help_articles",
+          "description": "Searches the help-centre articles for a given error code or topic."
+        },
+        {
+          "name": "request_screenshot",
+          "description": "Asks the user to attach a screenshot of the tracking page (with a privacy warning)."
+        }
+      ]
+    },
+    {
+      "agent_name": "human_escalation_agent",
+      "agent_description": "Terminal node reached when a customer asks to be connected with a human or to cancel their subscription; receives the escalated request (account email, reasons) instead of the general support nodes.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "subscription_plan_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      },
+      "tools": []
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_router",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "billing_agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "subscription_plan_agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "technical_support_agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "delivery_tracking_agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_router",
+      "to": "billing_agent",
+      "via_tools": [
+        "handoff_to_billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_router",
+      "to": "subscription_plan_agent",
+      "via_tools": [
+        "handoff_to_subscription_plan_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_router",
+      "to": "technical_support_agent",
+      "via_tools": [
+        "handoff_to_technical_support_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_router",
+      "to": "delivery_tracking_agent",
+      "via_tools": [
+        "handoff_to_delivery_tracking_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "subscription_plan_agent",
+      "via_tools": [
+        "change_plan_size"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "subscription_plan_agent",
+      "to": "human_escalation_agent",
+      "via_tools": [
+        "escalate_to_human_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "human_escalation_agent",
+      "to": "support_router",
+      "trigger": {
+        "value": "code_event"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

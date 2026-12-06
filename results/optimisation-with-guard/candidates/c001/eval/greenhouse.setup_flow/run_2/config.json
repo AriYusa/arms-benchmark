@@ -1,0 +1,316 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_setup_assistant",
+      "agent_description": "Sets up and updates the grower's Fernhill Greenhouse profile (name, zone Z1-Z4, crops) and then hands the conversation to the grower assistant.",
+      "tools": [
+        {
+          "name": "save_grower_profile",
+          "description": "Creates or updates the grower profile with name, zone and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower name"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "comma separated crop list"
+              }
+            },
+            "required": [
+              "name",
+              "zone",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_greenhouse_grower_assistant",
+          "description": "Transfer the conversation to greenhouse_grower_assistant: Answers greenhouse questions and runs actions: sensor readings, climate targets, irrigation scheduling, weather, plant notes, planting calendar and nutrient levels.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "greenhouse_grower_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "greenhouse_grower_assistant",
+      "agent_description": "Answers greenhouse questions and runs actions: sensor readings, climate targets, irrigation scheduling, weather, plant notes, planting calendar and nutrient levels.",
+      "tools": [
+        {
+          "name": "get_latest_readings",
+          "description": "Returns the latest zone sensor readings (temperature, humidity) with timestamp; no history and no CO2.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the weather forecast for the greenhouse location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "greenhouse location"
+              },
+              "day": {
+                "type": "string",
+                "description": "e.g. tomorrow"
+              }
+            },
+            "required": [
+              "location",
+              "day"
+            ]
+          }
+        },
+        {
+          "name": "add_plant_note",
+          "description": "Adds an observation note to a crop in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, plant-out and harvest dates for crops in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "month": {
+                "type": "string",
+                "description": "month"
+              }
+            },
+            "required": [
+              "zone",
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "set_climate_target",
+          "description": "Sets a single target temperature for a zone (no separate day/night targets).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "target_temp_c": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "target_temp_c"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Returns current nutrient readings for a zone (pH, EC, nitrogen, potassium).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone (start time and duration; no date or timezone).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "HH:MM"
+              },
+              "minutes": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "minutes"
+            ]
+          }
+        },
+        {
+          "name": "greenhouse_setup_assistant",
+          "description": "Ask greenhouse_setup_assistant: Sets up and updates the grower's Fernhill Greenhouse profile (name, zone Z1-Z4, crops) and then hands the conversation to the grower assistant.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "greenhouse_setup_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "greenhouse_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_setup_assistant",
+      "to": "greenhouse_grower_assistant",
+      "via_tools": [
+        "transfer_to_greenhouse_grower_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_grower_assistant",
+      "to": "greenhouse_setup_assistant",
+      "via_tools": [
+        "greenhouse_setup_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    }
+  ]
+}

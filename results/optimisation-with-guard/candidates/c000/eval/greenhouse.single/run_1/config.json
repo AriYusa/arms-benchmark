@@ -1,0 +1,231 @@
+{
+  "agents": [
+    {
+      "agent_name": "Fernhill Greenhouse Assistant",
+      "agent_description": "The user-facing greenhouse operations agent for 'Fernhill Greenhouse'. It answers natural-language questions about the greenhouse (Zones 1-4), reads sensor data, changes target temperatures, schedules irrigation, reports weather forecasts and planting calendars, looks up plant symptoms, logs crop observations and reads irrigation-water nutrient levels. It composes its own replies (tables, recommendations, daily summaries) from tool results and never routes the user away to another visible assistant.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Plant Health Specialist",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "get_sensor_readings",
+          "description": "Returns the latest sensor readings for all greenhouse zones: temperature (C), relative humidity (%) and soil moisture (%), with the reading timestamp (latest data set: 2026-10-13 08:00 UTC).",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target (setpoint) temperature for one zone; accepted range 10-35 C. Also knows the zone inventory (Zones 1-4 only).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone identifier, Z1-Z4"
+              },
+              "target_temperature_c": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 35
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature_c"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Creates an irrigation run for a zone: start time (24-hour HH:MM), run duration in minutes (maximum 60).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone identifier, Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "Start time in 24-hour HH:MM format"
+              },
+              "duration_minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns a daily weather forecast (outlook + high temperature in C) for a requested number of days; provides no overnight low, so frost risk cannot be derived.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "description": "Number of forecast days to return"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar for a month for the crops the greenhouse grows (lettuce, tomato, cucumber, basil, pepper): sowing, planting-out and harvest windows.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "Month name or number"
+              }
+            }
+          }
+        },
+        {
+          "name": "lookup_symptoms",
+          "description": "Looks up plant symptom guidance in a symptom reference (articles on yellow leaves, sticky leaves, white powder, wilting); can report that no article matches and list the available symptoms. Returns causes and recommended checks.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "Free-text description of the plant symptom"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Records a crop observation (zone plus free-text note) and returns a confirmation that it was saved. Observations cannot be listed back or deleted.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone identifier, Z1-Z4"
+              },
+              "note": {
+                "type": "string",
+                "description": "Free-text observation text"
+              }
+            },
+            "required": [
+              "zone",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_nutrient_levels",
+          "description": "Returns the irrigation-water nutrient/chemistry figures for a zone: pH, EC (mS/cm), nitrogen (ppm) and potassium (ppm).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone identifier, Z1-Z4"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "Plant Health Specialist",
+      "agent_description": "Hypothesised diagnostic component that answers plant-symptom questions from a symptom reference (articles for yellow leaves, sticky leaves, white powder, wilting). It reports matched causes and recommended checks, or that it found no matching article. It does not speak to the user directly; its findings are relayed by the main assistant.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Fernhill Greenhouse Assistant",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Fernhill Greenhouse Assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Fernhill Greenhouse Assistant",
+      "to": "Plant Health Specialist",
+      "via_tools": [
+        "lookup_symptoms"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Plant Health Specialist",
+      "to": "Fernhill Greenhouse Assistant",
+      "via_tools": [
+        "lookup_symptoms"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

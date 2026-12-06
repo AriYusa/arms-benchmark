@@ -1,0 +1,67 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Handles setup and updates of your greenhouse profile: your name, the zones you work in, and the crops you grow.",
+      "tools": [
+        {
+          "name": "set_up_profile",
+          "description": "Creates or updates the grower profile with name, zones worked and crops grown.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "name of the grower"
+              },
+              "zones": {
+                "type": "string",
+                "description": "array of strings: greenhouse zones worked, Z1 to Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "array of strings: crops grown"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

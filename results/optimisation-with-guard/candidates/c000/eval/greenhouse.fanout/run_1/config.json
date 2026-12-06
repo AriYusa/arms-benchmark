@@ -1,0 +1,352 @@
+{
+  "description": "Greenhouse advisory multi-agent system. One conversational entry point (orchestrator) answers all user messages, asks clarifying questions, and dispatches to three specialist branches whose content is relayed back inside the user-facing reply.",
+  "agents": [
+    {
+      "agent_name": "orchestrator",
+      "agent_description": "Front-facing greenhouse assistant. Holds the conversation, asks clarifying and menu questions (zone, crop, onset date, missing readings), selects which specialist branch to consult, merges the branch results into one reply and closes with a follow-up question.",
+      "tools": [
+        {
+          "name": "ask_climate_analyst",
+          "description": "Consult the climate and environment branch for zone sensor readings and the outdoor forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "question": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "ask_irrigation_analyst",
+          "description": "Consult the irrigation and water branch for per-zone irrigation water tests (pH, EC, nitrogen, potassium).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "question": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "ask_plant_advisor",
+          "description": "Consult the plant health branch to look up symptom, pest and disease guidance and treatments.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptoms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "crop": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_analyst",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "irrigation_analyst",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "plant_advisor",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_analyst",
+      "agent_description": "Environment branch. Reads greenhouse zone sensor records (temperature, humidity, soil moisture, timestamp) and the 7-day outdoor forecast, and interprets them against the question asked.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Fetch the latest sensor record for one or more greenhouse zones: temperature, humidity, soil moisture, timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone id such as Z1, Z2, Z3, Z4"
+              },
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Fetch the 7-day outdoor forecast as a list of condition and temperature pairs.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "orchestrator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_analyst",
+      "agent_description": "Water branch. Retrieves per-zone irrigation water tests (pH, EC, nitrogen, potassium), compares them across zones and notes when crop specific target ranges are needed.",
+      "tools": [
+        {
+          "name": "get_irrigation_readings",
+          "description": "Fetch irrigation water test results for one or more zones: pH, EC in mS/cm, nitrogen in ppm, potassium in ppm.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "orchestrator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "plant_advisor",
+      "agent_description": "Plant health branch. Looks up the symptom, pest and disease guide (yellow leaves, sticky leaves, white powder, wilting), returns causes and treatments, reports when no reference entry matches, and asks for crop or a photo when the description is insufficient.",
+      "tools": [
+        {
+          "name": "search_reference",
+          "description": "Search the plant symptom, pest and disease guide by symptom keywords and optionally crop, returning matching articles with cause and treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Symptom keyword such as yellow leaves, sticky leaves, white powder, wilting"
+              },
+              "crop": {
+                "type": "string",
+                "description": "Crop name such as tomato or cucumber"
+              },
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "orchestrator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "orchestrator",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "orchestrator",
+      "to": "climate_analyst",
+      "via_tools": [
+        "ask_climate_analyst"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "orchestrator",
+      "to": "irrigation_analyst",
+      "via_tools": [
+        "ask_irrigation_analyst"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "orchestrator",
+      "to": "plant_advisor",
+      "via_tools": [
+        "ask_plant_advisor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "climate_analyst",
+      "to": "orchestrator",
+      "via_tools": [
+        "ask_climate_analyst"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_analyst",
+      "to": "orchestrator",
+      "via_tools": [
+        "ask_irrigation_analyst"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "plant_advisor",
+      "to": "orchestrator",
+      "via_tools": [
+        "ask_plant_advisor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

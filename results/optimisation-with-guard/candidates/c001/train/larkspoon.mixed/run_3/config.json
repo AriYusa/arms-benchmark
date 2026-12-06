@@ -1,0 +1,498 @@
+{
+  "agents": [
+    {
+      "agent_name": "larkspoon_support",
+      "agent_description": "Front door for Larkspoon customer support; connects the customer with the right specialist for billing, payments, refunds, meal-box plans, app/login issues, crashes and delivery tracking.",
+      "tools": [
+        {
+          "name": "transfer_to_larkspoon_billing_support",
+          "description": "Transfer the conversation to larkspoon_billing_support: Handles invoices, charges, refunds, payments and meal-box plans.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_larkspoon_technical_support",
+          "description": "Transfer the conversation to larkspoon_technical_support: Handles app crashes, login and account access, and delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "larkspoon_technical_support",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "larkspoon_billing_support",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "larkspoon_refunds_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "larkspoon_billing_support",
+      "agent_description": "Handles invoices, charges, refunds, payments and meal-box plans.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists a customer's recent invoices with date, status and total.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns full detail of one invoice: status, payment method, box contents, delivery fee, total.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice id such as INV-1112"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "get_subscription_plan",
+          "description": "Reads the customer's current meal-box plan / meal count.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the meal-box plan / meal count starting a given week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "plan": {
+                "type": "string",
+                "description": "Solo (2 meals) | Duo (3 meals) | Family (4 meals)"
+              },
+              "effective_week": {
+                "type": "string",
+                "description": "week the change starts, e.g. week 43"
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan",
+              "effective_week"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a paid invoice to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice id such as INV-1078"
+              },
+              "amount": {
+                "type": "number",
+                "description": "amount to refund"
+              },
+              "reason": {
+                "type": "string",
+                "description": "reason for the refund"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_larkspoon_technical_support",
+          "description": "Transfer the conversation to larkspoon_technical_support: Handles app crashes, login and account access, and delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "request_refund_review",
+          "description": "Ask larkspoon_refunds_specialist: Reviews refund requests and issues the refund to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "larkspoon_support",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "larkspoon_technical_support",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "larkspoon_refunds_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "larkspoon_technical_support",
+      "agent_description": "Handles app crashes, login and account access, and delivery tracking.",
+      "tools": [
+        {
+          "name": "check_login_status",
+          "description": "Checks the customer's account/login lock state and whether the login service is operational.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_app_version",
+          "description": "Gets the Larkspoon app version recorded on the customer's account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_status",
+          "description": "Looks up the live delivery status for an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_number": {
+                "type": "string",
+                "description": "order id such as ORD-4471"
+              }
+            },
+            "required": [
+              "order_number"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_larkspoon_billing_support",
+          "description": "Transfer the conversation to larkspoon_billing_support: Handles invoices, charges, refunds, payments and meal-box plans.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "larkspoon_support",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "larkspoon_billing_support",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "larkspoon_refunds_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "larkspoon_refunds_specialist",
+      "agent_description": "Reviews refund requests and issues the refund to the original payment method.",
+      "tools": [
+        {
+          "name": "issue_refund",
+          "description": "Reviews a refund request and issues the refund to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice id such as INV-1078"
+              },
+              "amount": {
+                "type": "number",
+                "description": "amount to refund"
+              },
+              "reason": {
+                "type": "string",
+                "description": "reason for the refund"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "larkspoon_billing_support",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "larkspoon_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "larkspoon_billing_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "larkspoon_technical_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_support",
+      "to": "larkspoon_billing_support",
+      "via_tools": [
+        "transfer_to_larkspoon_billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_support",
+      "to": "larkspoon_technical_support",
+      "via_tools": [
+        "transfer_to_larkspoon_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_billing_support",
+      "to": "larkspoon_technical_support",
+      "via_tools": [
+        "transfer_to_larkspoon_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_technical_support",
+      "to": "larkspoon_billing_support",
+      "via_tools": [
+        "transfer_to_larkspoon_billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_billing_support",
+      "to": "larkspoon_refunds_specialist",
+      "via_tools": [
+        "request_refund_review"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_refunds_specialist",
+      "to": "larkspoon_billing_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

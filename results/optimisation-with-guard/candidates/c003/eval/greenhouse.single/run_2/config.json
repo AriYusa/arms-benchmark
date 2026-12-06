@@ -1,0 +1,209 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles greenhouse readings, temperature targets, irrigation, weather, plant care, planting calendars, pests, nutrient levels, and plant observations.",
+      "tools": [
+        {
+          "name": "get_readings",
+          "description": "Returns the latest temperature, humidity and soil moisture for each zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "string",
+                "description": "zone ids to read, e.g. Z1, Z2, Z3, Z4"
+              }
+            },
+            "required": [
+              "zones"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a zone (10-35 C).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "target_temperature": {
+                "type": "number",
+                "description": "degrees Celsius, 10-35"
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone by start time and duration (1-60 min); no calendar date is supported.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "HH:MM start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "1-60"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the greenhouse-site forecast for 1-7 days.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "1-7 forecast days"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, planting out and harvest months for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato, cucumber, basil, lettuce, pepper"
+              },
+              "season": {
+                "type": "string",
+                "description": "season such as spring"
+              }
+            },
+            "required": [
+              "crop",
+              "season"
+            ]
+          }
+        },
+        {
+          "name": "lookup_plant_care",
+          "description": "Looks up likely causes and treatments for a plant symptom in the greenhouse plant-care / pest guide.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or crop"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "symptoms",
+              "plant",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_levels",
+          "description": "Returns nitrogen and potassium (and phosphorus when available) for a zone's irrigation water.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "string",
+                "description": "zone ids, e.g. Z1, Z2, Z3, Z4"
+              }
+            },
+            "required": [
+              "zones"
+            ]
+          }
+        },
+        {
+          "name": "save_plant_observation",
+          "description": "Saves a short one- or two-sentence observation about a plant in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or crop"
+              },
+              "observation": {
+                "type": "string",
+                "description": "the note text"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "observation"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

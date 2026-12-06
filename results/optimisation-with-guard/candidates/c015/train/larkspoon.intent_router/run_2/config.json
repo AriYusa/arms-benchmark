@@ -1,0 +1,179 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Handles meal-box plans, billing and payments, and app and delivery-tracking issues.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer's account with date, amount and status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string",
+                "description": "email on the Larkspoon account"
+              }
+            },
+            "required": [
+              "account_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns the details and payment status of one invoice, including its line items, total and payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "e.g. INV-1112"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "get_subscription_details",
+          "description": "Returns the customer's current meal-box plan and the next scheduled order and delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string",
+                "description": "email on the Larkspoon account"
+              }
+            },
+            "required": [
+              "account_email"
+            ]
+          }
+        },
+        {
+          "name": "list_plans",
+          "description": "Lists the available meal-box plans with their meal counts and weekly prices.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string",
+                "description": "email on the Larkspoon account"
+              }
+            },
+            "required": [
+              "account_email"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the customer's meal-box plan from a given week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string",
+                "description": "email on the Larkspoon account"
+              },
+              "plan": {
+                "type": "string",
+                "description": "target plan name, e.g. Solo"
+              },
+              "start_week": {
+                "type": "string",
+                "description": "first week the new plan applies, e.g. week 43"
+              }
+            },
+            "required": [
+              "account_email",
+              "plan",
+              "start_week"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_status",
+          "description": "Looks up the live delivery/tracking status of an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": "e.g. ORD-5521"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        },
+        {
+          "name": "check_login_status",
+          "description": "Checks the login service status and the customer's account login/access state.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string",
+                "description": "email on the Larkspoon account"
+              }
+            },
+            "required": [
+              "account_email"
+            ]
+          }
+        },
+        {
+          "name": "search_help_articles",
+          "description": "Searches the help centre for an article matching an error code or symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "error code or symptom, e.g. E-402"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

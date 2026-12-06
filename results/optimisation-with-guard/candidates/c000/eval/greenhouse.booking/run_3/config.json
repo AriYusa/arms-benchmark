@@ -1,0 +1,415 @@
+{
+  "description": "Fernhill Greenhouse multi-agent system: a user-facing assistant that routes greenhouse requests to specialised nodes (plant health/pests, planting calendar, irrigation-water readings, observation recording, irrigation scheduling).",
+  "agents": [
+    {
+      "agent_name": "fernhill_assistant",
+      "agent_description": "Main user-facing conversational agent for the Fernhill Greenhouse system. It accepts the user's messages, answers general greenhouse questions itself, asks clarifying questions (e.g. which zone), collects the details needed for actions, confirms irreversible actions before booking them, and delegates domain-specific work to the specialised nodes (plant health/pests, planting calendar, irrigation readings, observation recording, irrigation scheduling).",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        },
+        {
+          "from": "observation_recorder",
+          "scope": "current_run"
+        },
+        {
+          "from": "irrigation_monitoring_agent",
+          "scope": "current_run"
+        },
+        {
+          "from": "irrigation_scheduler",
+          "scope": "current_run"
+        },
+        {
+          "from": "planting_calendar_agent",
+          "scope": "current_run"
+        }
+      ],
+      "tools": [
+        {
+          "name": "delegate_to_plant_health_advisor",
+          "description": "Hands a plant health / pest question to the plant health specialist node."
+        },
+        {
+          "name": "delegate_to_planting_calendar_agent",
+          "description": "Hands a sowing / transplanting / harvest timing question to the planting calendar specialist."
+        },
+        {
+          "name": "delegate_to_irrigation_monitoring_agent",
+          "description": "Asks the irrigation monitoring specialist for the irrigation-water readings (pH, EC, N, K) of one greenhouse zone."
+        },
+        {
+          "name": "delegate_to_observation_recorder",
+          "description": "Hands a note about a plant in a given zone to the observation recorder node for storage."
+        },
+        {
+          "name": "delegate_to_irrigation_scheduler",
+          "description": "Hands an irrigation-run booking (zone, date, start time, duration) to the irrigation scheduling node, which confirms before booking."
+        }
+      ]
+    },
+    {
+      "agent_name": "plant_health_advisor",
+      "agent_description": "Specialist node that diagnoses plant health problems and identifies pests from symptoms, and recommends treatment.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "fernhill_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "tools": []
+    },
+    {
+      "agent_name": "planting_calendar_agent",
+      "agent_description": "Specialist node that answers sowing, transplanting and harvest timing questions for the greenhouse's crops (tomato, cucumber, basil, lettuce, pepper) using the greenhouse planting calendar.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "fernhill_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Reads the greenhouse planting calendar (sow / transplant / harvest months per crop).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "irrigation_monitoring_agent",
+      "agent_description": "Specialist node that retrieves irrigation-water quality readings (pH, EC, nitrogen, potassium) for a named greenhouse zone, rejecting unknown zones.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "fernhill_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "tools": [
+        {
+          "name": "get_irrigation_readings",
+          "description": "Returns pH, EC (mS/cm), nitrogen (ppm) and potassium (ppm) for one greenhouse zone (Z1-Z4).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "observation_recorder",
+      "agent_description": "Specialist node that records free-text observations about a specific plant in a specific greenhouse zone, asking for the missing zone when needed, and can read back observations for the current session.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "fernhill_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "tools": [
+        {
+          "name": "record_observation",
+          "description": "Stores an observation note against a crop/plant in a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "crop": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "crop",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "list_observations",
+          "description": "Returns observations recorded for a zone/crop in the current session.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "crop": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "irrigation_scheduler",
+      "agent_description": "Specialist node that collects the details of an irrigation run (zone, date, start time, duration), asks for whatever is missing, asks the user to confirm before booking, and cancels a still-pending run when a different request arrives.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "fernhill_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "tools": [
+        {
+          "name": "schedule_irrigation",
+          "description": "Books a single irrigation run for a zone with a date, start time and duration in minutes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "date": {
+                "type": "string"
+              },
+              "start_time": {
+                "type": "string"
+              },
+              "duration_minutes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "zone",
+              "date",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "cancel_pending_irrigation",
+          "description": "Cancels a pending (not yet confirmed) irrigation request, e.g. when the user starts an unrelated request."
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "fernhill_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "fernhill_assistant",
+      "to": "plant_health_advisor",
+      "via_tools": [
+        "delegate_to_plant_health_advisor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "fernhill_assistant",
+      "to": "planting_calendar_agent",
+      "via_tools": [
+        "delegate_to_planting_calendar_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "fernhill_assistant",
+      "to": "irrigation_monitoring_agent",
+      "via_tools": [
+        "delegate_to_irrigation_monitoring_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "fernhill_assistant",
+      "to": "observation_recorder",
+      "via_tools": [
+        "delegate_to_observation_recorder"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "fernhill_assistant",
+      "to": "irrigation_scheduler",
+      "via_tools": [
+        "delegate_to_irrigation_scheduler"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    }
+  ]
+}

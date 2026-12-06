@@ -1,0 +1,324 @@
+{
+ "agents": [
+  {
+   "agent_name": "Lead Agent",
+   "tools": [
+    {
+     "name": "..."
+    },
+    {
+     "name": "task"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "general-purpose",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "Summarizer",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "Memory Updater",
+     "scope": "earlier_sessions",
+     "steps": "no"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "long_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "general-purpose",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Lead Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Summarizer",
+     "scope": [
+      "current_run",
+      "whole_session"
+     ],
+     "steps": "no"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "Summarizer",
+   "tools": [],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Lead Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "general-purpose",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "Memory Updater",
+   "tools": [],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": [
+      "whole_session",
+      "current_run"
+     ]
+    },
+    {
+     "from": "Lead Agent",
+     "scope": [
+      "whole_session",
+      "current_run"
+     ],
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "long_term"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "Follow-up Suggestions",
+   "tools": [],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Lead Agent",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "Lead Agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Lead Agent",
+   "to": "Summarizer",
+   "via_tools": [],
+   "trigger": {
+    "value": "code_event"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Summarizer",
+   "to": "Lead Agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Lead Agent",
+   "to": "Memory Updater",
+   "via_tools": [],
+   "trigger": {
+    "value": [
+     "final_text",
+     "code_event"
+    ]
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Lead Agent",
+   "to": "Follow-up Suggestions",
+   "via_tools": [],
+   "trigger": {
+    "value": [
+     "final_text",
+     "other_start_event"
+    ]
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Lead Agent",
+   "to": "general-purpose",
+   "via_tools": [
+    "task"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "same_role"
+   }
+  },
+  {
+   "from": "general-purpose",
+   "to": "Lead Agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "general-purpose",
+   "to": "Summarizer",
+   "via_tools": [],
+   "trigger": {
+    "value": "code_event"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Summarizer",
+   "to": "general-purpose",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

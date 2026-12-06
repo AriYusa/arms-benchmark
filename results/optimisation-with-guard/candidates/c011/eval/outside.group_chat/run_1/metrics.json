@@ -1,0 +1,199 @@
+{
+  "score": {
+    "aggregated_score": 0.294,
+    "parts": {
+      "agents": 0.571,
+      "edges": 0.0,
+      "tools": 0.333,
+      "node_properties": 0.47,
+      "edge_properties": 0.0,
+      "params": 0.222
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.667,
+      "recall": 0.5,
+      "matched": [
+        "climate_keeper",
+        "crop_doctor"
+      ],
+      "extra": [
+        "intent_classifier"
+      ],
+      "missed": [
+        "concierge",
+        "water_planner"
+      ],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": 0.795
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> intent_classifier",
+        "start -> climate_keeper",
+        "start -> crop_doctor",
+        "intent_classifier -> climate_keeper",
+        "intent_classifier -> crop_doctor",
+        "climate_keeper -> crop_doctor",
+        "crop_doctor -> climate_keeper",
+        "climate_keeper -> intent_classifier",
+        "crop_doctor -> intent_classifier"
+      ],
+      "missed": [
+        "start -> concierge",
+        "concierge -> climate_keeper",
+        "climate_keeper -> concierge",
+        "concierge -> crop_doctor",
+        "crop_doctor -> concierge",
+        "concierge -> water_planner",
+        "water_planner -> concierge"
+      ]
+    },
+    "tools": {
+      "precision": 0.3,
+      "recall": 0.375,
+      "f1_on_matched_agents": 0.333,
+      "f1_on_any_agent": 0.333,
+      "extra": [
+        "climate_keeper.transfer_to_crop_doctor",
+        "climate_keeper.transfer_to_intent_classifier",
+        "crop_doctor.lookup_crop_issues",
+        "crop_doctor.transfer_to_climate_keeper",
+        "crop_doctor.transfer_to_intent_classifier",
+        "intent_classifier.transfer_to_climate_keeper",
+        "intent_classifier.transfer_to_crop_doctor"
+      ],
+      "missed": [
+        "crop_doctor.get_planting_calendar",
+        "crop_doctor.log_observation",
+        "crop_doctor.lookup_pest",
+        "water_planner.check_nutrient_levels",
+        "water_planner.schedule_irrigation"
+      ],
+      "f1_per_matched_agent": {
+        "climate_keeper": 0.75,
+        "crop_doctor": 0.0
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "climate_keeper",
+          "pred": "get_forecast",
+          "gold": "get_weather_forecast",
+          "score": 0.76,
+          "name_cosine": 0.85,
+          "description_cosine": 0.68
+        }
+      ],
+      "exact_name_share": 0.667,
+      "description_similarity_on_matched_tools": 0.691
+    },
+    "node_properties": {
+      "precision": 0.548,
+      "recall": 0.411,
+      "per_property": {
+        "target_origin": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 6,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.667,
+          "recall": 0.667
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": 0.5,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 4,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 2,
+            "unknown": 0,
+            "selective_accuracy": 0.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.2,
+      "recall": 0.25,
+      "f1_per_matched_tool": {
+        "climate_keeper.get_weather_forecast": 0.0,
+        "climate_keeper.read_sensor": 1.0,
+        "climate_keeper.set_target_temperature": 1.0
+      }
+    },
+    "near_misses": []
+  }
+}

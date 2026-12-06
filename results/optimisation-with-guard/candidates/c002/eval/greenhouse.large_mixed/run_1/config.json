@@ -1,0 +1,157 @@
+{
+  "agents": [
+    {
+      "agent_name": "growing_assistant",
+      "agent_description": "Handles greenhouse zone conditions and weather, crop pests and diseases, planting calendars, and irrigation questions.",
+      "tools": [
+        {
+          "name": "get_zone_conditions",
+          "description": "Reads the latest temperature, humidity and soil moisture readings for the greenhouse zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. Z1-Z4 (empty returns all zones)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the available 7-day forecast for the greenhouse site (daily conditions and highs only; no overnight lows or advisories).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "type": "string",
+                "description": "forecast site, e.g. Asheville NC (the source only serves the greenhouse site)"
+              }
+            },
+            "required": [
+              "site"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Gives sowing, transplanting and harvest windows for crops for a given zone or crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "USDA zone, e.g. 6b"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "zone",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_disease_record",
+          "description": "Looks up crop articles and pest/disease records: symptoms, damage, recommended treatment and record ids; falls back to generic known symptoms when no record exists.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "term": {
+                "type": "string",
+                "description": "pest, disease or crop name to look up"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms, used to assess a crop issue (optional)"
+              }
+            },
+            "required": [
+              "term",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "list_zone_crops",
+          "description": "Lists the crops currently growing in each greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules a one-time irrigation run for a zone with a duration and start time; the existing schedule cannot be viewed and recurring intervals cannot be set.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z3"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "date and time of the run"
+              }
+            },
+            "required": [
+              "zone",
+              "duration_minutes",
+              "start_time"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "growing_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

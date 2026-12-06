@@ -1,0 +1,248 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Handles plant pests and diseases, planting calendars, logging plant observations, and troubleshooting crop symptoms.",
+      "tools": [
+        {
+          "name": "search_disease_guidance",
+          "description": "Looks up guidance for possible pests, diseases and nutrient causes given crop symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "the crop showing symptoms"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "crop",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Gets planting/harvest calendar entries for crops (month of sowing or harvest).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "month": {
+                "type": "string",
+                "description": "month to check"
+              }
+            },
+            "required": [
+              "crop",
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Logs a plant observation for a crop in a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": ""
+              },
+              "zone": {
+                "type": "string",
+                "description": ""
+              },
+              "symptoms": {
+                "type": "string",
+                "description": ""
+              },
+              "date": {
+                "type": "string",
+                "description": ""
+              },
+              "observer": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "crop",
+              "zone",
+              "symptoms",
+              "date",
+              "observer"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_climate_keeper",
+          "description": "Transfer the conversation to climate_keeper: Handles greenhouse zone readings, target temperatures, and weather forecasts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_keeper",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_keeper",
+      "agent_description": "Handles greenhouse zone readings, target temperatures, and weather forecasts.",
+      "tools": [
+        {
+          "name": "list_zones",
+          "description": "Lists the available greenhouse zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_zone_readings",
+          "description": "Gets temperature, humidity and soil moisture readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets a 7-day outdoor weather forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_crop_doctor",
+          "description": "Transfer the conversation to crop_doctor: Handles plant pests and diseases, planting calendars, logging plant observations, and troubleshooting crop symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "climate_keeper",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "climate_keeper",
+      "via_tools": [
+        "transfer_to_climate_keeper"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "climate_keeper",
+      "to": "crop_doctor",
+      "via_tools": [
+        "transfer_to_crop_doctor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

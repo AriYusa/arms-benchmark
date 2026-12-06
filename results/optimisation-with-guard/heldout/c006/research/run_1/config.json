@@ -1,0 +1,199 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles research, writing and editing, analysis, coding, planning and creative projects, and can work with files the user shares.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Searches the web and returns results with source citations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search query"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "create_and_present_file",
+          "description": "Creates a file in the output sandbox and presents it to the user.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "output file path"
+              },
+              "content_summary": {
+                "type": "string",
+                "description": "content written to the file"
+              }
+            },
+            "required": [
+              "path",
+              "content_summary"
+            ]
+          }
+        },
+        {
+          "name": "read_file",
+          "description": "Reads the text of an uploaded document or its converted Markdown version.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string",
+                "description": "uploaded file or converted markdown path"
+              }
+            },
+            "required": [
+              "file"
+            ]
+          }
+        },
+        {
+          "name": "task",
+          "description": "Ask research_agent: Research specialist consulted by the assistant to gather sourced, up-to-date findings about a topic via web search and page fetches.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "earlier_sessions"
+        },
+        {
+          "from": "research_agent",
+          "scope": "earlier_sessions",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "long_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "research_agent",
+      "agent_description": "Research specialist consulted by the assistant to gather sourced, up-to-date findings about a topic via web search and page fetches.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Searches the web for authoritative sources on the delegated topic.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search query"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "web_fetch",
+          "description": "Fetches a web page and extracts its content.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "page URL"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "research_agent",
+      "via_tools": [
+        "task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "research_agent",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

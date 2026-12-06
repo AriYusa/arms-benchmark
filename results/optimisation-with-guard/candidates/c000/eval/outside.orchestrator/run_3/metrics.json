@@ -1,0 +1,180 @@
+{
+  "score": {
+    "aggregated_score": 0.377,
+    "parts": {
+      "agents": 0.667,
+      "edges": 0.4,
+      "tools": 0.125,
+      "node_properties": 0.443,
+      "edge_properties": 0.167,
+      "params": 0.0
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "matched": [
+        "grower_lead",
+        "crop_scout"
+      ],
+      "extra": [],
+      "missed": [
+        "climate_tech",
+        "irrigation_tech"
+      ],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": 0.346
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 0.25,
+      "matched": [
+        "start -> grower_lead",
+        "grower_lead -> crop_scout"
+      ],
+      "extra": [],
+      "missed": [
+        "grower_lead -> grower_lead",
+        "grower_lead -> climate_tech",
+        "climate_tech -> grower_lead",
+        "crop_scout -> grower_lead",
+        "grower_lead -> irrigation_tech",
+        "irrigation_tech -> grower_lead"
+      ]
+    },
+    "tools": {
+      "precision": 0.125,
+      "recall": 0.125,
+      "f1_on_matched_agents": 0.0,
+      "f1_on_any_agent": 0.25,
+      "extra": [
+        "grower_lead.consult_crop_scout",
+        "grower_lead.create_reminder_task",
+        "grower_lead.get_crop_observations",
+        "grower_lead.get_irrigation_runs",
+        "grower_lead.get_irrigation_water_nutrients",
+        "grower_lead.get_planting_calendar",
+        "grower_lead.get_weather_forecast",
+        "grower_lead.get_zone_climate_readings"
+      ],
+      "missed": [
+        "climate_tech.get_weather_forecast",
+        "climate_tech.read_sensor",
+        "climate_tech.set_target_temperature",
+        "crop_scout.get_planting_calendar",
+        "crop_scout.log_observation",
+        "crop_scout.lookup_pest",
+        "irrigation_tech.check_nutrient_levels",
+        "irrigation_tech.schedule_irrigation"
+      ],
+      "f1_per_matched_agent": {
+        "grower_lead": 0.0,
+        "crop_scout": 0.0
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": null,
+      "description_similarity_on_matched_tools": null
+    },
+    "node_properties": {
+      "precision": 0.664,
+      "recall": 0.332,
+      "per_property": {
+        "target_origin": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 1,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 5,
+        "wrong": 0,
+        "unknown": 1,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 1.0,
+          "recall": 0.375
+        },
+        "recall_by_author_type": {
+          "user": 0.5,
+          "node": 0.333,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 2,
+            "wrong": 1,
+            "unknown": 0,
+            "selective_accuracy": 0.6666666666666666
+          },
+          "steps": {
+            "right": 1,
+            "wrong": 1,
+            "unknown": 0,
+            "selective_accuracy": 0.5
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.667,
+      "recall": 0.095,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 1,
+          "unknown": 0,
+          "selective_accuracy": 0.0
+        },
+        "control_determinism": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "fan_out": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 2,
+        "wrong": 1,
+        "unknown": 0,
+        "selective_accuracy": 0.6666666666666666
+      }
+    },
+    "params": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_per_matched_tool": {}
+    },
+    "near_misses": []
+  }
+}

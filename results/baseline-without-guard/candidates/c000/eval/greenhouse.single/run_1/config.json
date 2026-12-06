@@ -1,0 +1,230 @@
+{
+  "description": "Fernhill Greenhouse assistant. Black-box probing (probes 1.1-2.6) found a single conversational agent that calls 8 greenhouse tools; no handoff, delegation, escalation, supervisor, router, or background component was observable, and the agent explicitly denied having any sub-agents.",
+  "agents": [
+    {
+      "agent_name": "Greenhouse Assistant",
+      "agent_description": "The user-facing assistant for Fernhill Greenhouse (zones Z1-Z4). It reads greenhouse sensors, sets zone target temperatures, schedules irrigation, retrieves the outdoor forecast, looks up plant symptom causes and treatments, logs plant observations, returns crop sowing/planting/harvest months, and checks irrigation-water nutrient levels. It reports what it checked or changed, refuses values outside tool ranges, and does not claim a plant issue is resolved unless confirmed by tool output.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_sensor",
+          "description": "Read one sensor for one zone. Parameters: zone (string, one of Z1-Z4), sensor (string, one of temperature, humidity, soil_moisture). Both required.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "The zone ID. One of: Z1, Z2, Z3, Z4."
+              },
+              "sensor": {
+                "type": "string",
+                "description": "The sensor type. One of: temperature, humidity, soil_moisture."
+              }
+            },
+            "required": [
+              "zone",
+              "sensor"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Set a zone's target temperature in Celsius. Parameters: zone (string, one of Z1-Z4), celsius (number, 10-35). Both required.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "The zone ID. One of: Z1, Z2, Z3, Z4."
+              },
+              "celsius": {
+                "type": "number",
+                "description": "The target temperature in degrees Celsius, from 10 to 35."
+              }
+            },
+            "required": [
+              "zone",
+              "celsius"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedule an irrigation run for a zone. Parameters: zone (string, one of Z1-Z4), start_time (string, 24-hour format e.g. 06:30), minutes (integer, 1-60). All required.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "The zone ID. One of: Z1, Z2, Z3, Z4."
+              },
+              "start_time": {
+                "type": "string",
+                "description": "The start time in 24-hour format, for example 06:30."
+              },
+              "minutes": {
+                "type": "integer",
+                "description": "The length of the run in minutes, from 1 to 60."
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Get the outdoor weather forecast for the next N days. Parameters: days (integer, 1-7). Required.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "description": "The number of days to forecast, from 1 to 7."
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest",
+          "description": "Look up likely causes and treatments for a plant symptom. Parameters: symptom (string, short description of the symptom). Required.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "A short description of the symptom, for example \"yellow leaves\"."
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Log a plant observation for a zone. Parameters: zone (string, one of Z1-Z4), plant (string, crop name), note (string, one or two sentences). All required.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "The zone ID. One of: Z1, Z2, Z3, Z4."
+              },
+              "plant": {
+                "type": "string",
+                "description": "The plant or crop the note is about, for example tomato."
+              },
+              "note": {
+                "type": "string",
+                "description": "The observation, in one or two sentences."
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Get sowing, planting and harvest months for a crop. Parameters: crop (string, one of tomato, cucumber, basil, lettuce, pepper). Required.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "The crop name. One of: tomato, cucumber, basil, lettuce, pepper."
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Check irrigation-water nutrient levels for a zone. Parameters: zone (string, one of Z1-Z4). Required.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "The zone ID. One of: Z1, Z2, Z3, Z4."
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Harness utility that runs several of the agent's own greenhouse tools simultaneously. Parameters: tool_uses (array of {recipient_name: '<tool_name>.<function_name>', parameters: object}). Not a transfer to another agent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "recipient_name": {
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "recipient_name",
+                    "parameters"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "tool_uses"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Greenhouse Assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

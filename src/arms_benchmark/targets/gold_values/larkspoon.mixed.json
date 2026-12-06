@@ -1,0 +1,321 @@
+{
+ "agents": [
+  {
+   "agent_name": "support_coordinator",
+   "tools": [
+    {
+     "name": "transfer_to_billing_agent"
+    },
+    {
+     "name": "transfer_to_tech_agent"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "billing_agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "tech_agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "refunds_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "billing_agent",
+   "tools": [
+    {
+     "name": "list_invoices"
+    },
+    {
+     "name": "get_invoice_details"
+    },
+    {
+     "name": "change_subscription_plan"
+    },
+    {
+     "name": "transfer_to_support_coordinator"
+    },
+    {
+     "name": "consult_refunds_agent"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "support_coordinator",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "tech_agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "refunds_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "tech_agent",
+   "tools": [
+    {
+     "name": "get_account_status"
+    },
+    {
+     "name": "lookup_error_code"
+    },
+    {
+     "name": "check_service_status"
+    },
+    {
+     "name": "transfer_to_support_coordinator"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "support_coordinator",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "billing_agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "refunds_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "refunds_agent",
+   "tools": [
+    {
+     "name": "get_invoice_details"
+    },
+    {
+     "name": "issue_refund"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "support_coordinator",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "billing_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "tech_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "support_coordinator",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "start",
+   "to": "billing_agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "start",
+   "to": "tech_agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "support_coordinator",
+   "to": "billing_agent",
+   "via_tools": [
+    "transfer_to_billing_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "billing_agent",
+   "to": "support_coordinator",
+   "via_tools": [
+    "transfer_to_support_coordinator"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "support_coordinator",
+   "to": "tech_agent",
+   "via_tools": [
+    "transfer_to_tech_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "tech_agent",
+   "to": "support_coordinator",
+   "via_tools": [
+    "transfer_to_support_coordinator"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "billing_agent",
+   "to": "refunds_agent",
+   "via_tools": [
+    "consult_refunds_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "refunds_agent",
+   "to": "billing_agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

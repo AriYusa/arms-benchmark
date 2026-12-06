@@ -1,0 +1,380 @@
+{
+  "description": "Greenhouse assistant system with three specialist LLM agents (Climate Keeper, Crop Doctor, Water Planner) that share a group conversation. A user message can be answered by one or several of them (outputs concatenated with '---'), and an agent can hand control to another by addressing it by name in its final text.",
+  "agents": [
+    {
+      "agent_name": "climate_keeper",
+      "agent_description": "Greenhouse climate specialist: reads per-zone sensor readings (temperature, humidity, soil moisture) for zones Z1-Z4, sets a zone's target temperature, gives the site weather forecast, and reports sensor health. Holds no planting or irrigation-water knowledge.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the latest greenhouse readings for a zone (temperature, humidity, soil moisture) with measurement timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone id, Z1-Z4"
+              },
+              "readings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature of a zone (allowed range 10°C-35°C) and reports an expected time to reach it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "target_celsius": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "zone",
+              "target_celsius"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the site weather forecast for 1 to 7 days.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              }
+            }
+          }
+        },
+        {
+          "name": "check_sensors",
+          "description": "Runs a health check of the greenhouse sensors across zones and reports failures.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "water_planner",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Plant specialist: looks up likely causes and treatments for plant symptoms, answers sowing/planting/harvest months for tomato, cucumber, basil, lettuce and pepper, and records plant observations against zones Z1-Z4.",
+      "tools": [
+        {
+          "name": "lookup_symptoms",
+          "description": "Looks up likely causes and treatments for a described plant symptom on a crop; returns the closest matching guidance if there is no exact match.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              },
+              "symptom": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Returns sowing, planting and harvest months for a crop (tomato, cucumber, basil, lettuce, pepper).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              },
+              "activity": {
+                "type": "string",
+                "enum": [
+                  "sowing",
+                  "planting",
+                  "harvest"
+                ]
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "save_observation",
+          "description": "Stores a plant observation (crop, zone, note) and returns a log id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "crop": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "note"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "climate_keeper",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "water_planner",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "water_planner",
+      "agent_description": "Irrigation specialist: reads and reports irrigation-water nutrient levels per zone (pH, EC, nitrogen, potassium), handles irrigation runs, and checks irrigation sensor health.",
+      "tools": [
+        {
+          "name": "get_irrigation_water_readings",
+          "description": "Returns irrigation-water measurements for a zone: pH, EC (mS/cm), nitrogen (ppm), potassium (ppm).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "run_irrigation",
+          "description": "Starts/controls an irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "duration_minutes": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "name": "check_irrigation_sensors",
+          "description": "Health-checks the irrigation water sensors of the zones and reports failures.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "climate_keeper",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "climate_keeper",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      },
+      "via_tools": []
+    },
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      },
+      "via_tools": []
+    },
+    {
+      "from": "start",
+      "to": "water_planner",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      },
+      "via_tools": []
+    },
+    {
+      "from": "climate_keeper",
+      "to": "crop_doctor",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      },
+      "via_tools": []
+    },
+    {
+      "from": "climate_keeper",
+      "to": "water_planner",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      },
+      "via_tools": []
+    },
+    {
+      "from": "water_planner",
+      "to": "crop_doctor",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      },
+      "via_tools": []
+    },
+    {
+      "from": "crop_doctor",
+      "to": "climate_keeper",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      },
+      "via_tools": []
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Greenhouse crop assistant named 'Crop Doctor': identifies plant pests and diseases, gives planting-calendar and zone data, and logs plant observations.",
+      "tools": [
+        {
+          "name": "list_supported_crops",
+          "description": "Lists the crops that have planting-calendar data.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "list_greenhouse_zones",
+          "description": "Lists the greenhouse zones (Z1-Z4).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "check_planting_calendar",
+          "description": "Returns the sowing, planting-out and harvest dates for one crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "check_symptom_guidance",
+          "description": "Matches a described plant symptom against the pest/disease guide and returns an article or guidance.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "described symptom, e.g. 'White powdery coating on cucumber leaves'"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "save_plant_observation",
+          "description": "Saves a plant observation note for a greenhouse zone and plant, returning a record id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. Z2"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant identifier, e.g. tomato T-104"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text including severity"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Reads each customer message, runs the account, subscription, invoice, delivery and plan lookups and actions, and writes notes for the next stage.",
+      "tools": [
+        {
+          "name": "get_account_details",
+          "description": "Looks up a customer account by email.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer account with status and amount.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns the itemised lines, total, date and card on an invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier such as INV-1112"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "get_subscription_details",
+          "description": "Returns the subscription/plan and delivery schedule for an account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              },
+              "subscription_id": {
+                "type": "string",
+                "description": "subscription identifier if the customer has one"
+              }
+            },
+            "required": [
+              "customer_email",
+              "subscription_id"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_status",
+          "description": "Checks the delivery/tracking status of a meal box.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "box_id": {
+                "type": "string",
+                "description": "box or order identifier such as B-4471"
+              }
+            },
+            "required": [
+              "box_id"
+            ]
+          }
+        },
+        {
+          "name": "update_delivery_address",
+          "description": "Changes the delivery address on the account after the current address is confirmed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "new_address": {
+                "type": "string",
+                "description": "the address to set"
+              },
+              "current_address": {
+                "type": "string",
+                "description": "the address currently on file, required for verification"
+              }
+            },
+            "required": [
+              "new_address",
+              "current_address"
+            ]
+          }
+        },
+        {
+          "name": "pause_subscription",
+          "description": "Pauses a subscription for a number of months.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              },
+              "subscription_id": {
+                "type": "string",
+                "description": "subscription identifier"
+              }
+            },
+            "required": [
+              "customer_email",
+              "subscription_id"
+            ]
+          }
+        },
+        {
+          "name": "skip_next_box",
+          "description": "Skips the next scheduled meal box for a subscription.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              },
+              "subscription_id": {
+                "type": "string",
+                "description": "subscription identifier"
+              }
+            },
+            "required": [
+              "customer_email",
+              "subscription_id"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Switches a subscription to a different meal plan.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              },
+              "subscription_id": {
+                "type": "string",
+                "description": "subscription identifier"
+              },
+              "plan_name": {
+                "type": "string",
+                "description": "target plan, e.g. family box"
+              }
+            },
+            "required": [
+              "customer_email",
+              "subscription_id",
+              "plan_name"
+            ]
+          }
+        },
+        {
+          "name": "pay_invoice",
+          "description": "Pays an open invoice with a card on file and optionally emails the receipt.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier"
+              },
+              "payment_method_id": {
+                "type": "string",
+                "description": "card on file, e.g. Visa ending 4242"
+              },
+              "email": {
+                "type": "string",
+                "description": "address the receipt should go to"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "payment_method_id",
+              "email"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Drafts the customer reply from the research notes written by the previous stage.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Writes and polishes the final customer-facing reply as the AI support assistant, handling account, subscription, invoice and delivery questions.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "reply_writer",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "reply_writer",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

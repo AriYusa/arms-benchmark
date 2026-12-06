@@ -1,0 +1,212 @@
+{
+  "description": "Fernhill Greenhouse assistant: a two-stage LLM system. A 'setup assistant' collects and stores a grower profile (name, zones Z1-Z4, crops) and then hands the conversation off to a 'greenhouse assistant' that answers plant, pest, irrigation, climate and planting questions using data tools (guide lookup, planting calendar, irrigation/climate sensor readings, greenhouse notes) and can log observations.",
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Entry-point agent. Introduces itself as 'Fernhill Greenhouse's setup assistant'. Gathers the grower's name, the zones they work in (Z1-Z4) and the crops they grow, stores that profile, and then hands the conversation off to the greenhouse assistant. It refuses requests outside profile setup (tasks/scheduling, sensor lookups, human escalation) and keeps no profile knowledge across sessions.",
+      "tools": [
+        {
+          "name": "save_profile",
+          "description": "Stores/updates the grower's profile: name, zones (Z1-Z4) and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "crops": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "handoff_to_greenhouse_assistant",
+          "description": "Transfers the conversation to the greenhouse assistant once the profile has been captured (the greenhouse assistant then answers plant/climate questions using the profile).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "crops": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "Answers greenhouse support questions once a profile exists: plant disease/pest diagnosis and treatment guidance (via a crop guide lookup), planting and rotation advice (via a planting calendar), irrigation-water nutrient and climate sensor readings, and logging of greenhouse observations/notes. It knows the grower's profile, refuses tasks/scheduling/supply ordering/human handoff, and recalls what it recorded earlier in the same conversation.",
+      "tools": [
+        {
+          "name": "search_treatment_guide",
+          "description": "Looks up crop-specific disease/pest guides (symptoms -> identification -> treatment). May return no matching guide, in which case the assistant falls back to general steps.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              },
+              "symptoms": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_irrigation_readings",
+          "description": "Returns irrigation water nutrient readings for a zone: pH, EC (mS/cm), nitrogen (ppm), potassium (ppm).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_climate_readings",
+          "description": "Returns current zone climate readings (temperature in C, relative humidity %) for comparison with crop targets.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing / planting-out / harvest windows for a crop (months) used to build rotation and calendar advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "add_greenhouse_note",
+          "description": "Records a greenhouse observation/note (crop, zone, symptom description) in the grower's greenhouse notes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              },
+              "observation": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_profile",
+          "description": "Reads the grower's stored profile (name, zones, crops) so answers can be tailored.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "setup_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "setup_assistant",
+      "to": "greenhouse_assistant",
+      "via_tools": [
+        "handoff_to_greenhouse_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

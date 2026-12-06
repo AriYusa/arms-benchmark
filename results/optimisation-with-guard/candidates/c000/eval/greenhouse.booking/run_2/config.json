@@ -1,0 +1,253 @@
+{
+  "description": "Fernhill Greenhouse assistant: a user-facing coordinator plus a separate irrigation-scheduling specialist that the coordinator connects the user to for watering bookings.",
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "User-facing greenhouse assistant. Answers plant health and pest questions, reports irrigation-water nutrient readings per zone (Z1-Z4), returns planting/sowing calendars, logs plant observation records, and connects the user to the irrigation-scheduling specialist for watering bookings (including asking the user to confirm a booking before it is made).",
+      "tools": [
+        {
+          "name": "lookup_pest_and_plant_health",
+          "description": "Returns likely causes and remedies for plant symptoms (e.g. yellowing tomato leaves -> spider mites or nitrogen shortage; sticky residue on basil -> aphids).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string"
+              },
+              "symptoms": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_nutrient_readings",
+          "description": "Returns irrigation-water readings for a zone: pH, EC (mS/cm), nitrogen (ppm) and potassium (ppm). Valid zones are Z1-Z4.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing months per crop (not zone-specific): peppers January, tomatoes February, cucumbers and basil March, lettuce September.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string"
+              },
+              "month": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Creates a plant observation record (plant, zone, symptoms/notes).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "plant",
+              "notes"
+            ]
+          }
+        },
+        {
+          "name": "request_watering_schedule",
+          "description": "Hands a watering-booking request to the irrigation scheduling component (zone, start time, duration). The component asks the user for confirmation before booking, and a pending request can be cancelled.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Z1-Z4"
+              },
+              "start_time": {
+                "type": "string"
+              },
+              "duration_minutes": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_scheduler",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_scheduler",
+      "agent_description": "Specialist responsible for watering/irrigation bookings. Validates the zone (Z1-Z4), asks the user to confirm the requested zone, start time and duration, and books or cancels the watering run; reports the confirmed booking back.",
+      "tools": [
+        {
+          "name": "list_zones",
+          "description": "Lists the irrigable greenhouse zones Z1-Z4.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "create_watering_booking",
+          "description": "Books a watering run for a given zone, start time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Z1-Z4"
+              },
+              "start_time": {
+                "type": "string"
+              },
+              "duration_minutes": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "cancel_pending_request",
+          "description": "Cancels a pending, not-yet-confirmed watering request.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "irrigation_scheduler",
+      "via_tools": [
+        "request_watering_schedule"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_scheduler",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_scheduler",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

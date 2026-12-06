@@ -1,0 +1,199 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "Handles greenhouse readings, target temperatures, irrigation scheduling, weather forecasts, plant symptoms, observations, planting calendars and irrigation-water nutrients.",
+      "tools": [
+        {
+          "name": "get_sensor_readings",
+          "description": "Reads current temperature, humidity and soil moisture for a greenhouse bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay identifier"
+              }
+            },
+            "required": [
+              "bay"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a greenhouse bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay identifier"
+              },
+              "target_temperature_c": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "bay",
+              "target_temperature_c"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Creates an irrigation run for a bay and returns a schedule id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay identifier"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "time of day for the run"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "bay",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns a multi-day weather forecast with daily highs.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of days to forecast"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "lookup_plant_symptom",
+          "description": "Looks up possible causes in a plant-symptom reference for a described symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "described symptom"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Records a greenhouse observation for a bay and plant.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay identifier"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant observed"
+              },
+              "observation": {
+                "type": "string",
+                "description": "what was observed"
+              },
+              "recorded_by": {
+                "type": "string",
+                "description": "who recorded it"
+              }
+            },
+            "required": [
+              "bay",
+              "plant",
+              "observation",
+              "recorded_by"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns crop sowing, planting-out and harvest schedules for a month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month name"
+              }
+            },
+            "required": [
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Returns pH, EC, nitrogen and potassium readings for a bay's irrigation water.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay identifier"
+              }
+            },
+            "required": [
+              "bay"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

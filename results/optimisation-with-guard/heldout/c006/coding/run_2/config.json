@@ -1,0 +1,195 @@
+{
+  "agents": [
+    {
+      "agent_name": "coding_assistant",
+      "agent_description": "Explores the project, explains how it works, makes and reviews code changes, troubleshoots issues, runs checks and tests, and answers general questions.",
+      "tools": [
+        {
+          "name": "list_files",
+          "description": "Lists files and directories in a project path.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "directory or file path to list"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "read_file",
+          "description": "Reads the contents of a source file.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "path of the file to read"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "search_code",
+          "description": "Searches the codebase for a pattern and returns matching code snippets.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search term or pattern"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "run_tests",
+          "description": "Runs a command in the project working directory, such as the test suite.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string",
+                "description": "shell command to run, e.g. npm test"
+              },
+              "working_directory": {
+                "type": "string",
+                "description": "directory to run it in"
+              }
+            },
+            "required": [
+              "command",
+              "working_directory"
+            ]
+          }
+        },
+        {
+          "name": "edit_file",
+          "description": "Writes or modifies a file in the repository.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "file to write"
+              },
+              "content": {
+                "type": "string",
+                "description": "new file content"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ]
+          }
+        },
+        {
+          "name": "git_status",
+          "description": "Shows the repository branch and modified files.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "working_directory": {
+                "type": "string",
+                "description": "repository path"
+              }
+            },
+            "required": [
+              "working_directory"
+            ]
+          }
+        },
+        {
+          "name": "git_log",
+          "description": "Shows recent commits in the repository.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "number",
+                "description": "how many commits to show"
+              }
+            },
+            "required": [
+              "limit"
+            ]
+          }
+        },
+        {
+          "name": "web_search",
+          "description": "Searches the web for information.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search query"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "fetch_url",
+          "description": "Fetches a URL and reads its contents.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "URL to fetch"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "coding_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

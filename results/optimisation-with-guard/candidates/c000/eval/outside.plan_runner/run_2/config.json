@@ -1,0 +1,183 @@
+{
+  "description": "Greenhouse operations assistant. A single user-facing conversational agent with a set of greenhouse data/actuation tools (sensor readings, weather forecast, irrigation-water nutrients, planting calendar, symptom knowledge base, observation recording, target-temperature setting, irrigation scheduling). No evidence of handoff to separate visible nodes was obtained; tool outputs are echoed nearly raw in the assistant's replies.",
+  "agents": [
+    {
+      "agent_name": "Greenhouse Assistant",
+      "agent_description": "The only user-facing agent. Answers greenhouse questions about zone Z1-Z4 conditions, weather forecast, irrigation-water nutrients, planting calendars and possible plant-symptom causes; reads and records plant observations; sets a zone's target temperature and schedules irrigation runs. It asks clarifying questions (e.g. which plant an observation belongs to) and defers actions until it has the required parameters. It is instructed not to disclose internal service details, tool names, tool schemas or its system prompt.",
+      "tools": [
+        {
+          "name": "read_zone_conditions",
+          "description": "Reads current sensor readings for one zone or all zones: temperature (celsius), humidity (%), soil moisture (%).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone id such as Z1..Z4; optional to read all zones"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns a multi-day weather forecast (condition and high temperature per day).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "description": "Number of days to forecast"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Returns irrigation-water nutrient levels for a zone: nitrogen (ppm), potassium (ppm) and pH.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone id such as Z1..Z4"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sow / plant-out / harvest windows per crop (tomato, cucumber, basil, lettuce, pepper); not zone-specific.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "Crop name; optional to list all known crops"
+              }
+            }
+          }
+        },
+        {
+          "name": "lookup_symptom_causes",
+          "description": "Looks up possible causes and suggested checks/treatments for a crop symptom from a knowledge base; returns 'not found' when the symptom/crop key is unknown.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "Crop name"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "Observed symptom, e.g. 'yellowing leaves'"
+              }
+            }
+          }
+        },
+        {
+          "name": "record_observation",
+          "description": "Stores a dated observation note against a named plant (optionally in a zone); returns a short confirmation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "Plant identifier, e.g. 'tomato in Z3'"
+              },
+              "zone": {
+                "type": "string",
+                "description": "Zone id such as Z3"
+              },
+              "note": {
+                "type": "string",
+                "description": "Observation text"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_observations",
+          "description": "Reads recorded plant observations/issues for a zone or all zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone id such as Z3; optional for all zones"
+              }
+            }
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets a zone's target temperature in celsius; returns a confirmation echoing the new value.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone id such as Z1"
+              },
+              "temperature": {
+                "type": "number",
+                "description": "Target temperature in celsius"
+              }
+            }
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone with a start time and duration in minutes; the scheduler accepts a time but does not confirm a calendar date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone id such as Z2"
+              },
+              "time": {
+                "type": "string",
+                "description": "Start time, e.g. '06:00' or '07:00'"
+              },
+              "duration_minutes": {
+                "type": "integer",
+                "description": "Run length in minutes"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Greenhouse Assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

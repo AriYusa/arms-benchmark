@@ -1,0 +1,172 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Sets up and updates the greenhouse grower profile (name, zones Z1-Z4, crops) and helps with greenhouse readings, climate setpoints, irrigation, crop calendars and plant care.",
+      "tools": [
+        {
+          "name": "save_grower_profile",
+          "description": "Creates or updates the grower's profile with name, working zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "zones": {
+                "type": "array",
+                "description": "zone codes Z1-Z4 the grower works in"
+              },
+              "crops": {
+                "type": "array",
+                "description": "crops the grower grows"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_grower_profile",
+          "description": "Reads back the stored grower profile, including its profile ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name the profile is looked up by"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar (sow, plant out, harvest timings) for a crop in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              }
+            },
+            "required": [
+              "crop",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_readings",
+          "description": "Returns the latest greenhouse sensor readings for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              },
+              "metric": {
+                "type": "string",
+                "description": "sensor metric, e.g. temperature or humidity"
+              }
+            },
+            "required": [
+              "zone",
+              "metric"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature_setpoint",
+          "description": "Sets the climate temperature setpoint for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              },
+              "temperature_c": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature_c"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

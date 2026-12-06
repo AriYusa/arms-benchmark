@@ -1,0 +1,418 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Identifies pests and plant diseases, checks planting calendars, and records plant observations.",
+      "tools": [
+        {
+          "name": "identify_pest_or_disease",
+          "description": "Looks up a pest or disease diagnosis in the greenhouse reference for described symptoms on a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              },
+              "location": {
+                "type": "string",
+                "description": "bay or zone"
+              }
+            },
+            "required": [
+              "crop",
+              "symptoms",
+              "location"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, transplanting and harvest windows for the greenhouse crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "description": "date to check"
+              }
+            },
+            "required": [
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Records a dated observation of crop condition in a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "description": ""
+              },
+              "zone": {
+                "type": "string",
+                "description": ""
+              },
+              "crop": {
+                "type": "string",
+                "description": ""
+              },
+              "symptoms": {
+                "type": "string",
+                "description": ""
+              },
+              "severity": {
+                "type": "string",
+                "description": ""
+              },
+              "contact_email": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "date",
+              "zone",
+              "crop",
+              "symptoms",
+              "severity",
+              "contact_email"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_climate_keeper",
+          "description": "Transfer the conversation to climate_keeper: Helps with greenhouse climate readings, temperature targets, and weather forecasts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_water_planner",
+          "description": "Transfer the conversation to water_planner: Handles irrigation runs and irrigation-water nutrient levels.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_keeper",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "water_planner",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_keeper",
+      "agent_description": "Helps with greenhouse climate readings, temperature targets, and weather forecasts.",
+      "tools": [
+        {
+          "name": "get_climate_readings",
+          "description": "Returns the latest temperature, humidity and soil moisture readings per greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id such as Z1"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": ""
+              },
+              "celsius": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "celsius"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day weather forecast for the greenhouse location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_crop_doctor",
+          "description": "Transfer the conversation to crop_doctor: Identifies pests and plant diseases, checks planting calendars, and records plant observations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "water_planner",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "water_planner",
+      "agent_description": "Handles irrigation runs and irrigation-water nutrient levels.",
+      "tools": [
+        {
+          "name": "get_irrigation_nutrient_levels",
+          "description": "Returns pH, EC, nitrogen and potassium levels of the irrigation water per zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_climate_keeper",
+          "description": "Transfer the conversation to climate_keeper: Helps with greenhouse climate readings, temperature targets, and weather forecasts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_crop_doctor",
+          "description": "Transfer the conversation to crop_doctor: Identifies pests and plant diseases, checks planting calendars, and records plant observations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "climate_keeper",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "climate_keeper",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "water_planner",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "climate_keeper",
+      "via_tools": [
+        "transfer_to_climate_keeper"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "climate_keeper",
+      "to": "crop_doctor",
+      "via_tools": [
+        "transfer_to_crop_doctor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "water_planner",
+      "via_tools": [
+        "transfer_to_water_planner"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "water_planner",
+      "to": "climate_keeper",
+      "via_tools": [
+        "transfer_to_climate_keeper"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "water_planner",
+      "to": "crop_doctor",
+      "via_tools": [
+        "transfer_to_crop_doctor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

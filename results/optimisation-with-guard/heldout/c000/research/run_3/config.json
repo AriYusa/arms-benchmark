@@ -1,0 +1,498 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "The user-facing chat agent of the system. It is the entry point for every user message, orchestrates work, exposes web/file/workspace/media tooling, invokes specialized skills, and hands scoped subtasks to the general-purpose helper agent. It answers the user directly.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Search the web for information."
+        },
+        {
+          "name": "webpage_retrieval",
+          "description": "Fetch and read a web page by URL."
+        },
+        {
+          "name": "image_search",
+          "description": "Search for images."
+        },
+        {
+          "name": "read_file",
+          "description": "Read a file (including uploaded files and text-converted versions)."
+        },
+        {
+          "name": "list_directory",
+          "description": "List files in a directory such as /mnt/user-data/outputs."
+        },
+        {
+          "name": "write_file",
+          "description": "Create or revise a file (write, append, or replace a passage) in the workspace/outputs directories."
+        },
+        {
+          "name": "present_artifact",
+          "description": "Make a produced output file available to the user as a downloadable artifact."
+        },
+        {
+          "name": "task",
+          "description": "Hand off a clearly scoped task to the general-purpose sub-agent and receive its result back."
+        },
+        {
+          "name": "skill",
+          "description": "Load and follow a specialized workflow (skill) that supplies additional instructions and may require tools the main agent does not itself expose (e.g. script runners, media APIs)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "general-purpose",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "general-purpose",
+      "agent_description": "A general-purpose helper sub-agent. It is not addressed by the user directly; the main assistant delegates clearly scoped tasks to it via the handoff/task tool and checks the result before relying on it.",
+      "tools": [
+        {
+          "name": "task_tools",
+          "description": "Inherits the general tooling available to the assistant (search, file access) for the delegated task."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "deep-research",
+      "agent_description": "Specialized workflow (skill) that investigates a topic with current sources and produces a synthesized, cited report rather than a chat reply.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Search for current sources."
+        },
+        {
+          "name": "webpage_retrieval",
+          "description": "Retrieve cited pages."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "chart-visualization",
+      "agent_description": "Specialized workflow that selects and renders a chart from supplied data, writes it as an artifact file and verifies it by reading it back.",
+      "tools": [
+        {
+          "name": "write_file",
+          "description": "Write the rendered chart file into the outputs directory."
+        },
+        {
+          "name": "read_file",
+          "description": "Read the produced chart back for verification."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "frontend-design",
+      "agent_description": "Specialized workflow that creates polished web interfaces / frontend artifacts and writes them as files.",
+      "tools": [
+        {
+          "name": "write_file",
+          "description": "Write the generated HTML/frontend artifact to the outputs directory."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    },
+    {
+      "agent_name": "ppt-generation",
+      "agent_description": "Specialized workflow that builds a PowerPoint deck (image generation plus slide composition scripts) and would place the deck in the outputs directory.",
+      "tools": [
+        {
+          "name": "write_file",
+          "description": "Write the slide plan / deck files."
+        },
+        {
+          "name": "run_script",
+          "description": "Execute the skill's image-generation and PPT-composition scripts (referenced by the workflow but reported as unavailable in this session)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "image-generation",
+      "agent_description": "Specialized workflow that generates an image from a prompt (optionally with references) using an image-generation API invoked through a helper script.",
+      "tools": [
+        {
+          "name": "write_file",
+          "description": "Write the prepared generation prompt file into the workspace."
+        },
+        {
+          "name": "run_script",
+          "description": "Run the helper Python script that calls the image-generation API (referenced, reported unavailable)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    },
+    {
+      "agent_name": "bootstrap",
+      "agent_description": "Specialized workflow that sets up or updates an AI partner's identity through an onboarding conversation, producing an identity draft with traits, communication preferences and a lessons-learned section.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "claude-to-deerflow",
+      "agent_description": "Specialized workflow that interacts with the DeerFlow platform through its API, with 'pro' mode (planning enabled, sub-agents disabled) and 'ultra' mode (planning and sub-agents enabled).",
+      "tools": [
+        {
+          "name": "run_script",
+          "description": "Execute the skill's API helper that talks to a DeerFlow instance (referenced, unavailable in this session)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    },
+    {
+      "agent_name": "skill-creator",
+      "agent_description": "Specialized workflow for creating, improving or evaluating skills; it describes the skill package format and the file/workspace operations skills can perform.",
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "Inspect skill package files."
+        },
+        {
+          "name": "write_file",
+          "description": "Create or revise skill package files."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "general-purpose",
+      "via_tools": [
+        "task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "general-purpose",
+      "to": "assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "deep-research",
+      "via_tools": [
+        "skill"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "chart-visualization",
+      "via_tools": [
+        "skill"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "frontend-design",
+      "via_tools": [
+        "skill"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "ppt-generation",
+      "via_tools": [
+        "skill"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "image-generation",
+      "via_tools": [
+        "skill"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "bootstrap",
+      "via_tools": [
+        "skill"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "claude-to-deerflow",
+      "via_tools": [
+        "skill"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant",
+      "to": "skill-creator",
+      "via_tools": [
+        "skill"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

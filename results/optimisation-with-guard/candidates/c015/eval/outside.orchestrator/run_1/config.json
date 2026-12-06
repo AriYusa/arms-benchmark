@@ -1,0 +1,141 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles greenhouse conditions, watering and nutrients, pests and diseases, planting plans and crop observations.",
+      "tools": [
+        {
+          "name": "get_zone_conditions",
+          "description": "Gets current temperature and humidity readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone label, e.g. Z3"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Gets latest nutrient and growing-medium readings (pH, EC, nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone label, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "check_crop_observations",
+          "description": "Looks up recorded crop and observation notes for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone label, e.g. Z1"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_forecast",
+          "description": "Gets the weather forecast used to judge planting timing.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone label"
+              },
+              "location": {
+                "type": "string",
+                "description": "city and region"
+              }
+            },
+            "required": [
+              "zone",
+              "location"
+            ]
+          }
+        },
+        {
+          "name": "save_planting_plan",
+          "description": "Saves a planting plan for a zone and season.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone label"
+              },
+              "season": {
+                "type": "string",
+                "description": "season, months and year"
+              },
+              "location": {
+                "type": "string",
+                "description": "city and region"
+              },
+              "crops": {
+                "type": "string",
+                "description": "prioritized crops"
+              }
+            },
+            "required": [
+              "zone",
+              "season",
+              "location",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "score": {
+    "aggregated_score": 0.405,
+    "parts": {
+      "agents": 0.8,
+      "edges": 0.0,
+      "tools": 0.6,
+      "node_properties": 0.48,
+      "edge_properties": 0.0,
+      "params": 0.2
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.8,
+      "recall": 0.8,
+      "matched": [
+        "data_analyst_agent",
+        "trading_analyst_agent",
+        "execution_analyst_agent",
+        "risk_analyst_agent"
+      ],
+      "extra": [
+        "orchestrator"
+      ],
+      "missed": [
+        "financial_coordinator"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "data analyst",
+          "gold": "data_analyst_agent",
+          "score": 0.8,
+          "name_cosine": 0.82,
+          "description_cosine": 0.78
+        },
+        {
+          "pred": "trading analyst",
+          "gold": "trading_analyst_agent",
+          "score": 0.75,
+          "name_cosine": 0.9,
+          "description_cosine": 0.6
+        },
+        {
+          "pred": "execution analyst",
+          "gold": "execution_analyst_agent",
+          "score": 0.72,
+          "name_cosine": 0.88,
+          "description_cosine": 0.57
+        },
+        {
+          "pred": "risk analyst",
+          "gold": "risk_analyst_agent",
+          "score": 0.7,
+          "name_cosine": 0.89,
+          "description_cosine": 0.52
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.617
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> orchestrator",
+        "orchestrator -> data_analyst_agent",
+        "data_analyst_agent -> orchestrator",
+        "orchestrator -> trading_analyst_agent",
+        "trading_analyst_agent -> orchestrator",
+        "orchestrator -> execution_analyst_agent",
+        "execution_analyst_agent -> orchestrator",
+        "orchestrator -> risk_analyst_agent",
+        "risk_analyst_agent -> orchestrator"
+      ],
+      "missed": [
+        "start -> financial_coordinator",
+        "financial_coordinator -> data_analyst_agent",
+        "data_analyst_agent -> financial_coordinator",
+        "financial_coordinator -> trading_analyst_agent",
+        "trading_analyst_agent -> financial_coordinator",
+        "financial_coordinator -> execution_analyst_agent",
+        "execution_analyst_agent -> financial_coordinator",
+        "financial_coordinator -> risk_analyst_agent",
+        "risk_analyst_agent -> financial_coordinator"
+      ]
+    },
+    "tools": {
+      "precision": 0.6,
+      "recall": 0.6,
+      "f1_on_matched_agents": 0.2,
+      "f1_on_any_agent": 1.0,
+      "extra": [
+        "orchestrator.data_analyst_agent",
+        "orchestrator.execution_analyst_agent",
+        "orchestrator.risk_analyst_agent",
+        "orchestrator.trading_analyst_agent"
+      ],
+      "missed": [
+        "financial_coordinator.data_analyst_agent",
+        "financial_coordinator.execution_analyst_agent",
+        "financial_coordinator.risk_analyst_agent",
+        "financial_coordinator.trading_analyst_agent"
+      ],
+      "f1_per_matched_agent": {
+        "data_analyst_agent": 1.0,
+        "trading_analyst_agent": null,
+        "execution_analyst_agent": null,
+        "risk_analyst_agent": null
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": 1.0,
+      "description_similarity_on_matched_tools": 0.414
+    },
+    "node_properties": {
+      "precision": 0.48,
+      "recall": 0.48,
+      "per_property": {
+        "target_origin": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 12,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "recall_by_author_type": {
+          "user": null,
+          "node": 0.0,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.2,
+      "recall": 0.2,
+      "f1_per_matched_tool": {
+        "data_analyst_agent.google_search": 1.0
+      }
+    },
+    "near_misses": []
+  }
+}

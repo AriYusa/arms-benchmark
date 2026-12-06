@@ -1,0 +1,144 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Runs the greenhouse look-ups behind every reply: symptom references, planting calendars, and recording plant observations, then prepares the findings.",
+      "tools": [
+        {
+          "name": "lookup_symptom_reference",
+          "description": "Looks up the greenhouse symptom reference for possible pest or disease causes of the described symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptoms": {
+                "type": "string",
+                "description": "symptoms to match against the reference (e.g. sticky leaves, yellow leaves, white powder, wilting)"
+              }
+            },
+            "required": [
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the sowing, planting-out and harvest dates for a crop from the greenhouse planting calendar.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop to look up (tomato, cucumber, basil, lettuce, pepper)"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Records a plant observation for a crop in a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop observed (e.g. tomato, mint)"
+              },
+              "zone_id": {
+                "type": "string",
+                "description": "zone code for the bay (Z1, Z2, Z3, Z4)"
+              },
+              "observed_date": {
+                "type": "string",
+                "description": "date the observation was made"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "symptoms or damage observed"
+              }
+            },
+            "required": [
+              "plant",
+              "zone_id",
+              "observed_date",
+              "symptoms"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Identifies plant pests and diseases, checks planting calendars, and records plant observations.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

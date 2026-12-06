@@ -1,0 +1,185 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles greenhouse conditions, target temperatures, irrigation scheduling, planting calendars, pest treatments, plant observations, water nutrients and the local weather forecast.",
+      "tools": [
+        {
+          "name": "get_conditions",
+          "description": "Reads current temperature, humidity and soil moisture for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "temperature": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time of the run"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Looks up sowing and planting-out calendars for crops (not zone-specific).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, optional filter over the listed crops"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_guidance",
+          "description": "Looks up likely causes and treatment guidance for a pest observed on a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "pest or symptoms observed"
+              },
+              "crop": {
+                "type": "string",
+                "description": "affected crop"
+              }
+            },
+            "required": [
+              "symptom",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Logs a plant observation for a zone and crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "observation": {
+                "type": "string",
+                "description": "what was observed, including when it was spotted"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "observation"
+            ]
+          }
+        },
+        {
+          "name": "get_water_nutrients",
+          "description": "Reads water nutrient readings (pH, EC, nitrogen, potassium) for the greenhouse zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the 7-day local weather forecast for the greenhouse location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

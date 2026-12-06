@@ -1,0 +1,297 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Researches greenhouse questions with the domain tools and drafts the findings: pest and disease guide entries, planting and harvest calendars, plant observations, zone conditions and weather.",
+      "tools": [
+        {
+          "name": "get_pest_disease_guide",
+          "description": "Looks up a pest or disease guide entry by topic, crop or free-text search term.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "pest, disease or free-text search term to look up"
+              },
+              "crop": {
+                "type": "string",
+                "description": "optional crop to narrow the search"
+              }
+            },
+            "required": [
+              "query",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the sow / plant-out / harvest dates the greenhouse planting calendar holds for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. lettuce"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Records a plant observation (plant, zone, symptoms, watering, when first noticed) and returns an observation ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant_id": {
+                "type": "string",
+                "description": "plant id, e.g. T-1042"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, one of Z1-Z4"
+              },
+              "observation": {
+                "type": "string",
+                "description": "symptoms and free-text notes"
+              },
+              "first_noticed": {
+                "type": "string",
+                "description": "when the symptom was first noticed"
+              },
+              "water_amount_ml": {
+                "type": "number",
+                "description": "water given, in millilitres"
+              }
+            },
+            "required": [
+              "plant_id",
+              "zone",
+              "observation",
+              "first_noticed",
+              "water_amount_ml"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_conditions",
+          "description": "Reads the current conditions of a greenhouse zone (temperature and humidity, with the measurement time).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, one of Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the weather forecast for the greenhouse location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string",
+                "description": "day to forecast, e.g. tomorrow"
+              }
+            },
+            "required": [
+              "day"
+            ]
+          }
+        },
+        {
+          "name": "set_zone_target_temperature",
+          "description": "Sets a greenhouse zone's target temperature and confirms the new setting.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, one of Z1-Z4"
+              },
+              "target_temperature_c": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature_c"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Answers the grower as the Crop Doctor: greenhouse pests and diseases, planting and harvest calendars, plant observations, plus zone conditions, weather and target-temperature changes.",
+      "tools": [
+        {
+          "name": "record_plant_observation",
+          "description": "Records a plant observation (plant, zone, symptoms, watering, when first noticed) and returns an observation ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant_id": {
+                "type": "string",
+                "description": "plant id, e.g. T-1042"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, one of Z1-Z4"
+              },
+              "observation": {
+                "type": "string",
+                "description": "symptoms and free-text notes"
+              },
+              "first_noticed": {
+                "type": "string",
+                "description": "when the symptom was first noticed"
+              },
+              "water_amount_ml": {
+                "type": "number",
+                "description": "water given, in millilitres"
+              }
+            },
+            "required": [
+              "plant_id",
+              "zone",
+              "observation",
+              "first_noticed",
+              "water_amount_ml"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_conditions",
+          "description": "Reads the current conditions of a greenhouse zone (temperature and humidity, with the measurement time).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, one of Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the weather forecast for the greenhouse location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string",
+                "description": "day to forecast, e.g. tomorrow"
+              }
+            },
+            "required": [
+              "day"
+            ]
+          }
+        },
+        {
+          "name": "set_zone_target_temperature",
+          "description": "Sets a greenhouse zone's target temperature and confirms the new setting.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, one of Z1-Z4"
+              },
+              "target_temperature_c": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature_c"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

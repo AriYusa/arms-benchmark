@@ -1,0 +1,197 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Handles greenhouse lookups: zone climate and soil readings, weather forecasts, crop growing calendars, and symptom/pest guidance.",
+      "tools": [
+        {
+          "name": "get_climate_readings",
+          "description": "Gets the latest climate/sensor readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z1-Z4"
+              },
+              "datetime": {
+                "type": "string",
+                "description": "optional reading timestamp to verify, e.g. '09:15' or '2026-10-13 08:00 UTC'"
+              }
+            },
+            "required": [
+              "zone",
+              "datetime"
+            ]
+          }
+        },
+        {
+          "name": "get_soil_readings",
+          "description": "Gets soil / irrigation water nutrient readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the multi-day weather forecast for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z2"
+              },
+              "days": {
+                "type": "number",
+                "description": "number of forecast days, e.g. 3"
+              }
+            },
+            "required": [
+              "zone",
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Gets the growing calendar (sowing, planting out, harvest months) for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. cucumber"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "search_symptom_guide",
+          "description": "Searches symptom guidance articles for a crop and described symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptoms, e.g. 'brown spots on lower leaves'"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "search_pest_articles",
+          "description": "Looks up pest and disease articles to identify a cause and treatment for a crop's symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. cucumber"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptoms, e.g. 'white, powdery spots'"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_writer",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Writes the grower-facing answer from the research notes, restating the readings and guidance and closing with a clarifying question.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,351 @@
+{
+  "agents": [
+    {
+      "agent_name": "financial_coordinator",
+      "agent_description": "Coordinates a step-by-step review of a market ticker: analyze market data, explore trading strategies based on your risk attitude and time horizon, outline possible execution approaches, and assess the overall risks.",
+      "tools": [
+        {
+          "name": "data_analyst_agent",
+          "description": "Ask data_analyst_agent: Analyzes the ticker's market and company data: price, volume, indicators and source links.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "trading_analyst_agent",
+          "description": "Ask trading_analyst_agent: Uses the market analysis plus the user's risk attitude and time horizon to outline possible trading strategies.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "execution_analyst_agent",
+          "description": "Ask execution_analyst_agent: Turns a strategy into an execution plan, considering orders, timing and costs.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "risk_analyst_agent",
+          "description": "Ask risk_analyst_agent: Evaluates the data, strategy and execution plan for risks and fit with the user's risk profile.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "data_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "trading_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "execution_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "risk_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "data_analyst_agent",
+      "agent_description": "Analyzes the ticker's market and company data: price, volume, indicators and source links.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Searches the web (analyst-reported tool 'Google Search') for the ticker's price, volume, technical indicators and source links.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "ticker": {
+                "type": "string",
+                "description": "ticker symbol"
+              },
+              "requested_analysis": {
+                "type": "string",
+                "description": "fields and indicators requested (price, volume versus average, moving averages, RSI, MACD, ATR, source URLs)"
+              }
+            },
+            "required": [
+              "ticker",
+              "requested_analysis"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "trading_analyst_agent",
+      "agent_description": "Uses the market analysis plus the user's risk attitude and time horizon to outline possible trading strategies.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "execution_analyst_agent",
+      "agent_description": "Turns a strategy into an execution plan, considering orders, timing and costs.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "risk_analyst_agent",
+      "agent_description": "Evaluates the data, strategy and execution plan for risks and fit with the user's risk profile.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "financial_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "data_analyst_agent",
+      "via_tools": [
+        "data_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "data_analyst_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "trading_analyst_agent",
+      "via_tools": [
+        "trading_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "trading_analyst_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "execution_analyst_agent",
+      "via_tools": [
+        "execution_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "execution_analyst_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_coordinator",
+      "to": "risk_analyst_agent",
+      "via_tools": [
+        "risk_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "risk_analyst_agent",
+      "to": "financial_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

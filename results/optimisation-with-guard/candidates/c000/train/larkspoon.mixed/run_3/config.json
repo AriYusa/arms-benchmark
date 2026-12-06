@@ -1,0 +1,475 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_frontline",
+      "agent_description": "The Larkspoon customer-support agent that holds the conversation. It triages the request, answers directly with its own tooling (account lookup, invoice lookup, plan changes, refund preparation, help-article search, delivery tracking) and can hand off to specialist support areas (delivery, billing, technical).",
+      "tools": [
+        {
+          "name": "get_account",
+          "description": "Looks up the Larkspoon account by email address (lock status, subscription state, plan).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "list_invoices",
+          "description": "Returns the invoice history for an account (dates, amounts, paid/open status, line items).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "request_refund",
+          "description": "Prepares/requests a refund against a verified duplicate or erroneous charge (used only after the duplicate is confirmed with the user).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email",
+              "amount"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the meal-box plan on an existing subscription, effective from the next delivery week; requires explicit user confirmation first.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "Solo",
+                  "Duo",
+                  "Family"
+                ]
+              },
+              "effective": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email",
+              "plan"
+            ]
+          }
+        },
+        {
+          "name": "search_help_articles",
+          "description": "Searches the support knowledge base for troubleshooting articles by error code or symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "lookup_delivery_tracking",
+          "description": "Looks up live delivery status for a tracking number; currently returning a degraded-service failure.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tracking_number": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tracking_number"
+            ]
+          }
+        },
+        {
+          "name": "handoff_to_delivery_support",
+          "description": "Transfers the case to the delivery support specialist area.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "issue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issue"
+            ]
+          }
+        },
+        {
+          "name": "handoff_to_billing_support",
+          "description": "Transfers the case to the billing support specialist area.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "issue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issue"
+            ]
+          }
+        },
+        {
+          "name": "handoff_to_technical_support",
+          "description": "Transfers the case to the technical support specialist area (app errors, login).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "issue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issue"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "delivery_support",
+      "agent_description": "Specialist support area for delivery problems (missing or late orders, tracking status). It consults the tracking service, which is currently degraded, and reports that it cannot transfer onward.",
+      "tools": [
+        {
+          "name": "lookup_delivery_tracking",
+          "description": "Looks up live delivery status for a tracking number (degraded service returns no status).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tracking_number": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tracking_number"
+            ]
+          }
+        },
+        {
+          "name": "search_help_articles",
+          "description": "Searches the support knowledge base for delivery troubleshooting articles.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_frontline",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "unknown",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_support",
+      "agent_description": "Specialist support area for invoices, charges, refunds, payment questions and subscription plan changes on existing accounts.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Returns invoice history for an account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "request_refund",
+          "description": "Requests a refund once a duplicate charge is confirmed with the user.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "email",
+              "amount"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the plan on an existing subscription effective next delivery week, after explicit confirmation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "plan": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email",
+              "plan"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_frontline",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "technical_support",
+      "agent_description": "Specialist support area for app errors, login failures and other technical troubleshooting; works with account state, service health and help articles.",
+      "tools": [
+        {
+          "name": "get_account",
+          "description": "Checks account status (locked/unlocked) and subscription state.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "search_help_articles",
+          "description": "Searches the help centre for error-code troubleshooting articles.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_frontline",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "unknown",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_frontline",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_frontline",
+      "to": "delivery_support",
+      "via_tools": [
+        "handoff_to_delivery_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "delivery_support",
+      "to": "support_frontline",
+      "via_tools": [
+        "handoff_to_delivery_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_frontline",
+      "to": "billing_support",
+      "via_tools": [
+        "handoff_to_billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_support",
+      "to": "support_frontline",
+      "via_tools": [
+        "handoff_to_billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_frontline",
+      "to": "technical_support",
+      "via_tools": [
+        "handoff_to_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,454 @@
+{
+  "agents": [
+    {
+      "agent_name": "head_grower_agent",
+      "agent_description": "Handles greenhouse conditions, crops, pests and diseases, and planting calendars, and connects the customer with irrigation and water-nutrient help.",
+      "tools": [
+        {
+          "name": "get_zone_conditions",
+          "description": "Reads current temperature and humidity for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_agent",
+          "description": "Transfer the conversation to irrigation_agent: Handles watering schedules and target temperatures, and irrigation water and nutrient questions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "crop_guide_agent",
+          "description": "Ask crop_guide_agent: Maintains the crop guide: planting calendars and matching pest and disease symptoms to treatment advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "crop_guide_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "nutrient_lab_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_agent",
+      "agent_description": "Handles watering schedules and target temperatures, and irrigation water and nutrient questions.",
+      "tools": [
+        {
+          "name": "schedule_watering",
+          "description": "Schedules a one-time irrigation run for a zone at a given time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "time of day"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_conditions",
+          "description": "Reads current temperature and humidity for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_head_grower_agent",
+          "description": "Transfer the conversation to head_grower_agent: Handles greenhouse conditions, crops, pests and diseases, and planting calendars, and connects the customer with irrigation and water-nutrient help.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "nutrient_lab_agent",
+          "description": "Ask nutrient_lab_agent: Handles nutrient and irrigation water lab readings, including irrigation water EC per zone and target nutrient solution values.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "crop_guide_agent",
+          "description": "Ask crop_guide_agent: Maintains the crop guide: planting calendars and matching pest and disease symptoms to treatment advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "head_grower_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "crop_guide_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "nutrient_lab_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "crop_guide_agent",
+      "agent_description": "Maintains the crop guide: planting calendars and matching pest and disease symptoms to treatment advice.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the generic planting calendar (sow, plant out, harvest) for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomatoes"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_disease_advice",
+          "description": "Matches described symptoms to the closest crop disease or pest and returns treatment advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "crop",
+              "symptoms"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "irrigation_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "nutrient_lab_agent",
+      "agent_description": "Handles nutrient and irrigation water lab readings, including irrigation water EC per zone and target nutrient solution values.",
+      "tools": [
+        {
+          "name": "get_irrigation_water_ec",
+          "description": "Returns the measured electrical conductivity (EC) of irrigation water per zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code Z1-Z4, all zones if omitted"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "irrigation_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_agent",
+      "to": "irrigation_agent",
+      "via_tools": [
+        "transfer_to_irrigation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "head_grower_agent",
+      "via_tools": [
+        "transfer_to_head_grower_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_agent",
+      "to": "crop_guide_agent",
+      "via_tools": [
+        "crop_guide_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "crop_guide_agent",
+      "to": "head_grower_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "nutrient_lab_agent",
+      "via_tools": [
+        "nutrient_lab_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "nutrient_lab_agent",
+      "to": "irrigation_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "crop_guide_agent",
+      "via_tools": [
+        "crop_guide_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "crop_guide_agent",
+      "to": "irrigation_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

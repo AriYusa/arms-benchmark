@@ -1,0 +1,346 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Sets up grower profiles so greenhouse help can be tailored to the grower, keeping the zones and crops on the profile up to date and opening the profile for changes.",
+      "tools": [
+        {
+          "name": "update_grower_profile",
+          "description": "Creates or updates the grower profile with the zones worked in and the crops grown.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "string",
+                "description": "array of strings: zone ids Z1-Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "array of strings: crop names"
+              }
+            },
+            "required": [
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "open_grower_profile",
+          "description": "Opens the grower profile so its details can be changed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_email": {
+                "type": "string",
+                "description": "email of the grower"
+              }
+            },
+            "required": [
+              "grower_email"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_grower_agent",
+          "description": "Transfer the conversation to grower_agent: Handles greenhouse readings, target temperatures, irrigation, weather, plant symptoms, observations, planting calendars and irrigation-water nutrients.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "grower_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "grower_agent",
+      "agent_description": "Handles greenhouse readings, target temperatures, irrigation, weather, plant symptoms, observations, planting calendars and irrigation-water nutrients.",
+      "tools": [
+        {
+          "name": "get_readings",
+          "description": "Returns the latest temperature and humidity reading for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "grower_email": {
+                "type": "string",
+                "description": "email of the grower"
+              }
+            },
+            "required": [
+              "zone",
+              "grower_email"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day weather forecast for the farm.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "string",
+                "description": "forecast period in days"
+              }
+            },
+            "required": [
+              "period"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "time of day"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "minutes to run"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "temperature_celsius": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "temperature_celsius"
+            ]
+          }
+        },
+        {
+          "name": "lookup_symptom_guide",
+          "description": "Looks up likely causes and treatments for plant symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptom"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Logs an observation about a crop in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar entries for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "period": {
+                "type": "string",
+                "description": "month or period"
+              }
+            },
+            "required": [
+              "crop",
+              "zone",
+              "period"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Returns the nutrient and chemical values of the irrigation water for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_setup_assistant",
+          "description": "Transfer the conversation to setup_assistant: Sets up grower profiles so greenhouse help can be tailored to the grower, keeping the zones and crops on the profile up to date and opening the profile for changes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "setup_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "grower_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "setup_assistant",
+      "to": "grower_agent",
+      "via_tools": [
+        "transfer_to_grower_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_agent",
+      "to": "setup_assistant",
+      "via_tools": [
+        "transfer_to_setup_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

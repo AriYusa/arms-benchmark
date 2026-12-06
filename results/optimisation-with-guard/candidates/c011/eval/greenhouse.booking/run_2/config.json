@@ -1,0 +1,146 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_agent",
+      "agent_description": "Handles plant health, pests, nutrients, planting calendars and arranging watering runs.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the crop planting calendar with sowing, planting out and harvest months per crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "description": "calendar scope, general crop calendar or a specific zone"
+              }
+            },
+            "required": [
+              "scope"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_nutrient_readings",
+          "description": "Returns irrigation water nutrient readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id Z1 to Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "book_watering_run",
+          "description": "Books an irrigation watering run for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id Z1 to Z4"
+              },
+              "date": {
+                "type": "string",
+                "description": ""
+              },
+              "start_time": {
+                "type": "string",
+                "description": ""
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "date",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Records a plant health observation against a plant in a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant name or species"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id Z1 to Z4"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "observed symptoms"
+              }
+            },
+            "required": [
+              "plant",
+              "zone",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "get_weekly_forecast",
+          "description": "Returns the weekly weather forecast with rain days and daytime highs.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "string",
+                "description": "forecast period, e.g. this week"
+              }
+            },
+            "required": [
+              "period"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

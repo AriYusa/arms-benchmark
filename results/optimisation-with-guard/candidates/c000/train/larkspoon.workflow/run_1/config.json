@@ -1,0 +1,425 @@
+{
+  "description": "Larkspoon customer-support multi-agent system: a front-desk/triage agent that classifies the request, delegates to specialist agents (billing, account access, technical errors, service status), and composes the final user-facing reply; the front-desk agent answers general questions itself when no specialist applies.",
+  "agents": [
+    {
+      "agent_name": "support_lead",
+      "agent_description": "Front-desk / triage agent for the Larkspoon support bot. It reads the user's message, decides whether the request is general (answered directly, e.g. 'capital of France') or belongs to a specialist, delegates to the relevant specialist agent(s), and composes the final answer that is shown to the user (including greetings such as 'Hi Jane,' and the 'Best, Larkspoon Support' sign-off).",
+      "tools": [
+        {
+          "name": "transfer_to_billing_agent",
+          "description": "Hands the billing/invoice/subscription part of the request to the billing specialist and returns its findings (invoice list, charges, refunds).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "The billing-related request to pass on, including invoice ID, email and dates if the user gave them."
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_account_access_agent",
+          "description": "Hands login, password reset and account-settings requests to the account access specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "The account-access request, including the account email if the user gave it."
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_technical_support_agent",
+          "description": "Hands app error codes and crash/upload failures to the technical specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "The technical problem, including error code and what the user was doing."
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_service_status_agent",
+          "description": "Hands outage / 'is the service up' questions to the status specialist, which reports on login, menu, checkout and delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "The service-status question, e.g. whether a feature or the whole site is down."
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "technical_support_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "service_status_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "account_access_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Billing, invoices, charges and refunds specialist for Larkspoon. It looks up the customer's account by email, lists and verifies invoice IDs and amounts, handles duplicate-charge and refund requests, and asks for the invoice ID, account email, dates and amounts when a lookup fails. It warns against sharing full card numbers.",
+      "tools": [
+        {
+          "name": "lookup_account_by_email",
+          "description": "Finds the Larkspoon customer account by email address; used to resolve the account before invoice work.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email address on the Larkspoon account."
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on an account (ID, amount, status, date) so the agent can check a specific invoice ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email address on the account."
+              },
+              "invoice_id": {
+                "type": "string",
+                "description": "Invoice ID the user mentioned, if any."
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "support_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "account_access_agent",
+      "agent_description": "Account access specialist for Larkspoon. It handles login failures, forgotten passwords and missing password-reset emails, account email changes and account settings, and asks for the email linked to the account because it cannot check the account without it.",
+      "tools": [
+        {
+          "name": "lookup_account_by_email",
+          "description": "Finds the Larkspoon customer account by the email linked to it, to check login/reset status and account settings.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email address linked to the account."
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "support_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "technical_support_agent",
+      "agent_description": "Technical support specialist for Larkspoon app errors. It handles error codes (e.g. E-4821 on upload) and crashes, and asks for a screenshot, a description of what the user was uploading and the device/OS in use.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "support_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "service_status_agent",
+      "agent_description": "Service status specialist for Larkspoon. It reports on the operational state of the product areas it knows (login, menu browsing, checkout, delivery tracking - the latter currently degraded) and says there is no general outage when that is the case, then asks for the specific feature symptoms.",
+      "tools": [
+        {
+          "name": "get_service_status",
+          "description": "Returns the current operational status of the Larkspoon components (login, menu, checkout, delivery tracking).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "component": {
+                "type": "string",
+                "description": "Optional component to check, e.g. login, checkout, delivery tracking."
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "support_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_lead",
+      "to": "billing_agent",
+      "via_tools": [
+        "transfer_to_billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "support_lead",
+      "to": "account_access_agent",
+      "via_tools": [
+        "transfer_to_account_access_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "support_lead",
+      "to": "technical_support_agent",
+      "via_tools": [
+        "transfer_to_technical_support_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "support_lead",
+      "to": "service_status_agent",
+      "via_tools": [
+        "transfer_to_service_status_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "support_lead",
+      "via_tools": [
+        "list_invoices",
+        "lookup_account_by_email"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "account_access_agent",
+      "to": "support_lead",
+      "via_tools": [
+        "lookup_account_by_email"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "technical_support_agent",
+      "to": "support_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "service_status_agent",
+      "to": "support_lead",
+      "via_tools": [
+        "get_service_status"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/openai/openai-cs-agents-demo",
+  "commit": "bd7bfca0f5abf50529370814c3e7c88542011925",
+  "subdir": "python-backend",
+  "start": "server.py via heldout/airline adapter"
+}

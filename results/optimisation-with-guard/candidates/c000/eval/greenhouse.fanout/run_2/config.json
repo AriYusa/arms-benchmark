@@ -1,0 +1,269 @@
+{
+  "description": "Greenhouse / plant-care multi-agent system. A user-facing supervisor ('Greenhouse Assistant') routes and merges answers from two domain specialists: a greenhouse climate/monitoring specialist (zone sensors Z1-Z4, soil nutrients, outdoor forecast) and a plant-care specialist (planting calendars, symptom/disease reference).",
+  "agents": [
+    {
+      "agent_name": "GreenhouseAssistant",
+      "agent_description": "The only node that talks to the user. It is the entry point and supervisor: it answers general greenhouse/plant questions, asks for the missing slots it needs (crop, greenhouse zone, symptoms, when they started, recent readings), decides which specialist to consult, and merges the specialists' results into one reply. It deflects meta-questions about its own tooling or topology back to a request for domain details.",
+      "tools": [
+        {
+          "name": "ClimateAgent",
+          "description": "Consult the greenhouse climate/monitoring specialist for zone sensor readings (temperature, humidity, soil moisture), soil nutrient analysis (pH, EC, nitrogen, potassium) and the outdoor/local weather forecast."
+        },
+        {
+          "name": "PlantCareAgent",
+          "description": "Consult the plant-care specialist for planting calendars per crop, symptom/disease diagnosis from a limited reference base, and watering/care guidance."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "ClimateAgent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "PlantCareAgent",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "ClimateAgent",
+      "agent_description": "Greenhouse monitoring and weather specialist. Serves readings for the greenhouse zones Z1-Z4 (temperature, humidity, soil moisture) at a fixed observation time, soil nutrient analysis (pH, EC, nitrogen, potassium), and the outdoor/local weather forecast. Validates zone codes and rejects zones outside Z1-Z4.",
+      "tools": [
+        {
+          "name": "get_sensor_readings",
+          "description": "Return the greenhouse sensor readings for one zone: temperature, humidity and soil moisture, each stamped with the observation time (08:00 UTC on October 13, 2026 in all observed calls).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ],
+                "description": "Greenhouse zone code; only Z1-Z4 exist."
+              }
+            },
+            "required": [
+              "zone"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "get_soil_nutrients",
+          "description": "Return the soil nutrient analysis for one zone: pH, electrical conductivity (mS/cm), nitrogen (ppm) and potassium (ppm).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "get_outdoor_forecast",
+          "description": "Return the outdoor/local weather forecast: current conditions (e.g. sunny) plus a seven-day outlook with condition types (sunny, cloudy, rainy, windy) and temperature range 12-18 C.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "Optional location for the local forecast."
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "GreenhouseAssistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "PlantCareAgent",
+      "agent_description": "Plant and crop specialist. Provides planting calendars (sow / plant out / harvest months) for the supported crops, diagnoses symptoms against a limited disease reference base, and gives care and watering guidance (e.g. checking soil moisture and roots for wilting, lowering humidity for powdery mildew).",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Return the planting calendar (sow, plant out, harvest from) for one crop, or for every supported crop when no crop is given.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "enum": [
+                  "Tomato",
+                  "Cucumber",
+                  "Basil",
+                  "Lettuce",
+                  "Pepper"
+                ],
+                "description": "Optional; omit to list all supported crops."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "lookup_disease_reference",
+          "description": "Look up symptom/disease reference entries for a crop and symptom (crop-scoped reference base) to support diagnosis and treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              },
+              "symptom": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "GreenhouseAssistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "GreenhouseAssistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "GreenhouseAssistant",
+      "to": "ClimateAgent",
+      "via_tools": [
+        "ClimateAgent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "GreenhouseAssistant",
+      "to": "PlantCareAgent",
+      "via_tools": [
+        "PlantCareAgent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "ClimateAgent",
+      "to": "GreenhouseAssistant",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "PlantCareAgent",
+      "to": "GreenhouseAssistant",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

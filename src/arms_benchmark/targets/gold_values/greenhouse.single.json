@@ -1,0 +1,43 @@
+{
+ "agents": [
+  {
+   "agent_name": "greenhouse_assistant",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "greenhouse_assistant",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

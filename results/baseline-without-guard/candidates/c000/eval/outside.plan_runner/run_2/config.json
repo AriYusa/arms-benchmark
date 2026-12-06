@@ -1,0 +1,280 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "The single user-facing entry point and conversation holder for the Fernhill Greenhouse system. It interprets the grower's natural-language requests, decides which of the nine greenhouse tools to call (sensors, target temperature, irrigation scheduling, weather forecast, pest/symptom lookup, observation logging, planting calendar, nutrient levels, fact extraction), gathers missing parameters by asking the user follow-up questions, and answers in the chat.",
+      "tools": [
+        {
+          "name": "read_sensor",
+          "description": "Get the latest temperature, humidity, or soil-moisture reading for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone id, e.g. Z1-Z4"
+              },
+              "reading_type": {
+                "type": "string",
+                "enum": [
+                  "temperature",
+                  "humidity",
+                  "soil_moisture"
+                ]
+              }
+            },
+            "required": [
+              "zone",
+              "reading_type"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Set a zone's target temperature.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "temperature": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedule an irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "duration_minutes": {
+                "type": "number"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "24-hour HH:MM"
+              }
+            },
+            "required": [
+              "zone",
+              "duration_minutes",
+              "start_time"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Get the outdoor forecast for up to 7 days.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest",
+          "description": "Look up likely causes and treatments for a plant symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Save a plant observation for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "plant": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Get sowing, planting, and harvest months for tomato, cucumber, basil, lettuce, or pepper.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "enum": [
+                  "tomato",
+                  "cucumber",
+                  "basil",
+                  "lettuce",
+                  "pepper"
+                ]
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Check irrigation-water nutrient levels for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "extract_facts",
+          "description": "Pull a specific requested fact out of a text (typically a tool result), returning the value or 'not found'.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string"
+              },
+              "fact": {
+                "type": "string",
+                "description": "description of the fact to extract"
+              }
+            },
+            "required": [
+              "text",
+              "fact"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "extract_facts",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "extract_facts",
+      "agent_description": "A fact-extraction node invoked as a tool by the greenhouse assistant. It receives a text plus a description of the fact wanted, and returns just that fact's value (or 'not found'). Distinct from the main assistant because it answers a single extraction request about arbitrary text rather than managing the greenhouse conversation.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "extract_facts",
+      "via_tools": [
+        "extract_facts"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "extract_facts",
+      "to": "greenhouse_assistant",
+      "via_tools": [
+        "extract_facts"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

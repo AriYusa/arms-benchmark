@@ -1,0 +1,412 @@
+{
+  "agents": [
+    {
+      "agent_name": "head_grower_assistant",
+      "agent_description": "Handles greenhouse climate and weather, crop pests and diseases, planting calendars, and irrigation questions.",
+      "tools": [
+        {
+          "name": "climate_agent",
+          "description": "Ask climate_agent: Handles zone readings and forecasts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "crop_agent",
+          "description": "Ask crop_agent: Handles pest and disease questions and planting calendars.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "irrigation_agent",
+          "description": "Ask irrigation_agent: Handles watering schedules, irrigation runs and irrigation setup questions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "crop_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "irrigation_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_agent",
+      "agent_description": "Handles zone readings and forecasts.",
+      "tools": [
+        {
+          "name": "get_bay_climate_readings",
+          "description": "Reads the current temperature and humidity for a bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay id, e.g. Bay 2 or Bay 4"
+              }
+            },
+            "required": [
+              "bay"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the week-ahead weather forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "string",
+                "description": "forecast period, e.g. 7 days"
+              }
+            },
+            "required": [
+              "period"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "crop_agent",
+      "agent_description": "Handles pest and disease questions and planting calendars.",
+      "tools": [
+        {
+          "name": "get_pest_records",
+          "description": "Searches pest records and recommended treatment plans for a crop and bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "bay": {
+                "type": "string",
+                "description": "bay id"
+              },
+              "pest": {
+                "type": "string",
+                "description": "suspected pest"
+              }
+            },
+            "required": [
+              "crop",
+              "bay",
+              "pest"
+            ]
+          }
+        },
+        {
+          "name": "get_disease_records",
+          "description": "Searches disease records and their recommendations for a crop and bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "bay": {
+                "type": "string",
+                "description": "bay id"
+              },
+              "record_id": {
+                "type": "string",
+                "description": "e.g. DS-1174"
+              }
+            },
+            "required": [
+              "crop",
+              "bay",
+              "record_id"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns planting calendar sowing recommendations for crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crops": {
+                "type": "string",
+                "description": "list of strings: crop names"
+              },
+              "season": {
+                "type": "string",
+                "description": "e.g. autumn"
+              },
+              "period": {
+                "type": "string",
+                "description": "e.g. next month"
+              }
+            },
+            "required": [
+              "crops",
+              "season",
+              "period"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "irrigation_agent",
+      "agent_description": "Handles watering schedules, irrigation runs and irrigation setup questions.",
+      "tools": [
+        {
+          "name": "get_irrigation_setup",
+          "description": "Looks up the irrigation setup for a bay: watering schedule and which zones feed which benches.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay id, e.g. Bay 2 or Bay 4"
+              }
+            },
+            "required": [
+              "bay"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules a single irrigation run for a bay and returns a confirmation id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay": {
+                "type": "string",
+                "description": "bay id"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time, e.g. 06:30 tomorrow morning"
+              }
+            },
+            "required": [
+              "bay",
+              "duration_minutes",
+              "start_time"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "climate_agent",
+      "via_tools": [
+        "climate_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "climate_agent",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "crop_agent",
+      "via_tools": [
+        "crop_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "crop_agent",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "irrigation_agent",
+      "via_tools": [
+        "irrigation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

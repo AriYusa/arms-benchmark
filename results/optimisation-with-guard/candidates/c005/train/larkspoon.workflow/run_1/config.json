@@ -1,0 +1,336 @@
+{
+  "agents": [
+    {
+      "agent_name": "intent_classifier",
+      "agent_description": "Reads each customer request and identifies which support areas it touches (account, billing, app, deliveries) so the right lookups are run.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Handles account, billing, delivery and app lookups: invoices, invoice details and payment method, account status, app version and service status, known issues, box delivery status and menus.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the recent invoices of a customer account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns one invoice with its status, total, line items and the payment method used.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier, e.g. INV-1078"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "get_account_details",
+          "description": "Returns the account state: lock status, failed login attempts, two-factor setting, last login and app version.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the account"
+              },
+              "account_id": {
+                "type": "string",
+                "description": "account identifier, e.g. ACC-41207"
+              }
+            },
+            "required": [
+              "customer_email",
+              "account_id"
+            ]
+          }
+        },
+        {
+          "name": "get_payment_method",
+          "description": "Returns the card on file for the account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_app_status",
+          "description": "Checks the app version in use and the status of app services such as the menu service.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "app_version": {
+                "type": "string",
+                "description": "app version in use, e.g. 4.2.1"
+              },
+              "platform": {
+                "type": "string",
+                "description": "device platform, e.g. Android"
+              }
+            },
+            "required": [
+              "app_version",
+              "platform"
+            ]
+          }
+        },
+        {
+          "name": "check_known_issues",
+          "description": "Looks up known app problems for a feature, platform and error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "feature": {
+                "type": "string",
+                "description": "app feature, e.g. meal planner"
+              },
+              "platform": {
+                "type": "string",
+                "description": "device platform, e.g. Android"
+              },
+              "error_code": {
+                "type": "string",
+                "description": "error code shown on screen"
+              }
+            },
+            "required": [
+              "feature",
+              "platform",
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_status",
+          "description": "Returns the shipping/delivery status and estimate of a meal box.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "box_id": {
+                "type": "string",
+                "description": "box identifier, e.g. BOX-1102"
+              },
+              "tracking_number": {
+                "type": "string",
+                "description": "carrier tracking number"
+              }
+            },
+            "required": [
+              "box_id",
+              "tracking_number"
+            ]
+          }
+        },
+        {
+          "name": "get_menu",
+          "description": "Returns the menu scheduled for a given week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "week_of": {
+                "type": "string",
+                "description": "date of the week, e.g. November 30"
+              }
+            },
+            "required": [
+              "week_of"
+            ]
+          }
+        },
+        {
+          "name": "list_boxes",
+          "description": "Lists the boxes scheduled for a subscription in the coming weeks.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_subscription_status",
+          "description": "Returns whether the subscription is active and what the current plan and box include.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "intent_classifier",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Drafts the customer reply from the gathered research notes.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Polishes the draft into the final message: letter-style greeting and sign-off, safe wording, and a closing summary of open items.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "reply_writer",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "intent_classifier",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "intent_classifier",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "reply_writer",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

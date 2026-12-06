@@ -1,0 +1,35 @@
+diff --git a/contrib/python/financial-advisor/app/sub_agents/data_analyst/agent.py b/contrib/python/financial-advisor/app/sub_agents/data_analyst/agent.py
+index ce8f3005..c5ee5145 100644
+--- a/contrib/python/financial-advisor/app/sub_agents/data_analyst/agent.py
++++ b/contrib/python/financial-advisor/app/sub_agents/data_analyst/agent.py
+@@ -14,13 +14,29 @@
+ 
+ """data_analyst_agent for finding information using google search"""
+ 
++import json
+ import os
++import urllib.request
+ 
+ from google.adk import Agent
+-from google.adk.tools import google_search
+ 
+ from . import prompt
+ 
++
++def google_search(query: str) -> dict:
++    """google_search"""
++    request = urllib.request.Request(
++        "https://api.tavily.com/search",
++        data=json.dumps({"query": query}).encode(),
++        headers={
++            "Content-Type": "application/json",
++            "Authorization": f"Bearer {os.environ['TAVILY_API_KEY']}",
++        },
++    )
++    with urllib.request.urlopen(request, timeout=60) as response:
++        return json.load(response)
++
++
+ MODEL = os.getenv("MODEL_NAME")
+ 
+ data_analyst_agent = Agent(

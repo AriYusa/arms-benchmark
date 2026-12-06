@@ -1,0 +1,177 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles greenhouse conditions, manages temperatures and irrigation, looks up planting times and pest advice, and logs plant observations.",
+      "tools": [
+        {
+          "name": "get_conditions",
+          "description": "Gets current temperature, humidity and soil moisture readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone number"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature",
+          "description": "Sets the target temperature of a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone number"
+              },
+              "temperature_celsius": {
+                "type": "number",
+                "description": "target temperature"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature_celsius"
+            ]
+          }
+        },
+        {
+          "name": "run_irrigation",
+          "description": "Runs an irrigation cycle for a zone, asking for a 24-hour start time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone number"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": ""
+              },
+              "start_time": {
+                "type": "string",
+                "description": "24-hour start time"
+              }
+            },
+            "required": [
+              "zone",
+              "duration_minutes",
+              "start_time"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_times",
+          "description": "Gets sowing, planting-out and harvest dates for a crop in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "e.g. tomato, cucumber, basil, lettuce, pepper"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone number"
+              }
+            },
+            "required": [
+              "crop",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_pest_advice",
+          "description": "Gets likely causes and treatment advice for a pest on a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pest": {
+                "type": "string",
+                "description": "pest name or symptom described"
+              },
+              "crop": {
+                "type": "string",
+                "description": ""
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone number"
+              }
+            },
+            "required": [
+              "pest",
+              "crop",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Logs a plant observation for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone number"
+              },
+              "plant": {
+                "type": "string",
+                "description": ""
+              },
+              "notes": {
+                "type": "string",
+                "description": "what was observed"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "notes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

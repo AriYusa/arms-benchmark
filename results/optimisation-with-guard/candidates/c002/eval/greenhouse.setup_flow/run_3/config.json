@@ -1,0 +1,67 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Sets up or updates a grower profile: name, growing zones (Z1-Z4) and crops.",
+      "tools": [
+        {
+          "name": "setup_profile",
+          "description": "Creates or updates the grower profile with name, growing zones and crops, returning the stored profile as a saved confirmation. The profile has no email field: the agent reports it can neither store nor confirm an email address.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "array of strings: growing zones Z1-Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "array of strings: crops grown"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

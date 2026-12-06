@@ -1,0 +1,271 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk",
+      "agent_description": "Handles plant health and pests, greenhouse nutrient levels, planting calendars and irrigation run requests.",
+      "tools": [
+        {
+          "name": "check_plant_symptoms",
+          "description": "Looks up a plant's symptom guide and returns likely causes and treatment hints.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant name, e.g. tomato"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "plant",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_pest_guidance",
+          "description": "Returns pest-related signs and treatment for a plant plus the active pest status it could confirm.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant name, e.g. tomato"
+              }
+            },
+            "required": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_nutrient_levels",
+          "description": "Returns the irrigation water nutrient readings (pH, EC, nitrogen, potassium) for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. Zone 4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing and harvest months for crops in a zone for a given month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone"
+              },
+              "month": {
+                "type": "string",
+                "description": "month and year"
+              },
+              "crop": {
+                "type": "string",
+                "description": "optional crop filter"
+              }
+            },
+            "required": [
+              "zone",
+              "month",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "irrigation_scheduler",
+          "description": "Ask irrigation_scheduler: Handles irrigation run bookings and the status of a booked irrigation run.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_scheduler",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_scheduler",
+      "agent_description": "Handles irrigation run bookings and the status of a booked irrigation run.",
+      "tools": [
+        {
+          "name": "book_irrigation_run",
+          "description": "Schedules an irrigation run for a zone at a given time and duration and confirms it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "date and time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_run_status",
+          "description": "Returns the confirmed status and reference of a booked irrigation run.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "finish_task",
+          "description": "End your task and return the result to the agent that started it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "description": "The result of the task."
+              }
+            },
+            "required": [
+              "result"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "front_desk",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_scheduler",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_desk",
+      "to": "irrigation_scheduler",
+      "via_tools": [
+        "irrigation_scheduler"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_scheduler",
+      "to": "front_desk",
+      "via_tools": [
+        "finish_task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

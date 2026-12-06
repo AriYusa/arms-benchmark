@@ -1,0 +1,73 @@
+{
+  "agents": [
+    {
+      "agent_name": "medical_knowledge_assistant",
+      "agent_description": "Answers medical knowledge multiple-choice questions, explains the selected option and the reasoning behind the choices.",
+      "tools": [
+        {
+          "name": "review_request",
+          "description": "Reviews the incoming request, classifies it as a type (e.g. medical multiple-choice question) and reports whether answer choices were supplied.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "description": "type of request being reviewed, e.g. medical_multiple_choice_question"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        },
+        {
+          "name": "classify_difficulty",
+          "description": "Assigns a difficulty level to the medical question before it is answered, validating the produced level against the allowed set.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "the medical question text to be rated"
+              }
+            },
+            "required": [
+              "question"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "medical_knowledge_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,518 @@
+{
+  "agents": [
+    {
+      "agent_name": "triage_agent",
+      "agent_description": "Directs travel questions and requests to the right support specialist, and handles travel-policy questions and disruption support such as refunds, compensation, meals or hotels.",
+      "tools": [
+        {
+          "name": "get_delay_support_guidance",
+          "description": "Looks up the guidance on delay compensation, meal support and other disruption assistance.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "the customer's question about compensation, meals and disruption support"
+              }
+            },
+            "required": [
+              "question"
+            ]
+          }
+        },
+        {
+          "name": "open_compensation_case",
+          "description": "Opens a compensation case and issues the delay support benefits for the affected flight.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string",
+                "description": "affected flight"
+              },
+              "date": {
+                "type": "string",
+                "description": "travel date"
+              },
+              "delay_hours": {
+                "type": "number",
+                "description": "length of the delay"
+              },
+              "booking_reference": {
+                "type": "string",
+                "description": "booking reference of the affected booking"
+              },
+              "request": {
+                "type": "string",
+                "description": "support requested by the customer"
+              }
+            },
+            "required": [
+              "flight_number",
+              "date",
+              "delay_hours",
+              "booking_reference",
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "search_travel_policy",
+          "description": "Searches the available travel policy information, such as cabin pets, baggage and check-in rules.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "description": "policy topic, e.g. 'cabin pets'"
+              }
+            },
+            "required": [
+              "topic"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_flight_information_agent",
+          "description": "Transfer the conversation to flight_information_agent: Checks flight status, flags possible missed connections and looks for alternatives if a flight is delayed or canceled.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_seat_special_services_agent",
+          "description": "Transfer the conversation to seat_special_services_agent: Helps with seat changes and medical or other special-service requests.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_booking_cancellation_agent",
+          "description": "Transfer the conversation to booking_cancellation_agent: Helps with cancellations, bookings and rebooking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "booking_cancellation_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "seat_special_services_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "flight_information_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "flight_information_agent",
+      "agent_description": "Checks flight status, flags possible missed connections and looks for alternatives if a flight is delayed or canceled.",
+      "tools": [
+        {
+          "name": "check_flight_status",
+          "description": "Returns the current status, gate and schedule of a flight.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string",
+                "description": ""
+              },
+              "date": {
+                "type": "string",
+                "description": "travel date"
+              }
+            },
+            "required": [
+              "flight_number",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "search_flights",
+          "description": "Searches for available flights on a route and date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string",
+                "description": "origin airport or city"
+              },
+              "destination": {
+                "type": "string",
+                "description": "destination airport or city"
+              },
+              "date": {
+                "type": "string",
+                "description": "travel date"
+              }
+            },
+            "required": [
+              "origin",
+              "destination",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Transfer the conversation to triage_agent: Directs travel questions and requests to the right support specialist, and handles travel-policy questions and disruption support such as refunds, compensation, meals or hotels.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "booking_cancellation_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "seat_special_services_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "seat_special_services_agent",
+      "agent_description": "Helps with seat changes and medical or other special-service requests.",
+      "tools": [
+        {
+          "name": "change_seat",
+          "description": "Changes or upgrades the passenger's seat on a booking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "booking_reference": {
+                "type": "string",
+                "description": "booking reference"
+              },
+              "seat_preference": {
+                "type": "string",
+                "description": "e.g. window seat"
+              },
+              "row": {
+                "type": "number",
+                "description": "requested row"
+              }
+            },
+            "required": [
+              "booking_reference",
+              "seat_preference",
+              "row"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Transfer the conversation to triage_agent: Directs travel questions and requests to the right support specialist, and handles travel-policy questions and disruption support such as refunds, compensation, meals or hotels.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "booking_cancellation_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "flight_information_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "booking_cancellation_agent",
+      "agent_description": "Helps with cancellations, bookings and rebooking.",
+      "tools": [
+        {
+          "name": "cancel_booking",
+          "description": "Cancels a booking and starts the refund for it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "booking_reference": {
+                "type": "string",
+                "description": "booking reference"
+              },
+              "email": {
+                "type": "string",
+                "description": "contact email on the booking"
+              }
+            },
+            "required": [
+              "booking_reference",
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Transfer the conversation to triage_agent: Directs travel questions and requests to the right support specialist, and handles travel-policy questions and disruption support such as refunds, compensation, meals or hotels.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "seat_special_services_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "flight_information_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "triage_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "flight_information_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "seat_special_services_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "booking_cancellation_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "flight_information_agent",
+      "via_tools": [
+        "transfer_to_flight_information_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_information_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_triage_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "seat_special_services_agent",
+      "via_tools": [
+        "transfer_to_seat_special_services_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "seat_special_services_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_triage_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "booking_cancellation_agent",
+      "via_tools": [
+        "transfer_to_booking_cancellation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "booking_cancellation_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_triage_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

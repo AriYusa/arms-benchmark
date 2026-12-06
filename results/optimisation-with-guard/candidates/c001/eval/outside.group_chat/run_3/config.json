@@ -1,0 +1,88 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "The greenhouse crop-care assistant the user calls 'Crop Doctor': identifies plant pests and diseases, advises from planting calendars, and records plant observations.",
+      "tools": [
+        {
+          "name": "record_plant_observation",
+          "description": "Records a plant observation in the greenhouse log for a given zone, plant and note.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, one of Z1, Z2, Z3, Z4 (the agent asks for this if missing)"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant/crop the observation is about"
+              },
+              "note": {
+                "type": "string",
+                "description": "free-text observation note (bed, date and symptoms are written into the note)"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "lookup_plant_reference",
+          "description": "Looks up plant-care reference information (symptom/disease phrases, crop + disease combinations) and returns matching guidance or states that no reference matched.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "symptom phrase, suspected disease, or crop/disease combination to look up (matched against the reference, exact wording often failing and a related phrase succeeding)"
+              },
+              "plant": {
+                "type": "string",
+                "description": "optional crop or plant filter"
+              }
+            },
+            "required": [
+              "query",
+              "plant"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

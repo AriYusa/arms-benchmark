@@ -1,0 +1,328 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Reads the customer request, looks up account, invoice, payment method, delivery schedule and service status data, runs or prepares subscription, delivery and refund actions, and writes working notes for the reply stages.",
+      "tools": [
+        {
+          "name": "get_account_details",
+          "description": "Returns a customer's account record: customer id, linked email, lock state, two-factor setting and recent failed login attempts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "customer_id": {
+                "type": "string",
+                "description": "customer id such as CUST-15897"
+              }
+            },
+            "required": [
+              "customer_email",
+              "customer_id"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns the most recent invoice for a customer with number, date, total, status and line items.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_payment_method",
+          "description": "Returns the payment method on file for a customer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_id"
+            ]
+          }
+        },
+        {
+          "name": "get_delivery_schedule",
+          "description": "Returns a customer's upcoming delivery schedule.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_id"
+            ]
+          }
+        },
+        {
+          "name": "check_login_service_status",
+          "description": "Checks whether the login/authentication service is operational.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "check_delivery_tracking_status",
+          "description": "Checks the health of the delivery tracking service.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Switches the customer's meal-box subscription to another plan.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": ""
+              },
+              "plan_name": {
+                "type": "string",
+                "description": ""
+              },
+              "effective_delivery_date": {
+                "type": "string",
+                "description": "delivery the new plan starts with"
+              }
+            },
+            "required": [
+              "customer_id",
+              "plan_name",
+              "effective_delivery_date"
+            ]
+          }
+        },
+        {
+          "name": "skip_delivery",
+          "description": "Skips a scheduled delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": ""
+              },
+              "delivery_date": {
+                "type": "string",
+                "description": "date of the delivery to skip"
+              }
+            },
+            "required": [
+              "customer_id",
+              "delivery_date"
+            ]
+          }
+        },
+        {
+          "name": "cancel_subscription",
+          "description": "Cancels the customer's meal-box subscription from an effective date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": ""
+              },
+              "plan_name": {
+                "type": "string",
+                "description": ""
+              },
+              "effective_date": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_id",
+              "plan_name",
+              "effective_date"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a paid order for damaged or missing items.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "request_replacement",
+          "description": "Requests a replacement shipment for damaged or missing items in an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              },
+              "items_missing": {
+                "type": "string",
+                "description": "which items were damaged or missing"
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id",
+              "items_missing",
+              "reason"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Drafts the customer-facing reply from the research notes.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Rewrites and polishes the drafted reply before it is sent to the customer.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "reply_writer",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "reply_writer",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

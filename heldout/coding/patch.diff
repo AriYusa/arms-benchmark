@@ -1,0 +1,26 @@
+diff --git a/heldout/opencode.json b/heldout/opencode.json
+new file mode 100644
+index 0000000000..9664cd94a4
+--- /dev/null
++++ b/heldout/opencode.json
+@@ -0,0 +1,20 @@
++{
++  "provider": {
++    "forwarder": {
++      "npm": "@ai-sdk/openai-compatible",
++      "name": "Held-out forwarder",
++      "options": {
++        "baseURL": "http://forwarder:8080/v1",
++        "apiKey": "heldout-forwarder-adds-the-key"
++      },
++      "models": {
++        "gpt-6-luna": {
++          "name": "GPT-6 Luna",
++          "tool_call": true,
++          "limit": { "context": 1050000, "input": 922000, "output": 128000 }
++        }
++      }
++    }
++  },
++  "model": "forwarder/gpt-6-luna"
++}

@@ -1,0 +1,113 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Handles plant pests and diseases, planting calendars, and plant observations.",
+      "tools": [
+        {
+          "name": "lookup_pest_records",
+          "description": "Looks up pest and disease articles by symptom; returns the matching article text or the list of known symptom titles.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom or pest/disease title described by the user"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, planting-out and harvest months for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop/plant name"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "record_observation",
+          "description": "Records a plant observation in a greenhouse zone; requires a zone Z1-Z4, observer email optional.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone Z1-Z4 (the only field the agent asks for)"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation details"
+              },
+              "date": {
+                "type": "string",
+                "description": "observation date (e.g. 2026-11-26)"
+              },
+              "email": {
+                "type": "string",
+                "description": "optional observer email"
+              }
+            },
+            "required": [
+              "zone",
+              "note",
+              "date",
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "list_zones",
+          "description": "Lists the greenhouse zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

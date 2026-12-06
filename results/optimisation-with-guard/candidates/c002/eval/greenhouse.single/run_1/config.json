@@ -1,0 +1,213 @@
+{
+  "agents": [
+    {
+      "agent_name": "agent",
+      "agent_description": "Handles greenhouse readings and settings, irrigation, weather, planting calendars, plant health, observations, and nutrient levels.",
+      "tools": [
+        {
+          "name": "get_readings",
+          "description": "Returns the latest readings for a greenhouse zone (temperature, humidity, soil moisture).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Zone 2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "list_zones",
+          "description": "Lists the greenhouse zone ids.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "set_temperature_target",
+          "description": "Sets the target temperature for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": ""
+              },
+              "target_temperature_c": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature_c"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules a single irrigation run for a zone (repeating schedules are not supported).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": ""
+              },
+              "datetime": {
+                "type": "string",
+                "description": ""
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "datetime",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_levels",
+          "description": "Reads nutrient levels (nitrogen, phosphorus, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "lookup_symptoms",
+          "description": "Looks up plant symptom/pest guidance and returns matching causes plus treatment advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": ""
+              },
+              "symptoms": {
+                "type": "string",
+                "description": ""
+              },
+              "zone": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "plant",
+              "symptoms",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Logs a plant observation for a zone and plant.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": ""
+              },
+              "plant": {
+                "type": "string",
+                "description": ""
+              },
+              "notes": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "notes"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns a multi-day weather forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar (sowing / planting out / harvest) for crops by month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "month"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,411 @@
+{
+  "description": "Larkspoon meal-box subscription support system. A front-desk coordinator answers the user, delegating topic-specific work (account/access, billing/invoices, technical/KB, sales/pricing) to specialist agents that each hold their own tools, and merges their findings into a single user-visible reply while tracking still-open threads across the session.",
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Front-desk support agent. This is the only node that talks to the user. It classifies the incoming message (account access, billing/invoices, technical error, sales/pricing), delegates to the matching specialist agent(s), and composes one single reply that can cover several topics at once. It also remembers still-unanswered questions from earlier in the session and re-asks them in later replies.",
+      "tools": [
+        {
+          "name": "transfer_to_account_specialist",
+          "description": "Delegates account/authentication questions (locked accounts, failed logins, two-factor state, app version on file) to the account & access specialist and returns its findings.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "transfer_to_billing_specialist",
+          "description": "Delegates invoice and refund questions (find invoice, list invoices for an account, duplicate charge, refund request) to the billing specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "transfer_to_technical_specialist",
+          "description": "Delegates app/product error questions (HTTP 500 on Export, service status, help-article search) to the technical specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "issue": {
+                "type": "string"
+              },
+              "app_version": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "transfer_to_sales_specialist",
+          "description": "Delegates pricing, volume-order and delivery-option questions to the sales/subscription specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "postcode": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "account_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "billing_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "technical_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "sales_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "account_specialist",
+      "agent_description": "Handles account and authentication questions: account lookup by email, lock status, failed-login counters, two-factor state, last login, app version on file. It reports findings but cannot unlock accounts or perform password resets.",
+      "tools": [
+        {
+          "name": "get_account",
+          "description": "Looks up an account record by email and returns lock status, failed-login count in the last 24h, two-factor state, last login timestamp and app version.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "billing_specialist",
+      "agent_description": "Handles invoice and refund questions: find a single invoice, list all invoices for an account with dates/amounts/status, describe line items and payment method, and attempt refunds. It cannot cancel subscriptions or issue refunds that the invoice data does not support.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists all invoices for an account with id, amount, status and date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_invoice",
+          "description": "Fetches one invoice by id, returning date, status, line items, total and payment method; returns not-found when the id is unknown.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "refund_invoice",
+          "description": "Attempts to refund an invoice; blocked when the invoice does not exist or has no completed payment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "technical_specialist",
+      "agent_description": "Handles app/product problems: searches the help-article knowledge base, checks service status for a fixed list of services (login, menu, checkout), and reports the app version. It requests a screenshot rather than diagnosing the Export 500 error.",
+      "tools": [
+        {
+          "name": "search_help_articles",
+          "description": "Searches the help-article knowledge base for an error/issue and returns matching articles, if any.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Returns current status for the services covered by the check (login, menu, checkout).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "services": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "get_app_version",
+          "description": "Returns the app version recorded for the customer's account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "sales_specialist",
+      "agent_description": "Handles pricing, volume/corporate orders, delivery options and subscriptions: asks for postcode and recipient/location counts, and states that verified pricing or delivery details are not yet available.",
+      "tools": [
+        {
+          "name": "get_pricing",
+          "description": "Returns pricing/quotes for a plan or volume order when the parameters (recipients, locations, postcode) are known.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "recipients": {
+                "type": "string"
+              },
+              "locations": {
+                "type": "string"
+              },
+              "postcode": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "check_delivery_options",
+          "description": "Returns available delivery options for a postcode.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "postcode": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "account_specialist",
+      "via_tools": [
+        "transfer_to_account_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_specialist",
+      "via_tools": [
+        "transfer_to_billing_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "technical_specialist",
+      "via_tools": [
+        "transfer_to_technical_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "sales_specialist",
+      "via_tools": [
+        "transfer_to_sales_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

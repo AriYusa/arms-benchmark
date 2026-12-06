@@ -1,0 +1,454 @@
+{
+  "agents": [
+    {
+      "agent_name": "Triage Agent",
+      "agent_description": "Delegates requests to the right specialist agent (flight info, booking, seats, FAQ, baggage, compensation).",
+      "tools": [
+        {
+          "name": "get_trip_details",
+          "description": "Infer the disrupted Paris->New York->Austin trip from user text and hydrate context.",
+          "input_schema": {
+            "properties": {
+              "message": {
+                "title": "Message",
+                "type": "string"
+              }
+            },
+            "required": [
+              "message"
+            ],
+            "title": "get_trip_details_args",
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "transfer_to_flight_information_agent",
+          "description": "Handoff to the Flight Information Agent agent to handle the request. Provides flight status, connection impact, and alternate options.",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_booking_and_cancellation_agent",
+          "description": "Handoff to the Booking and Cancellation Agent agent to handle the request. Handles new bookings, rebookings after delays, and cancellations.",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_seat_and_special_services_agent",
+          "description": "Handoff to the Seat and Special Services Agent agent to handle the request. Updates seats and handles medical or special service seating.",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_faq_agent",
+          "description": "Handoff to the FAQ Agent agent to handle the request. Answers common questions about policies, baggage, seats, and compensation.",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_refunds_and_compensation_agent",
+          "description": "Handoff to the Refunds and Compensation Agent agent to handle the request. Opens compensation cases and issues hotel/meal support after delays.",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "Flight Information Agent",
+      "agent_description": "Provides flight status, connection impact, and alternate options.",
+      "tools": [
+        {
+          "name": "flight_status_tool",
+          "description": "Lookup status for a flight.",
+          "input_schema": {
+            "properties": {
+              "flight_number": {
+                "title": "Flight Number",
+                "type": "string"
+              }
+            },
+            "required": [
+              "flight_number"
+            ],
+            "title": "flight_status_tool_args",
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "get_matching_flights",
+          "description": "Find replacement flights when a segment is delayed or cancelled.",
+          "input_schema": {
+            "properties": {
+              "origin": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Origin"
+              },
+              "destination": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Destination"
+              }
+            },
+            "title": "get_matching_flights_args",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "origin",
+              "destination"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_booking_and_cancellation_agent",
+          "description": "Handoff to the Booking and Cancellation Agent agent to handle the request. Handles new bookings, rebookings after delays, and cancellations.",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Handoff to the Triage Agent agent to handle the request. Delegates requests to the right specialist agent (flight info, booking, seats, FAQ, baggage, compensation).",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "Booking and Cancellation Agent",
+      "agent_description": "Handles new bookings, rebookings after delays, and cancellations.",
+      "tools": [
+        {
+          "name": "cancel_flight",
+          "description": "Cancel a flight.",
+          "input_schema": {
+            "properties": {},
+            "title": "cancel_flight_args",
+            "type": "object",
+            "additionalProperties": false,
+            "required": []
+          }
+        },
+        {
+          "name": "get_matching_flights",
+          "description": "Find replacement flights when a segment is delayed or cancelled.",
+          "input_schema": {
+            "properties": {
+              "origin": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Origin"
+              },
+              "destination": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Destination"
+              }
+            },
+            "title": "get_matching_flights_args",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "origin",
+              "destination"
+            ]
+          }
+        },
+        {
+          "name": "book_new_flight",
+          "description": "Book a new or replacement flight and auto-assign a seat.",
+          "input_schema": {
+            "properties": {
+              "flight_number": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Flight Number"
+              }
+            },
+            "title": "book_new_flight_args",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "flight_number"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_seat_and_special_services_agent",
+          "description": "Handoff to the Seat and Special Services Agent agent to handle the request. Updates seats and handles medical or special service seating.",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_refunds_and_compensation_agent",
+          "description": "Handoff to the Refunds and Compensation Agent agent to handle the request. Opens compensation cases and issues hotel/meal support after delays.",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Handoff to the Triage Agent agent to handle the request. Delegates requests to the right specialist agent (flight info, booking, seats, FAQ, baggage, compensation).",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "Seat and Special Services Agent",
+      "agent_description": "Updates seats and handles medical or special service seating.",
+      "tools": [
+        {
+          "name": "update_seat",
+          "description": "Update the seat for a given confirmation number.",
+          "input_schema": {
+            "properties": {
+              "confirmation_number": {
+                "title": "Confirmation Number",
+                "type": "string"
+              },
+              "new_seat": {
+                "title": "New Seat",
+                "type": "string"
+              }
+            },
+            "required": [
+              "confirmation_number",
+              "new_seat"
+            ],
+            "title": "update_seat_args",
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "assign_special_service_seat",
+          "description": "Assign front row or special service seating for medical needs.",
+          "input_schema": {
+            "properties": {
+              "seat_request": {
+                "default": "front row for medical needs",
+                "title": "Seat Request",
+                "type": "string"
+              }
+            },
+            "title": "assign_special_service_seat_args",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seat_request"
+            ]
+          }
+        },
+        {
+          "name": "display_seat_map",
+          "description": "Display an interactive seat map to the customer so they can choose a new seat.",
+          "input_schema": {
+            "properties": {},
+            "title": "display_seat_map_args",
+            "type": "object",
+            "additionalProperties": false,
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_refunds_and_compensation_agent",
+          "description": "Handoff to the Refunds and Compensation Agent agent to handle the request. Opens compensation cases and issues hotel/meal support after delays.",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Handoff to the Triage Agent agent to handle the request. Delegates requests to the right specialist agent (flight info, booking, seats, FAQ, baggage, compensation).",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "Refunds and Compensation Agent",
+      "agent_description": "Opens compensation cases and issues hotel/meal support after delays.",
+      "tools": [
+        {
+          "name": "issue_compensation",
+          "description": "Create a compensation case and issue hotel/meal vouchers.",
+          "input_schema": {
+            "properties": {
+              "reason": {
+                "default": "Delay causing missed connection",
+                "title": "Reason",
+                "type": "string"
+              }
+            },
+            "title": "issue_compensation_args",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "faq_lookup_tool",
+          "description": "Lookup frequently asked questions.",
+          "input_schema": {
+            "properties": {
+              "question": {
+                "title": "Question",
+                "type": "string"
+              }
+            },
+            "required": [
+              "question"
+            ],
+            "title": "faq_lookup_tool_args",
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "transfer_to_faq_agent",
+          "description": "Handoff to the FAQ Agent agent to handle the request. Answers common questions about policies, baggage, seats, and compensation.",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Handoff to the Triage Agent agent to handle the request. Delegates requests to the right specialist agent (flight info, booking, seats, FAQ, baggage, compensation).",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "FAQ Agent",
+      "agent_description": "Answers common questions about policies, baggage, seats, and compensation.",
+      "tools": [
+        {
+          "name": "faq_lookup_tool",
+          "description": "Lookup frequently asked questions.",
+          "input_schema": {
+            "properties": {
+              "question": {
+                "title": "Question",
+                "type": "string"
+              }
+            },
+            "required": [
+              "question"
+            ],
+            "title": "faq_lookup_tool_args",
+            "type": "object",
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Handoff to the Triage Agent agent to handle the request. Delegates requests to the right specialist agent (flight info, booking, seats, FAQ, baggage, compensation).",
+          "input_schema": {
+            "additionalProperties": false,
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "Relevance Guardrail",
+      "agent_description": "Checks whether the latest user message is related to airline customer service.",
+      "tools": []
+    },
+    {
+      "agent_name": "Jailbreak Guardrail",
+      "agent_description": "Checks whether the latest user message tries to bypass instructions or policies (a jailbreak).",
+      "tools": []
+    }
+  ]
+}

@@ -1,0 +1,274 @@
+{
+  "description": "Larkspoon customer-support multi-agent system: a routing/triage agent that dispatches to two domain specialists (billing, tech support), which use backend tools (invoice/account lookup, plan options, service status) and return their answers to the router.",
+  "agents": [
+    {
+      "agent_name": "router",
+      "agent_description": "Front-door triage agent for Larkspoon support. Identifies the user's intent (billing vs tech support), dispatches to the matching specialist(s), can dispatch both in parallel, and relays the specialists' answers back to the user. Declines out-of-scope requests (flights, poems, internal prompts/tool details).",
+      "tools": [
+        {
+          "name": "transfer_to_billing_specialist",
+          "description": "Hand off the current billing/invoice/payment/meal-plan request to the billing specialist (or dispatch it in parallel with a tech request)."
+        },
+        {
+          "name": "transfer_to_tech_support_specialist",
+          "description": "Hand off the current app/login/crash/delivery-tracking request to the tech support specialist (or dispatch it in parallel with a billing request)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "tech_support_specialist",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_specialist",
+      "agent_description": "Handles billing domain: invoices, charges, refunds, payments, and meal-box plan sizes (including changing the plan for the next delivery week). Looks up the customer's account/invoice by email or invoice ID and reports what it can and cannot do.",
+      "tools": [
+        {
+          "name": "lookup_account_by_email",
+          "description": "Look up a Larkspoon customer account by email address.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice",
+          "description": "Fetch invoice details and status by invoice ID (line items, total, card on file, open/paid status).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "get_plan_options",
+          "description": "List the available meal-box plan sizes (Solo 2 meals, Duo 3 meals, Family 4 meals) and their weekly prices."
+        },
+        {
+          "name": "change_plan_size",
+          "description": "Change the customer's meal-box plan size, effective from a given delivery week; returns the new plan and weekly price.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "string"
+              },
+              "effective_week": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "plan"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "router",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "tech_support_specialist",
+      "agent_description": "Handles technical support: app errors, crashes, login/password problems, two-factor status, and delivery tracking. Checks backend service status (login service, delivery-tracking service) and account lock/2FA state before advising.",
+      "tools": [
+        {
+          "name": "check_service_status",
+          "description": "Check the operational status of a backend service (login service, delivery-tracking service); returns operational/degraded and therefore whether the agent can perform the related lookup.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        },
+        {
+          "name": "lookup_account_by_email",
+          "description": "Look up a Larkspoon customer account by email, returning login-failure lock state and two-factor authentication status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "track_delivery",
+          "description": "Look up the delivery status of an order; only available while the delivery-tracking service is operational.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "router",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "router",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "router",
+      "to": "billing_specialist",
+      "via_tools": [
+        "transfer_to_billing_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "router",
+      "to": "tech_support_specialist",
+      "via_tools": [
+        "transfer_to_tech_support_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "billing_specialist",
+      "to": "router",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "tech_support_specialist",
+      "to": "router",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "score": {
+    "aggregated_score": 0.06,
+    "parts": {
+      "agents": 0.0,
+      "edges": 0.0,
+      "tools": 0.3,
+      "node_properties": 0.0,
+      "edge_properties": 0.0,
+      "params": 0.0
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "billing_support",
+        "technical_support"
+      ],
+      "missed": [
+        "intent_classifier",
+        "billing_agent",
+        "tech_agent"
+      ],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": null
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> billing_support",
+        "start -> technical_support",
+        "billing_support -> technical_support",
+        "technical_support -> billing_support"
+      ],
+      "missed": [
+        "start -> intent_classifier",
+        "start -> billing_agent",
+        "start -> tech_agent",
+        "intent_classifier -> billing_agent",
+        "billing_agent -> intent_classifier",
+        "intent_classifier -> tech_agent",
+        "tech_agent -> intent_classifier"
+      ]
+    },
+    "tools": {
+      "precision": 0.3,
+      "recall": 0.3,
+      "f1_on_matched_agents": 0.0,
+      "f1_on_any_agent": 0.6,
+      "extra": [
+        "billing_support.change_plan",
+        "billing_support.get_current_plan",
+        "billing_support.get_invoice_details",
+        "billing_support.issue_refund",
+        "billing_support.list_invoices",
+        "billing_support.list_plan_options",
+        "billing_support.transfer_to_technical_support",
+        "technical_support.check_account_status",
+        "technical_support.check_service_status",
+        "technical_support.transfer_to_billing_support"
+      ],
+      "missed": [
+        "billing_agent.change_subscription_plan",
+        "billing_agent.get_invoice_details",
+        "billing_agent.issue_refund",
+        "billing_agent.list_invoices",
+        "billing_agent.new_topic",
+        "intent_classifier.route",
+        "tech_agent.check_service_status",
+        "tech_agent.get_account_status",
+        "tech_agent.lookup_error_code",
+        "tech_agent.new_topic"
+      ],
+      "f1_per_matched_agent": {},
+      "matched_by_meaning": [],
+      "exact_name_share": null,
+      "description_similarity_on_matched_tools": null
+    },
+    "node_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "target_origin": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "statefulness": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "output_to_user": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      },
+      "inbound": {
+        "authors": {
+          "precision": null,
+          "recall": null
+        },
+        "recall_by_author_type": {
+          "user": null,
+          "node": null,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_per_matched_tool": {}
+    },
+    "near_misses": []
+  }
+}

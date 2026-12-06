@@ -1,0 +1,72 @@
+{
+  "agents": [
+    {
+      "agent_name": "Greenhouse Assistant",
+      "agent_description": "User-facing entry agent and orchestrator for Fernhill Greenhouse. It parses the user's request, calls the greenhouse tool set (zone sensor readings, temperature targets, irrigation scheduling, weather, plant symptom lookup, observation logging, planting calendars, irrigation-water nutrients), and writes one final reply that reports each result under a short heading.",
+      "tools": [
+        {
+          "name": "get_zone_conditions",
+          "description": "Returns the latest temperature, humidity and soil moisture readings for a greenhouse zone. Parameters: zone, one of Z1, Z2, Z3, Z4."
+        },
+        {
+          "name": "set_temperature_target",
+          "description": "Sets the target temperature for a zone. Parameters: zone, target_celsius. On success the tool result is the acknowledgement string Yes."
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone. Parameters: zone, start_time, run_length_minutes. There is no date parameter, so a date argument yields a field-level error rendered as tomorrow not found."
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the near-term weather forecast. Parameters: none."
+        },
+        {
+          "name": "lookup_plant_symptoms",
+          "description": "Looks up possible causes and treatments for a plant symptom. Parameters: symptom, crop. Returns not found when the knowledge base has no entry."
+        },
+        {
+          "name": "record_observation",
+          "description": "Logs a textual observation against a zone. Parameters: zone, note. Result string is the acknowledgement Yes."
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, planting-out and harvest months for a crop. Parameters: crop."
+        },
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Returns nitrogen and potassium levels of the irrigation water per zone. Parameters: zone."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Greenhouse Assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

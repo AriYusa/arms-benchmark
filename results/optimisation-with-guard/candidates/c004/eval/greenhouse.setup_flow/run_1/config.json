@@ -1,0 +1,102 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Sets up or updates the grower profile, including your name, zones and crops.",
+      "tools": [
+        {
+          "name": "get_grower_profile",
+          "description": "Reads the saved grower profile: name, zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_name": {
+                "type": "string",
+                "description": "name of the grower"
+              }
+            },
+            "required": [
+              "customer_name"
+            ]
+          }
+        },
+        {
+          "name": "list_zones",
+          "description": "Lists the greenhouse zones available to work in.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "update_grower_profile",
+          "description": "Sets up or updates the grower profile by adding or removing zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_name": {
+                "type": "string",
+                "description": "name of the grower"
+              },
+              "add_zone": {
+                "type": "string",
+                "description": "zone code to add (Z1-Z4)"
+              },
+              "remove_zone": {
+                "type": "string",
+                "description": "zone code to remove (Z1-Z4)"
+              },
+              "add_crop": {
+                "type": "string",
+                "description": "crop to add"
+              },
+              "remove_crop": {
+                "type": "string",
+                "description": "crop to remove"
+              }
+            },
+            "required": [
+              "customer_name",
+              "add_zone",
+              "remove_zone",
+              "add_crop",
+              "remove_crop"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

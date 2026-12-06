@@ -1,0 +1,344 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles vegetable and herb crops, greenhouse conditions, pests and plant health, watering, and nutrient questions.",
+      "tools": [
+        {
+          "name": "get_zone_climate_readings",
+          "description": "Returns the latest temperature, humidity and soil moisture readings for a zone, with a reading timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code such as Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_forecast",
+          "description": "Returns the site-wide one-day weather forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_crop_scout_agent",
+          "description": "Transfer the conversation to crop_scout_agent: Handles plant health, pest and disease checks, and growing advice, including planting calendars and crop rotation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_tech_agent",
+          "description": "Transfer the conversation to irrigation_tech_agent: Handles watering schedules, irrigation runs, and irrigation-water nutrient records.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_scout_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "irrigation_tech_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "crop_scout_agent",
+      "agent_description": "Handles plant health, pest and disease checks, and growing advice, including planting calendars and crop rotation.",
+      "tools": [
+        {
+          "name": "create_scouting_record",
+          "description": "Creates a new pest/disease scouting observation record for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code such as Z2"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "observed symptoms"
+              },
+              "severity": {
+                "type": "string",
+                "description": "severity rating"
+              },
+              "observation_date": {
+                "type": "string",
+                "description": "date observed"
+              }
+            },
+            "required": [
+              "zone",
+              "symptoms",
+              "severity",
+              "observation_date"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_grower_lead",
+          "description": "Transfer the conversation to grower_lead: Handles vegetable and herb crops, greenhouse conditions, pests and plant health, watering, and nutrient questions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "grower_lead",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "irrigation_tech_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_tech_agent",
+      "agent_description": "Handles watering schedules, irrigation runs, and irrigation-water nutrient records.",
+      "tools": [
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Returns the irrigation-water readings for a zone: pH, EC, nitrogen, potassium.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code such as Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "create_watering_schedule",
+          "description": "Creates an active recurring watering schedule for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code such as Z2"
+              },
+              "time": {
+                "type": "string",
+                "description": "daily start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run duration"
+              },
+              "timezone": {
+                "type": "string",
+                "description": "timezone of the start time"
+              }
+            },
+            "required": [
+              "zone",
+              "time",
+              "duration_minutes",
+              "timezone"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_grower_lead",
+          "description": "Transfer the conversation to grower_lead: Handles vegetable and herb crops, greenhouse conditions, pests and plant health, watering, and nutrient questions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "grower_lead",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "crop_scout_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "crop_scout_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_tech_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_lead",
+      "to": "crop_scout_agent",
+      "via_tools": [
+        "transfer_to_crop_scout_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_scout_agent",
+      "to": "grower_lead",
+      "via_tools": [
+        "transfer_to_grower_lead"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_lead",
+      "to": "irrigation_tech_agent",
+      "via_tools": [
+        "transfer_to_irrigation_tech_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_tech_agent",
+      "to": "grower_lead",
+      "via_tools": [
+        "transfer_to_grower_lead"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

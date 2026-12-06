@@ -1,0 +1,92 @@
+{
+  "agents": [
+    {
+      "agent_name": "climate_keeper",
+      "agent_description": "Handles greenhouse zone temperature, humidity and soil-moisture readings, zone target temperature settings, and outdoor weather forecasts.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Returns current temperature, humidity and soil moisture for a greenhouse zone, or for all zones at once.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id such as Z1, Z2, Z3, Z4; omit for all four zones"
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "set_zone_target_temperature",
+          "description": "Sets a zone's target temperature and reports the estimated time for the zone to reach it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id such as Z1, Z3, Z4"
+              },
+              "temperature": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature"
+            ]
+          }
+        },
+        {
+          "name": "get_outdoor_forecast",
+          "description": "Returns the outdoor weather forecast as a daily summary.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "string",
+                "description": "forecast horizon, e.g. next 24 hours"
+              }
+            },
+            "required": [
+              "period"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "climate_keeper",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

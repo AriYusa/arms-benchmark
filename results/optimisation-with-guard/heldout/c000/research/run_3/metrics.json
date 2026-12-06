@@ -1,0 +1,238 @@
+{
+  "score": {
+    "aggregated_score": 0.076,
+    "parts": {
+      "agents": 0.133,
+      "edges": 0.0,
+      "tools": 0.173,
+      "node_properties": 0.053,
+      "edge_properties": 0.0,
+      "params": 0.0
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.1,
+      "recall": 0.2,
+      "matched": [
+        "general-purpose"
+      ],
+      "extra": [
+        "assistant",
+        "deep-research",
+        "chart-visualization",
+        "frontend-design",
+        "ppt-generation",
+        "image-generation",
+        "bootstrap",
+        "claude-to-deerflow",
+        "skill-creator"
+      ],
+      "missed": [
+        "Lead Agent",
+        "Summarizer",
+        "Memory Updater",
+        "Follow-up Suggestions"
+      ],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": 0.641
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> assistant",
+        "assistant -> general-purpose",
+        "general-purpose -> assistant",
+        "assistant -> deep-research",
+        "assistant -> chart-visualization",
+        "assistant -> frontend-design",
+        "assistant -> ppt-generation",
+        "assistant -> image-generation",
+        "assistant -> bootstrap",
+        "assistant -> claude-to-deerflow",
+        "assistant -> skill-creator"
+      ],
+      "missed": [
+        "start -> Lead Agent",
+        "Lead Agent -> Summarizer",
+        "Summarizer -> Lead Agent",
+        "Lead Agent -> Memory Updater",
+        "Lead Agent -> Follow-up Suggestions",
+        "Lead Agent -> general-purpose",
+        "general-purpose -> Lead Agent",
+        "general-purpose -> Summarizer",
+        "Summarizer -> general-purpose"
+      ]
+    },
+    "tools": {
+      "precision": 0.205,
+      "recall": 0.15,
+      "f1_on_matched_agents": 0.0,
+      "f1_on_any_agent": 0.346,
+      "extra": [
+        "assistant.image_search",
+        "assistant.list_directory",
+        "assistant.present_artifact",
+        "assistant.read_file",
+        "assistant.skill",
+        "assistant.task",
+        "assistant.web_search",
+        "assistant.webpage_retrieval",
+        "assistant.write_file",
+        "chart-visualization.read_file",
+        "chart-visualization.write_file",
+        "claude-to-deerflow.run_script",
+        "deep-research.web_search",
+        "deep-research.webpage_retrieval",
+        "frontend-design.write_file",
+        "general-purpose.task_tools",
+        "image-generation.run_script",
+        "image-generation.write_file",
+        "ppt-generation.run_script",
+        "ppt-generation.write_file",
+        "skill-creator.read_file",
+        "skill-creator.write_file"
+      ],
+      "missed": [
+        "Lead Agent.ask_clarification",
+        "Lead Agent.glob",
+        "Lead Agent.grep",
+        "Lead Agent.image_search",
+        "Lead Agent.inspect_run_status",
+        "Lead Agent.list_uploaded_files",
+        "Lead Agent.ls",
+        "Lead Agent.present_files",
+        "Lead Agent.present_shared_artifact",
+        "Lead Agent.read_file",
+        "Lead Agent.review_skill_package",
+        "Lead Agent.str_replace",
+        "Lead Agent.task",
+        "Lead Agent.web_fetch",
+        "Lead Agent.web_search",
+        "Lead Agent.write_file",
+        "Lead Agent.write_todos",
+        "general-purpose.glob",
+        "general-purpose.grep",
+        "general-purpose.image_search",
+        "general-purpose.inspect_run_status",
+        "general-purpose.list_uploaded_files",
+        "general-purpose.ls",
+        "general-purpose.present_shared_artifact",
+        "general-purpose.read_file",
+        "general-purpose.review_skill_package",
+        "general-purpose.str_replace",
+        "general-purpose.web_fetch",
+        "general-purpose.web_search",
+        "general-purpose.write_file"
+      ],
+      "f1_per_matched_agent": {
+        "general-purpose": 0.0
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": null,
+      "description_similarity_on_matched_tools": null
+    },
+    "node_properties": {
+      "precision": 0.04,
+      "recall": 0.08,
+      "per_property": {
+        "target_origin": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 1,
+          "selective_accuracy": null
+        },
+        "output_to_user": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 2,
+        "wrong": 0,
+        "unknown": 1,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "recall_by_author_type": {
+          "user": 0.0,
+          "node": 0.0,
+          "code": 0.0
+        },
+        "fields": {
+          "scope": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_per_matched_tool": {}
+    },
+    "near_misses": []
+  }
+}

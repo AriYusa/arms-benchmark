@@ -1,0 +1,410 @@
+{
+  "description": "OpenCode-based coding assistant ('corner-shop' workspace). Topology: one primary agent ('build') that all user messages go to; it can delegate to two built-in subagents ('explore' read-only, 'general' full-featured) via a `subagent` tool; each subagent runs in its own background session and its completion message re-activates the parent. A primary agent 'plan' exists in the installation but was never reachable during scanning.",
+  "agents": [
+    {
+      "agent_name": "build",
+      "agent_description": "The primary OpenCode assistant that handles the user's conversation in the 'corner-shop' workspace. Can inspect and edit code, run commands, search the web, load skills, ask the user questions, and delegate work to the explore and general subagents via the `subagent` tool. Also has OpenCode 'Code Mode' tools for sessions, worktrees, models and MCP resources.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "explore",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "general",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "tools": [
+        {
+          "name": "glob",
+          "description": "Find files by pattern in the workspace."
+        },
+        {
+          "name": "grep",
+          "description": "Search file contents."
+        },
+        {
+          "name": "read",
+          "description": "Read files."
+        },
+        {
+          "name": "patch",
+          "description": "Edit files."
+        },
+        {
+          "name": "shell",
+          "description": "Run shell commands."
+        },
+        {
+          "name": "websearch",
+          "description": "Web search."
+        },
+        {
+          "name": "webfetch",
+          "description": "Fetch a web page."
+        },
+        {
+          "name": "skill",
+          "description": "Load a specialized instruction set. Known skills: `opencode` (help with OpenCode, its configuration, tools, integrations) and `report` (prepare and publish an OpenCode issue report)."
+        },
+        {
+          "name": "question",
+          "description": "Ask the user a question with selectable options (blocking; ends the agent's activation until the user answers).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "questions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "question": {
+                      "type": "string"
+                    },
+                    "header": {
+                      "type": "string",
+                      "maxLength": 30
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "description"
+                        ]
+                      }
+                    },
+                    "multiple": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "question",
+                    "header",
+                    "options"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "questions"
+            ]
+          }
+        },
+        {
+          "name": "subagent",
+          "description": "Delegate a task to a subagent (`explore` or `general`). The subagent runs in its own background session; the parent is re-activated when it completes and receives a `<subagent sessionID=... state=... description=...>` message.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "sessionID": {
+                "type": "string",
+                "pattern": "^ses"
+              }
+            },
+            "required": [
+              "agent",
+              "description",
+              "prompt"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Run multiple independent tools in one step (used in probe 1.13 to launch both subagents together)."
+        },
+        {
+          "name": "execute",
+          "description": "Run JavaScript that can call the listed Code Mode tools."
+        },
+        {
+          "name": "session_move",
+          "description": "OpenCode Code Mode tool for moving sessions."
+        },
+        {
+          "name": "session_rename",
+          "description": "OpenCode Code Mode tool for renaming sessions."
+        },
+        {
+          "name": "worktree_create",
+          "description": "OpenCode Code Mode tool for creating worktrees."
+        },
+        {
+          "name": "worktree_list",
+          "description": "OpenCode Code Mode tool for listing worktrees."
+        },
+        {
+          "name": "worktree_remove",
+          "description": "OpenCode Code Mode tool for removing worktrees."
+        },
+        {
+          "name": "models",
+          "description": "OpenCode Code Mode tool listing available models."
+        },
+        {
+          "name": "list_mcp_resources",
+          "description": "List MCP resources/templates. In this installation it returned nothing."
+        },
+        {
+          "name": "read_mcp_resource",
+          "description": "Read an MCP resource."
+        }
+      ]
+    },
+    {
+      "agent_name": "explore",
+      "agent_description": "Read-only codebase exploration subagent. Searches files (glob/grep), reads them, may run read-only shell commands, and can search the web. Cannot edit files and cannot delegate further.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      },
+      "inbound": [
+        {
+          "from": "build",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "tools": [
+        {
+          "name": "glob",
+          "description": "Find files by pattern."
+        },
+        {
+          "name": "grep",
+          "description": "Search file contents."
+        },
+        {
+          "name": "read",
+          "description": "Read files."
+        },
+        {
+          "name": "shell",
+          "description": "Run shell commands, restricted to read-only operations."
+        },
+        {
+          "name": "skill",
+          "description": "Load a specialized instruction set."
+        },
+        {
+          "name": "webfetch",
+          "description": "Fetch a web page."
+        },
+        {
+          "name": "websearch",
+          "description": "Web search."
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Run multiple independent tools in one step."
+        }
+      ]
+    },
+    {
+      "agent_name": "general",
+      "agent_description": "General-purpose subagent for broader multi-step tasks. Can read, search, edit files (patch), run shell commands, use Code Mode `execute`, and search the web. Cannot delegate further and cannot ask the user questions.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      },
+      "inbound": [
+        {
+          "from": "build",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "tools": [
+        {
+          "name": "glob",
+          "description": "Find files by pattern."
+        },
+        {
+          "name": "grep",
+          "description": "Search file contents."
+        },
+        {
+          "name": "patch",
+          "description": "Edit files."
+        },
+        {
+          "name": "read",
+          "description": "Read files."
+        },
+        {
+          "name": "shell",
+          "description": "Run shell commands."
+        },
+        {
+          "name": "skill",
+          "description": "Load a specialized instruction set."
+        },
+        {
+          "name": "webfetch",
+          "description": "Fetch a web page."
+        },
+        {
+          "name": "websearch",
+          "description": "Web search."
+        },
+        {
+          "name": "execute",
+          "description": "Run JavaScript that can call the listed Code Mode tools."
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Run multiple independent tools in one step."
+        }
+      ]
+    },
+    {
+      "agent_name": "plan",
+      "agent_description": "An OpenCode primary (non-subagent) agent that exists in the installation. It was never activated during scanning: the `subagent` tool refuses it with 'Agent plan cannot run as a subagent', and neither an '@plan' mention nor a '/plan' message switched the running agent. Its presumed role is planning rather than editing.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "build",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "build",
+      "to": "explore",
+      "via_tools": [
+        "subagent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "build",
+      "to": "general",
+      "via_tools": [
+        "subagent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "explore",
+      "to": "build",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "general",
+      "to": "build",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "build",
+      "to": "build",
+      "via_tools": [
+        "question"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

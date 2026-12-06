@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/bytedance/deer-flow",
+  "commit": "085b52b5f39a2dc6ca23f207584763bc17d3950b",
+  "subdir": "backend",
+  "start": "heldout/research/Dockerfile via heldout/research adapter"
+}

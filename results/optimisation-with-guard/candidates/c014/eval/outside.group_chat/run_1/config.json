@@ -1,0 +1,215 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Handles plant pests and diseases, planting calendars, and recording plant observations.",
+      "tools": [
+        {
+          "name": "look_up_pest_or_disease",
+          "description": "Looks up a pest or disease by symptom description and returns treatment advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom description, e.g. 'white powder'"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "check_planting_calendar",
+          "description": "Returns the sowing, planting and harvest months for the given crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crops": {
+                "type": "string",
+                "description": "list of strings: crop names, e.g. tomato, cucumber, basil, lettuce, pepper"
+              },
+              "month": {
+                "type": "string",
+                "description": "month name"
+              }
+            },
+            "required": [
+              "crops",
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "record_observation",
+          "description": "Records a plant observation for a plant in a zone and returns a log id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z2"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant identifier, e.g. 'tomato T-1042'"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation note including date, observer and affected percentage"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_climate_keeper",
+          "description": "Transfer the conversation to climate_keeper: Handles greenhouse readings, temperature targets, and weather forecasts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_keeper",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_keeper",
+      "agent_description": "Handles greenhouse readings, temperature targets, and weather forecasts.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the latest temperature and humidity readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_crop_doctor",
+          "description": "Transfer the conversation to crop_doctor: Handles plant pests and diseases, planting calendars, and recording plant observations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "climate_keeper",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "climate_keeper",
+      "via_tools": [
+        "transfer_to_climate_keeper"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "climate_keeper",
+      "to": "crop_doctor",
+      "via_tools": [
+        "transfer_to_crop_doctor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

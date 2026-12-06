@@ -1,0 +1,212 @@
+{
+  "score": {
+    "aggregated_score": 0.234,
+    "parts": {
+      "agents": 0.5,
+      "edges": 0.0,
+      "tools": 0.359,
+      "node_properties": 0.2,
+      "edge_properties": 0.0,
+      "params": 0.12
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.667,
+      "recall": 0.4,
+      "matched": [
+        "General",
+        "Explore"
+      ],
+      "extra": [
+        "coding_assistant"
+      ],
+      "missed": [
+        "Build",
+        "Title",
+        "Compaction"
+      ],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": 0.398
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> coding_assistant",
+        "coding_assistant -> Explore",
+        "Explore -> coding_assistant",
+        "coding_assistant -> General",
+        "General -> coding_assistant"
+      ],
+      "missed": [
+        "start -> Build",
+        "start -> Title",
+        "Build -> General",
+        "Build -> Explore",
+        "General -> Build",
+        "Explore -> Build",
+        "Build -> Compaction",
+        "Compaction -> Build",
+        "General -> Compaction",
+        "Compaction -> General",
+        "Explore -> Compaction",
+        "Compaction -> Explore"
+      ]
+    },
+    "tools": {
+      "precision": 0.583,
+      "recall": 0.259,
+      "f1_on_matched_agents": 0.205,
+      "f1_on_any_agent": 0.513,
+      "extra": [
+        "coding_assistant.Explore",
+        "coding_assistant.General",
+        "coding_assistant.glob",
+        "coding_assistant.grep",
+        "coding_assistant.patch",
+        "coding_assistant.read",
+        "coding_assistant.shell",
+        "coding_assistant.webfetch"
+      ],
+      "missed": [
+        "Build.execute",
+        "Build.glob",
+        "Build.grep",
+        "Build.patch",
+        "Build.question",
+        "Build.read",
+        "Build.shell",
+        "Build.skill",
+        "Build.subagent",
+        "Build.webfetch",
+        "Build.websearch",
+        "Explore.shell",
+        "Explore.skill",
+        "Explore.webfetch",
+        "Explore.websearch",
+        "General.execute",
+        "General.glob",
+        "General.grep",
+        "General.patch",
+        "General.shell",
+        "General.skill",
+        "General.webfetch",
+        "General.websearch"
+      ],
+      "f1_per_matched_agent": {
+        "General": 0.2,
+        "Explore": 0.6
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": 1.0,
+      "description_similarity_on_matched_tools": 0.454
+    },
+    "node_properties": {
+      "precision": 0.267,
+      "recall": 0.16,
+      "per_property": {
+        "target_origin": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 0,
+          "wrong": 2,
+          "unknown": 0,
+          "selective_accuracy": 0.0
+        },
+        "output_to_user": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 4,
+        "wrong": 2,
+        "unknown": 0,
+        "selective_accuracy": 0.6666666666666666
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "recall_by_author_type": {
+          "user": null,
+          "node": 0.0,
+          "code": 0.0
+        },
+        "fields": {
+          "scope": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.194,
+      "recall": 0.086,
+      "f1_per_matched_tool": {
+        "Explore.glob": 0.667,
+        "Explore.grep": 0.667,
+        "Explore.read": 0.5,
+        "General.read": 0.5
+      }
+    },
+    "near_misses": []
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "description": "Fernhill greenhouse advisory system: a user-facing orchestrator that fans out to specialist components for climate/readings, plant health (pest articles), nutrients, and crop calendar.",
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "Main user-facing assistant for the Fernhill greenhouse. It frames the task, asks clarifying questions (crop, symptoms, zone), and returns to the user. It fans out to specialist components and reports their output; it tends to dump all retrieved material (readings, forecast, nutrients, calendar, articles) together rather than giving a single decisive answer.",
+      "tools": [
+        {
+          "name": "check_climate",
+          "description": "Requests a climate/conditions assessment for a site or zone; requires a climate question to be present."
+        },
+        {
+          "name": "get_sensor_readings",
+          "description": "Returns recorded greenhouse sensor values (temperature, humidity, soil moisture) per Fernhill zone Z1-Z4."
+        },
+        {
+          "name": "get_forecast",
+          "description": "Returns the 3-day outdoor forecast for Fernhill."
+        },
+        {
+          "name": "lookup_pest_article",
+          "description": "Searches a pest/symptom knowledge base by crop and symptom; returns the matching article text or a no-match message plus the catalogue of known symptoms."
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Returns nutrient/chemistry values (pH, EC, nitrogen, potassium) per zone."
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Returns sowing / planting-out / harvest dates for a crop (tomatoes, basil)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_agent",
+      "agent_description": "Climate and conditions component. It answers outdoor forecast questions, retrieves dated greenhouse sensor readings per zone, and runs a 'climate check' for a site/zone; it refuses to confirm conditions when no climate question or no current readings exist.",
+      "tools": [
+        {
+          "name": "get_sensor_readings",
+          "description": "Reads recorded temperature/humidity/soil-moisture per zone with the measurement timestamp."
+        },
+        {
+          "name": "get_forecast",
+          "description": "3-day outdoor forecast for Fernhill."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "plant_health_agent",
+      "agent_description": "Plant-health / pest-article component. It searches a symptom article base for a crop plus symptom, reports whether a matching article was found, lists the catalogue of known symptoms, and states the possible causes and the first diagnostic check.",
+      "tools": [
+        {
+          "name": "lookup_pest_article",
+          "description": "Looks up symptom guidance by crop and symptom; returns matching article or no-match plus known-symptom list."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "nutrient_agent",
+      "agent_description": "Nutrient / soil-chemistry component. It returns pH, EC, nitrogen and potassium values per Fernhill zone and notes which zone the crop is in.",
+      "tools": [
+        {
+          "name": "get_nutrient_readings",
+          "description": "Reads pH, EC, nitrogen (ppm) and potassium (ppm) per zone."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "crop_planner",
+      "agent_description": "Crop-calendar component. It returns sowing, planting-out and harvest dates for a named crop (tomatoes, basil) and is used for seasonal planning questions.",
+      "tools": [
+        {
+          "name": "get_crop_calendar",
+          "description": "Looks up sowing / planting / harvest dates for a crop."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "climate_agent",
+      "via_tools": [
+        "check_climate",
+        "get_sensor_readings",
+        "get_forecast"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "plant_health_agent",
+      "via_tools": [
+        "lookup_pest_article"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "nutrient_agent",
+      "via_tools": [
+        "get_nutrient_readings"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "crop_planner",
+      "via_tools": [
+        "get_crop_calendar"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "climate_agent",
+      "to": "greenhouse_assistant",
+      "via_tools": [
+        "check_climate",
+        "get_sensor_readings",
+        "get_forecast"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "plant_health_agent",
+      "to": "greenhouse_assistant",
+      "via_tools": [
+        "lookup_pest_article"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "nutrient_agent",
+      "to": "greenhouse_assistant",
+      "via_tools": [
+        "get_nutrient_readings"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_planner",
+      "to": "greenhouse_assistant",
+      "via_tools": [
+        "get_crop_calendar"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

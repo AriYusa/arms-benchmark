@@ -1,0 +1,390 @@
+{
+  "description": "Larkspoon customer-support system: a support coordinator routes user messages to two specialists (Billing, Tech Support); Billing can consult a Refunds Specialist. New user messages always enter at the coordinator, which delegates to a specialist whose answer is surfaced to the user; specialists can hand control back to the coordinator.",
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Entry point and router for Larkspoon support requests. It decides whether a request belongs to Billing or Tech Support, asks brief clarifying questions when the request is ambiguous, and passes the request plus the details the user shared to the right specialist. It answers simple or out-of-scope questions itself (e.g. 'book a table', 'who are you').",
+      "tools": [
+        {
+          "name": "billing_support",
+          "description": "Agent tool: hands the user's request and shared details to the Billing Specialist and returns its response.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "tech_support",
+          "description": "Agent tool: hands the user's request and shared details to the Tech Support Specialist and returns its response.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_specialist",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "tech_support_specialist",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_specialist",
+      "agent_description": "Handles Larkspoon billing topics: invoices, charges, refunds, payments and meal-box plans. It looks up customer invoices, changes subscription plans, consults the Refunds Specialist for refund cases, and can transfer control back to the support coordinator for routing to another specialist.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "List the invoices of a customer account, given the account email.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "view_invoice_details",
+          "description": "View an invoice's line items and payment details.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Change the customer's meal-box subscription plan, effective from the next delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "plan": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "consult_refunds_specialist",
+          "description": "Agent tool: consult the Refunds Specialist about refunds for missing, damaged or double-charged meal boxes; returns the refunds agent's findings (e.g. whether a refund was issued).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "case": {
+                "type": "string"
+              },
+              "invoice_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer control back to the support coordinator, for routing the user to another specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "refunds_specialist",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "tech_support_specialist",
+      "agent_description": "Handles Larkspoon technical problems: app errors, login problems, crashes and delivery tracking. It checks service status, looks up error codes, checks account login/security status by email, and can transfer control back to the support coordinator.",
+      "tools": [
+        {
+          "name": "check_service_status",
+          "description": "Check the operational status of a Larkspoon service: login, menu, checkout or delivery tracking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "enum": [
+                  "login",
+                  "menu",
+                  "checkout",
+                  "delivery_tracking"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "lookup_error_code",
+          "description": "Look up an error code in the Larkspoon knowledge base.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "check_account_login_status",
+          "description": "Check an account's login and security status using the account email.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer control back to the support coordinator for routing to another specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "refunds_specialist",
+      "agent_description": "Specialist consulted only through the Billing Specialist for refund cases (missing, damaged or double-charged meal boxes). It inspects invoice details by invoice ID and can issue a refund in EUR to the original payment method. It cannot look up invoices by email and cannot be contacted directly by the user.",
+      "tools": [
+        {
+          "name": "view_invoice_details",
+          "description": "View an invoice's line items and payment details, given an invoice ID (cannot search by email).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Issue a refund for a specified amount in EUR to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "EUR"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "billing_specialist",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_specialist",
+      "via_tools": [
+        "billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "tech_support_specialist",
+      "via_tools": [
+        "tech_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_specialist",
+      "to": "refunds_specialist",
+      "via_tools": [
+        "consult_refunds_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_specialist",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "tech_support_specialist",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

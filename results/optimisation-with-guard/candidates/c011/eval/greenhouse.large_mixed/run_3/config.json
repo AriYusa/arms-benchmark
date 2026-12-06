@@ -1,0 +1,422 @@
+{
+  "agents": [
+    {
+      "agent_name": "head_grower_assistant",
+      "agent_description": "Handles greenhouse climate and weather questions, crop pests and diseases, planting calendars, and irrigation guidance.",
+      "tools": [
+        {
+          "name": "get_climate",
+          "description": "Reads current temperature and humidity for a greenhouse bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay_id": {
+                "type": "string",
+                "description": "greenhouse bay, e.g. Bay 2"
+              }
+            },
+            "required": [
+              "bay_id"
+            ]
+          }
+        },
+        {
+          "name": "get_soil_moisture",
+          "description": "Reads current soil moisture level for a greenhouse bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay_id": {
+                "type": "string",
+                "description": "greenhouse bay, e.g. Bay 2"
+              }
+            },
+            "required": [
+              "bay_id"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature_setpoint",
+          "description": "Sets the temperature target for a greenhouse bay and turns heating on if it is below setpoint.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay_id": {
+                "type": "string",
+                "description": "greenhouse bay"
+              },
+              "temperature_celsius": {
+                "type": "number",
+                "description": "target temperature in °C"
+              }
+            },
+            "required": [
+              "bay_id",
+              "temperature_celsius"
+            ]
+          }
+        },
+        {
+          "name": "start_irrigation_run",
+          "description": "Schedules an irrigation run for a greenhouse bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay_id": {
+                "type": "string",
+                "description": "greenhouse bay"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time in 24-hour format"
+              }
+            },
+            "required": [
+              "bay_id",
+              "duration_minutes",
+              "start_time"
+            ]
+          }
+        },
+        {
+          "name": "climate_agent",
+          "description": "Ask climate_agent: Handles greenhouse climate and weather: bay temperature and humidity readings, site weather forecasts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "crop_agent",
+          "description": "Ask crop_agent: Handles crop pests and diseases and planting calendars: reported symptoms for a crop and the sowing calendar.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "irrigation_agent",
+          "description": "Ask irrigation_agent: Handles irrigation guidance: soil moisture readings for a bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "crop_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "irrigation_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_agent",
+      "agent_description": "Handles greenhouse climate and weather: bay temperature and humidity readings, site weather forecasts.",
+      "tools": [
+        {
+          "name": "get_climate",
+          "description": "Reads temperature and humidity for a greenhouse bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay_id": {
+                "type": "string",
+                "description": "greenhouse bay, e.g. Bay 3"
+              }
+            },
+            "required": [
+              "bay_id"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the current weather forecast for the greenhouse site.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "type": "string",
+                "description": "greenhouse location"
+              }
+            },
+            "required": [
+              "site"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "crop_agent",
+      "agent_description": "Handles crop pests and diseases and planting calendars: reported symptoms for a crop and the sowing calendar.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Looks up the planting/sowing calendar entries.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "assess_crop_pest_disease",
+          "description": "Looks up reported pest and disease records for a crop in a bay and assesses the described symptoms against them.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "bay_id": {
+                "type": "string",
+                "description": "greenhouse bay"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "crop",
+              "bay_id",
+              "symptoms"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "irrigation_agent",
+      "agent_description": "Handles irrigation guidance: soil moisture readings for a bay.",
+      "tools": [
+        {
+          "name": "get_soil_moisture",
+          "description": "Reads soil moisture level for a greenhouse bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bay_id": {
+                "type": "string",
+                "description": "greenhouse bay, e.g. Bay 3"
+              }
+            },
+            "required": [
+              "bay_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "climate_agent",
+      "via_tools": [
+        "climate_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "climate_agent",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "crop_agent",
+      "via_tools": [
+        "crop_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "crop_agent",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower_assistant",
+      "to": "irrigation_agent",
+      "via_tools": [
+        "irrigation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

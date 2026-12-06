@@ -1,0 +1,326 @@
+{
+  "agents": [
+    {
+      "agent_name": "triage_agent",
+      "agent_description": "Handles travel-policy questions and disruption support such as compensation, hotel and meal assistance; routes seat and flight-status requests to specialists.",
+      "tools": [
+        {
+          "name": "faq_lookup",
+          "description": "Looks up travel policy answers such as EU261 compensation rules.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "policy question"
+              }
+            },
+            "required": [
+              "question"
+            ]
+          }
+        },
+        {
+          "name": "open_compensation_case",
+          "description": "Opens a delay compensation case for a confirmation number and reports the hotel, meal and ground-transport credits.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "description": "delay details and confirmation number"
+              }
+            },
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_seat_agent",
+          "description": "Transfer the conversation to seat_agent: Handles seat changes and special-service requests such as medical or wheelchair assistance.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_flight_info_agent",
+          "description": "Transfer the conversation to flight_info_agent: Handles flight status, connection risks and keeping trips on track.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "seat_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "flight_info_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "seat_agent",
+      "agent_description": "Handles seat changes and special-service requests such as medical or wheelchair assistance.",
+      "tools": [
+        {
+          "name": "update_seat",
+          "description": "Changes the seat on a booking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation_number": {
+                "type": "string",
+                "description": "booking reference"
+              },
+              "new_seat": {
+                "type": "string",
+                "description": "seat such as 14C"
+              }
+            },
+            "required": [
+              "confirmation_number",
+              "new_seat"
+            ]
+          }
+        },
+        {
+          "name": "get_booking_details",
+          "description": "Returns the booking record (confirmation, flight, seat) for a booking reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "booking_reference": {
+                "type": "string",
+                "description": "booking reference"
+              }
+            },
+            "required": [
+              "booking_reference"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Transfer the conversation to triage_agent: Handles travel-policy questions and disruption support such as compensation, hotel and meal assistance; routes seat and flight-status requests to specialists.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "flight_info_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "flight_info_agent",
+      "agent_description": "Handles flight status, connection risks and keeping trips on track.",
+      "tools": [
+        {
+          "name": "get_flight_status",
+          "description": "Returns the status and gate of a flight by flight number.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string",
+                "description": "flight number"
+              }
+            },
+            "required": [
+              "flight_number"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Transfer the conversation to triage_agent: Handles travel-policy questions and disruption support such as compensation, hotel and meal assistance; routes seat and flight-status requests to specialists.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "seat_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "triage_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "seat_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "flight_info_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "seat_agent",
+      "via_tools": [
+        "transfer_to_seat_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "seat_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_triage_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "flight_info_agent",
+      "via_tools": [
+        "transfer_to_flight_info_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_info_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_triage_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

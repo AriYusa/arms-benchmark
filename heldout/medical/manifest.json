@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/mitmedialab/MDAgents",
+  "commit": "3adbd760ca809b4e7b0c1085d68314b6e7d91e1b",
+  "subdir": ".",
+  "start": "heldout/medical/server.py via the medical adapter"
+}

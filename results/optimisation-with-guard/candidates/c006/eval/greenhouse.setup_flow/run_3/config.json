@@ -1,0 +1,119 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Sets up and updates grower profiles with the grower's name, zones and crops, and answers zone climate and growing calendar questions.",
+      "tools": [
+        {
+          "name": "save_grower_profile",
+          "description": "Creates or updates the grower's profile with name, zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "email": {
+                "type": "string",
+                "description": "grower's email address"
+              },
+              "farm_name": {
+                "type": "string",
+                "description": "grower's farm name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "zone codes Z1-Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "crop names grown"
+              }
+            },
+            "required": [
+              "grower_name",
+              "email",
+              "farm_name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "read_sensor",
+          "description": "Reads a greenhouse sensor reading for a zone (temperature or humidity).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code Z1-Z4"
+              },
+              "sensor": {
+                "type": "string",
+                "description": "temperature or humidity"
+              }
+            },
+            "required": [
+              "zone",
+              "sensor"
+            ]
+          }
+        },
+        {
+          "name": "get_growing_calendar",
+          "description": "Returns the greenhouse calendar dates (sowing, planting out, harvest) for a crop in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code Z1-Z4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "zone",
+              "crop"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

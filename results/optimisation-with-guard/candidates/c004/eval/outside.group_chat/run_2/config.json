@@ -1,0 +1,231 @@
+{
+  "agents": [
+    {
+      "agent_name": "climate_agent",
+      "agent_description": "Handles zone climate readings (temperature, humidity, soil moisture), target temperature adjustments and outdoor forecasts.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Reads temperature, humidity and soil moisture for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name or number"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_outdoor_forecast",
+          "description": "Looks up the outdoor weather forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "days ahead to forecast"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets a zone's target temperature.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name or number"
+              },
+              "target_temperature": {
+                "type": "number",
+                "description": "degrees celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_plant_agent",
+          "description": "Transfer the conversation to plant_agent: Identifies plant pests and diseases, checks planting calendars and records plant observations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "plant_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "plant_agent",
+      "agent_description": "Identifies plant pests and diseases, checks planting calendars and records plant observations.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Looks up sowing, planting out and harvest dates for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Records an observation of a plant's condition in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "plant/crop name"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone name or number"
+              },
+              "observation": {
+                "type": "string",
+                "description": "what was seen"
+              }
+            },
+            "required": [
+              "crop",
+              "zone",
+              "observation"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_climate_agent",
+          "description": "Transfer the conversation to climate_agent: Handles zone climate readings (temperature, humidity, soil moisture), target temperature adjustments and outdoor forecasts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "climate_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "plant_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "climate_agent",
+      "to": "plant_agent",
+      "via_tools": [
+        "transfer_to_plant_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "plant_agent",
+      "to": "climate_agent",
+      "via_tools": [
+        "transfer_to_climate_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Handles greenhouse and plant issues: zone climate and sensor readings, irrigation and nutrient levels, short-term weather forecasts, and matching symptom guides.",
+      "tools": [
+        {
+          "name": "get_zone_climate_readings",
+          "description": "Returns the latest climate and sensor readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone number, e.g. 3"
+              },
+              "greenhouse": {
+                "type": "string",
+                "description": "greenhouse location, e.g. north greenhouse"
+              }
+            },
+            "required": [
+              "zone_id",
+              "greenhouse"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_readings",
+          "description": "Returns irrigation and nutrient readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone number, e.g. 3"
+              },
+              "greenhouse": {
+                "type": "string",
+                "description": "greenhouse location, e.g. north greenhouse"
+              }
+            },
+            "required": [
+              "zone_id",
+              "greenhouse"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_forecast",
+          "description": "Returns the short-term (three-day) weather forecast for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone number, e.g. 3"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "search_symptom_guide",
+          "description": "Searches symptom guides/articles for a plant crop and symptom, returning known symptoms or a matching guide.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop or plant, e.g. tomato, basil"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "reported symptom, e.g. white powdery spots on lower leaves"
+              },
+              "location": {
+                "type": "string",
+                "description": "where the symptom appears, e.g. lower leaves"
+              }
+            },
+            "required": [
+              "plant",
+              "symptom",
+              "location"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_writer",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Writes the customer-facing reply from the case research: presents readings, forecast and symptom guidance, and asks for the crop, zone, symptoms and timing.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

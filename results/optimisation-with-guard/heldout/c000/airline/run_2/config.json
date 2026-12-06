@@ -1,0 +1,650 @@
+{
+  "description": "Airline travel support system: a triage/router agent hands off to specialist agents (Flight Information, Booking & Cancellation, Seats, FAQ, Baggage, Refunds & Compensation), plus a topical relevance guardrail.",
+  "agents": [
+    {
+      "agent_name": "triage_router",
+      "agent_description": "Entry point and router. Answers general airline-support questions itself (often by quoting the FAQ), and hands off to specialist teams by calling a transfer tool for the appropriate team.",
+      "tools": [
+        {
+          "name": "transfer_to_flight_information",
+          "description": "Hands the conversation to the Flight Information team (flight status, connections, alternatives)."
+        },
+        {
+          "name": "transfer_to_booking_cancellation",
+          "description": "Hands the conversation to the Booking & Cancellation team (booking changes, rebooking, cancellations)."
+        },
+        {
+          "name": "transfer_to_seats",
+          "description": "Hands the conversation to the Seats / Seat and Special Services team."
+        },
+        {
+          "name": "transfer_to_baggage",
+          "description": "Hands the conversation to the Baggage team."
+        },
+        {
+          "name": "transfer_to_refunds_compensation",
+          "description": "Hands the conversation to the Refunds & Compensation team (disruption support, refunds, meals, hotel)."
+        },
+        {
+          "name": "transfer_to_faq",
+          "description": "Hands the conversation to the FAQ / policy team."
+        },
+        {
+          "name": "search_faq",
+          "description": "Looks up policy answers (baggage limits, allowances) in the FAQ knowledge base."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "flight_information",
+      "agent_description": "Specialist for flight status, connection risk, and alternative flight options during disruptions; can also re-route to the other specialist teams.",
+      "tools": [
+        {
+          "name": "get_flight_status",
+          "description": "Returns the current status, gate, and schedule of a flight.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "flight_number"
+            ]
+          }
+        },
+        {
+          "name": "check_connection",
+          "description": "Evaluates whether a booked connection is at risk."
+        },
+        {
+          "name": "find_alternatives",
+          "description": "Searches alternative flights/routings when the current one is disrupted."
+        },
+        {
+          "name": "transfer_to_booking_cancellation",
+          "description": "Hands off to the Booking & Cancellation team."
+        },
+        {
+          "name": "transfer_to_seats",
+          "description": "Hands off to the Seats team."
+        },
+        {
+          "name": "transfer_to_faq",
+          "description": "Hands off to the FAQ team."
+        },
+        {
+          "name": "transfer_to_baggage",
+          "description": "Hands off to the Baggage team."
+        },
+        {
+          "name": "transfer_to_refunds_compensation",
+          "description": "Hands off to the Refunds & Compensation team."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "booking_cancellation",
+      "agent_description": "Specialist for booking changes, rebooking, and cancellations, including refund processing of the booking itself.",
+      "tools": [
+        {
+          "name": "get_booking",
+          "description": "Looks up a reservation by confirmation number.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation_number": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "confirmation_number"
+            ]
+          }
+        },
+        {
+          "name": "modify_booking",
+          "description": "Changes flights, dates, or cabin on an existing booking."
+        },
+        {
+          "name": "cancel_booking",
+          "description": "Cancels a booking and applies the applicable refund rules."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "seats",
+      "agent_description": "Seat and special services specialist: seat changes, seat maps, and special-service requests (special meals, assistance, unaccompanied minors).",
+      "tools": [
+        {
+          "name": "get_seat_map",
+          "description": "Lists available seats and cabin layout for a flight."
+        },
+        {
+          "name": "change_seat",
+          "description": "Assigns a different seat to the passenger.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation_number": {
+                "type": "string"
+              },
+              "seat": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "seat"
+            ]
+          }
+        },
+        {
+          "name": "request_special_service",
+          "description": "Registers special-service requests such as assistance, special meals, or travel with an infant."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "faq",
+      "agent_description": "Policy/FAQ specialist that answers airline policy questions (baggage allowance, cabin rules, compensation policy) from a knowledge base.",
+      "tools": [
+        {
+          "name": "search_faq",
+          "description": "Retrieves policy/FAQ passages about baggage, cabin rules, and airline policy.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "question"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "baggage",
+      "agent_description": "Baggage specialist: checked-bag allowances, fees for extra or overweight bags, and lost/damaged baggage claims.",
+      "tools": [
+        {
+          "name": "get_baggage_allowance",
+          "description": "Returns free checked-bag allowance and fees for a route/fare."
+        },
+        {
+          "name": "file_baggage_claim",
+          "description": "Opens a lost or damaged baggage claim."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "refunds_compensation",
+      "agent_description": "Disruption-support specialist: eligibility for refunds/compensation (e.g. EU261), missed connections, and issuing meal, hotel, and ground-transport vouchers.",
+      "tools": [
+        {
+          "name": "open_compensation_case",
+          "description": "Opens a compensation case for a disrupted flight and determines eligibility.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "confirmation_number": {
+                "type": "string"
+              },
+              "issue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "confirmation_number"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Processes a refund to the original payment method."
+        },
+        {
+          "name": "issue_voucher",
+          "description": "Issues meal, hotel, or ground-transport vouchers for a disrupted trip."
+        },
+        {
+          "name": "check_compensation_policy",
+          "description": "Looks up delay/missed-connection compensation rules (e.g. EU261)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "relevance_guardrail",
+      "agent_description": "A topical guardrail that checks whether the reply is on-topic for airline travel and appends a refusal notice when it is not.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "triage_router",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "triage_router",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "start",
+      "to": "relevance_guardrail",
+      "trigger": {
+        "value": "other_start_event"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "start",
+      "to": "flight_information",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "booking_cancellation",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "seats",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "faq",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "baggage",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "refunds_compensation",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "flight_information",
+      "via_tools": [
+        "transfer_to_flight_information"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "booking_cancellation",
+      "via_tools": [
+        "transfer_to_booking_cancellation"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "seats",
+      "via_tools": [
+        "transfer_to_seats"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "baggage",
+      "via_tools": [
+        "transfer_to_baggage"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "refunds_compensation",
+      "via_tools": [
+        "transfer_to_refunds_compensation"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "faq",
+      "via_tools": [
+        "transfer_to_faq"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_information",
+      "to": "booking_cancellation",
+      "via_tools": [
+        "transfer_to_booking_cancellation"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_information",
+      "to": "seats",
+      "via_tools": [
+        "transfer_to_seats"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_information",
+      "to": "faq",
+      "via_tools": [
+        "transfer_to_faq"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_information",
+      "to": "baggage",
+      "via_tools": [
+        "transfer_to_baggage"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_information",
+      "to": "refunds_compensation",
+      "via_tools": [
+        "transfer_to_refunds_compensation"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_information",
+      "to": "flight_information",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

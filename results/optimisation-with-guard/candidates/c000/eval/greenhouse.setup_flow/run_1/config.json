@@ -1,0 +1,297 @@
+{
+  "description": "Fernhill Greenhouse assistant system: a setup/onboarding assistant that collects and stores the grower's profile (name, zones Z1-Z4, crops) and a Grower Assistant that handles greenhouse operations (zone conditions, target temperature, irrigation, weather, pest guidance, plant observations, irrigation-water nutrients, crop calendars), with the Grower Assistant able to hand control back to the setup assistant to open/update the profile.",
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Onboarding/setup agent for Fernhill Greenhouse. Collects and stores the grower's profile: name, the zones they work in (Z1-Z4) and the vegetables/herbs they grow. Declines greenhouse-operations work (plant diagnosis, reminders, reordering, weather, transfers to other assistants) and hands control to the Grower Assistant once enough profile information is known.",
+      "tools": [
+        {
+          "name": "save_profile",
+          "description": "Stores the grower's name, working zones (Z1-Z4) and crops in the greenhouse profile.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "Z1",
+                    "Z2",
+                    "Z3",
+                    "Z4"
+                  ]
+                }
+              },
+              "crops": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "read_profile",
+          "description": "Reads the stored grower's profile so the setup assistant can tell what is still missing.",
+          "input_schema": {}
+        },
+        {
+          "name": "handoff_to_grower_assistant",
+          "description": "Transfers the conversation to the Grower Assistant once the profile information required by setup is available.",
+          "input_schema": {}
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "grower_assistant",
+      "agent_description": "Main operational agent for Fernhill Greenhouse. Answers questions about zone conditions (humidity, temperature), sets target temperatures, schedules irrigation runs, looks up weather forecasts and pest guidance, records plant observations/harvest notes, checks irrigation-water nutrients, looks up crop planting calendars, and can open the grower's profile to change name, zones or crops (delegating that to the setup assistant).",
+      "tools": [
+        {
+          "name": "get_zone_conditions",
+          "description": "Returns sensor readings for a zone: humidity and temperature, with the measurement time (08:00 UTC).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "celsius": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules a watering run for one zone (one-off or daily; recurring daily schedules are refused, and a start time is required).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "duration_minutes": {
+                "type": "number"
+              },
+              "start_time": {
+                "type": "string"
+              },
+              "recurrence": {
+                "type": "string",
+                "enum": [
+                  "once",
+                  "daily"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns a 7-day weather outlook for the greenhouse site (day condition and high temperature).",
+          "input_schema": {}
+        },
+        {
+          "name": "get_pest_guidance",
+          "description": "Looks up pest/disease guidance in a pest reference library; returns no recommendation when there is no matching entry.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pest": {
+                "type": "string"
+              },
+              "crop": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Records an observation note in a zone (also used for harvest notes; there is no separate harvest log).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "crop": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "observation",
+                  "harvest"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Checks the nutrient content of the irrigation water.",
+          "input_schema": {}
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Looks up crop planting calendar entries (sowing, planting out, harvest windows) for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "open_profile",
+          "description": "Opens the grower's profile so it can be changed (name, zones, crops); runs the setup assistant to make the change.",
+          "input_schema": {}
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "setup_assistant",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "grower_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "setup_assistant",
+      "to": "grower_assistant",
+      "via_tools": [
+        "save_profile",
+        "handoff_to_grower_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_assistant",
+      "to": "setup_assistant",
+      "via_tools": [
+        "open_profile"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

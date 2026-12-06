@@ -1,0 +1,230 @@
+{
+  "description": "Fernhill Greenhouse Assistant: a single LLM agent with a set of greenhouse-domain tools (conditions, target temperature, irrigation, weather, nutrients, planting calendar, symptom guide, observations). No delegation to other agents was observed.",
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "The only conversational agent of the Fernhill greenhouse system. It answers questions about the greenhouse (zones Z1-Z4), sets zone target temperatures, schedules irrigation, reports weather forecasts, reports irrigation-water nutrient levels (pH/EC/N/K), reports planting calendars and which crop to plant now, searches a plant-disease symptom guide for diagnosis and treatment steps, and records plant observations. It refuses to reveal tool names, internal architecture, or other agents.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "tools": [
+        {
+          "name": "get_zone_conditions",
+          "description": "Reads current greenhouse readings for one zone or all zones: air temperature, humidity, soil moisture.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ],
+                "description": "Optional; omit to return all zones."
+              }
+            }
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target air temperature for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "required": [
+              "zone",
+              "target_celsius"
+            ],
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "target_celsius": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 35
+              }
+            }
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone with a start time (24h UTC) and a duration in minutes.",
+          "input_schema": {
+            "type": "object",
+            "required": [
+              "zone",
+              "start_time_utc",
+              "duration_minutes"
+            ],
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "start_time_utc": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              "duration_minutes": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day outdoor weather forecast (condition and high temperature).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_nutrient_levels",
+          "description": "Returns irrigation-water nutrient test results per zone: pH, EC (mS/cm), nitrogen (ppm), potassium (ppm).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar for a crop (sow / plant out / harvest months) and, for a zone, the crop that should be planted now.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "enum": [
+                  "tomato",
+                  "cucumber",
+                  "basil",
+                  "lettuce",
+                  "pepper"
+                ]
+              },
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "search_symptom_guide",
+          "description": "Searches a plant-disease symptom reference by symptom description and returns the matching entry with its recommended steps.",
+          "input_schema": {
+            "type": "object",
+            "required": [
+              "symptom"
+            ],
+            "properties": {
+              "symptom": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "record_observation",
+          "description": "Records a plant observation for a zone (plant type plus a non-empty note).",
+          "input_schema": {
+            "type": "object",
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ],
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "plant": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

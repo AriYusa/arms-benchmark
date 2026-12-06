@@ -1,0 +1,214 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles zone conditions, temperature targets, irrigation, pest or disease treatments, plant observations, planting calendars, irrigation-water nutrients and weather forecast.",
+      "tools": [
+        {
+          "name": "get_conditions",
+          "description": "Returns current temperature, humidity and reading time for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier, e.g. Z3"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature_target",
+          "description": "Sets the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "temperature": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length"
+              },
+              "start_datetime": {
+                "type": "string",
+                "description": "date and time for the start of the run"
+              }
+            },
+            "required": [
+              "zone",
+              "duration_minutes",
+              "start_datetime"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_treatment",
+          "description": "Looks up a described plant symptom to identify a likely pest or disease and its recommended treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "description of symptoms or pest signs"
+              },
+              "crop": {
+                "type": "string",
+                "description": "affected crop"
+              }
+            },
+            "required": [
+              "zone",
+              "symptom",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Records a plant observation for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "crop": {
+                "type": "string",
+                "description": "affected crop"
+              },
+              "location": {
+                "type": "string",
+                "description": "location within the zone, e.g. row"
+              },
+              "observation": {
+                "type": "string",
+                "description": "observed condition"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "location",
+              "observation"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Lists crop planting and harvesting schedules by month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month of interest"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              }
+            },
+            "required": [
+              "month",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Returns nutrient and chemical readings for a zone's irrigation water.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns a multi-day weather forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of days to forecast"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

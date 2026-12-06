@@ -1,0 +1,288 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Entry-point router for Larkspoon support. It classifies the user's request as billing (charges, refunds, payments, invoices, meal-box plans) or technical (app errors, login problems, crashes, delivery tracking) and delegates to the corresponding specialist by calling that specialist as a tool; when the request is ambiguous it asks one clarifying question itself and answers meta questions about its own role directly.",
+      "tools": [
+        {
+          "name": "billing_agent",
+          "description": "Calls the Billing specialist agent and returns its answer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "The user's request text to forward to the Billing specialist."
+              }
+            }
+          }
+        },
+        {
+          "name": "tech_agent",
+          "description": "Calls the Tech Support specialist agent and returns its answer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "The user's request text to forward to the Tech Support specialist."
+              }
+            }
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Wrapper that lets the router run the two agent tools (billing_agent and tech_agent) at the same time when the tasks are independent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "recipient_name": {
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "recipient_name"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "tech_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Larkspoon billing specialist. Handles charges, refunds, payments, invoices and meal-box plans: it looks up the customer's account by email, checks invoice and payment records for duplicates, can issue a refund once the user confirms, and can change the meal-box plan; it refuses technical work (app crashes, delivery tracking) and hands those back to the coordinator.",
+      "tools": [
+        {
+          "name": "lookup_account_by_email",
+          "description": "Looks up the Larkspoon customer account (and its invoices/payment records) from the email address the user provides.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_invoice_and_payment_details",
+          "description": "Reads invoice lines and card payment records for an account, used to verify whether a charge is duplicated.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Issues a refund for a confirmed duplicate or unwanted charge, after the user confirms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "change_meal_box_plan",
+          "description": "Changes the customer's meal-box plan (plan modification); plan cancellation is explicitly not supported by this tool.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "plan": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "tech_agent",
+      "agent_description": "Larkspoon Tech Support specialist. Handles app errors, login problems, crashes and delivery tracking: it checks the current status of the delivery-tracking service, gives troubleshooting steps (force-close the app, update to the latest app-store version), and asks for device model, OS version, app version and the step that triggers the crash.",
+      "tools": [
+        {
+          "name": "check_delivery_tracking_status",
+          "description": "Checks the current status of the delivery-tracking service / app telemetry to explain crashes or tracking problems.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "troubleshooting_knowledge_base",
+          "description": "Looks up troubleshooting guidance and known issues for the Larkspoon app (crash, login, update steps) to give the user remediation steps.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_agent",
+      "via_tools": [
+        "billing_agent",
+        "multi_tool_use.parallel"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "tech_agent",
+      "via_tools": [
+        "tech_agent",
+        "multi_tool_use.parallel"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "support_coordinator",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "tech_agent",
+      "to": "support_coordinator",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

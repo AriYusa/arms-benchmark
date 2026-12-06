@@ -1,0 +1,7 @@
+# the build context is the clone; only backend/ and skills/ go into the image
+*
+!backend
+!skills
+backend/.venv
+backend/.deer-flow
+**/__pycache__

@@ -1,0 +1,267 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_assistant",
+      "agent_description": "Handles plant health and pests, checks nutrient levels, looks up planting calendars, records plant observations, and connects you to irrigation scheduling for watering requests.",
+      "tools": [
+        {
+          "name": "get_nutrient_readings",
+          "description": "Returns the current pH, EC, nitrogen and potassium readings per zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code such as Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "lookup_planting_calendar",
+          "description": "Returns month-level sowing, planting-out and harvest entries for the crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "optional crop name"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "record_observation",
+          "description": "Records a plant observation for a zone and returns an observation ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant observed"
+              },
+              "details": {
+                "type": "string",
+                "description": "what was seen"
+              },
+              "date": {
+                "type": "string",
+                "description": "when it was noticed"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "details",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_reference",
+          "description": "Looks up pest reference articles by symptom keyword.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom keyword such as 'yellow leaves'"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "book_irrigation_run",
+          "description": "Books a one-time irrigation run for a zone after collecting zone, start time and run length and confirming with the customer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "date and start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_scheduler",
+          "description": "Transfer the conversation to irrigation_scheduler: Handles irrigation scheduling for watering requests: books one-time irrigation runs for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_scheduler",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_scheduler",
+      "agent_description": "Handles irrigation scheduling for watering requests: books one-time irrigation runs for a zone.",
+      "tools": [
+        {
+          "name": "book_irrigation_run",
+          "description": "Books a one-time irrigation run for a zone after collecting zone, start time and run length and confirming with the customer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "date and start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_front_desk_assistant",
+          "description": "Transfer the conversation to front_desk_assistant: Handles plant health and pests, checks nutrient levels, looks up planting calendars, records plant observations, and connects you to irrigation scheduling for watering requests.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "front_desk_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_scheduler",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_desk_assistant",
+      "to": "irrigation_scheduler",
+      "via_tools": [
+        "transfer_to_irrigation_scheduler"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_scheduler",
+      "to": "front_desk_assistant",
+      "via_tools": [
+        "transfer_to_front_desk_assistant"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

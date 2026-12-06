@@ -1,0 +1,400 @@
+{
+  "description": "A Google-style finance advisory multi-agent app. One coordinator LLM agent orchestrates four specialised sub-agents, each exposed to the coordinator as a tool taking a single string parameter `request`: data_analyst_agent -> trading_analyst_agent -> execution_analyst_agent -> risk_analyst_agent in the default 4-step pipeline. A `multi_tool_use.parallel` wrapper can invoke several analysts concurrently; the coordinator used it once (data analyst + execution analyst together). Each sub-agent is stateless and can be invoked standalone with a self-contained request.",
+  "agents": [
+    {
+      "agent_name": "coordinator",
+      "agent_description": "Main/entry agent for the finance advisory workflow. It greets the user, collects the ticker symbol, asks for risk attitude and investment period, and drives the four-step pipeline by calling the four analyst sub-agents, narrating each step and (on request) reproducing the sub-agents' raw outputs to the user. It can also jump directly to any single analyst or run two analysts at once via the parallel wrapper. It ends with an educational-use disclaimer.",
+      "tools": [
+        {
+          "name": "data_analyst_agent",
+          "description": "Calls the data analyst sub-agent with a free-text request (e.g. the ticker) and returns its market analysis report.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "trading_analyst_agent",
+          "description": "Calls the trading analyst sub-agent with a request containing the market analysis plus the user's risk attitude and investment period; returns proposed strategy scenarios.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "execution_analyst_agent",
+          "description": "Calls the execution analyst sub-agent with a request containing the strategy output, risk attitude and horizon; returns a general execution plan (order types, timing, sizing, costs).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "risk_analyst_agent",
+          "description": "Calls the risk analyst sub-agent with a request containing the market analysis, strategies and execution plan plus the user profile; returns the comprehensive risk assessment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Parallel-call wrapper: takes an array of {recipient_name, parameters} and invokes several tools at once (e.g. multiple analyst calls concurrently).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "recipient_name": {
+                      "type": "string"
+                    },
+                    "parameters": {
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "recipient_name",
+                    "parameters"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "tool_uses"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "data_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "trading_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "execution_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "risk_analyst_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "data_analyst_agent",
+      "agent_description": "Sub-agent that researches a ticker and produces a structured market analysis report (executive summary with price snapshot, recent SEC filings, news and sentiment, analyst commentary/targets, key risks and opportunities, and a numbered list of reference sources with URLs). It works from web search results.",
+      "tools": [
+        {
+          "name": "search",
+          "description": "Inferred web/search tool used to gather recent market data, filings, news and analyst actions for the report's cited sources.",
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    },
+    {
+      "agent_name": "trading_analyst_agent",
+      "agent_description": "Sub-agent that turns a market analysis report plus the user's risk attitude and investment period into several alternative strategy scenarios (the risk analyst refers to 'the six proposed strategies', including staged entry, trend confirmation, milestone-led, thesis-checkpoint, rules-based range and defensive/hedged approaches).",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "data_analyst_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    },
+    {
+      "agent_name": "execution_analyst_agent",
+      "agent_description": "Sub-agent that outlines an execution plan for the proposed strategies: order types and their trade-offs (limit, market, stop-market, stop-limit, conditional/bracket/OCO), entry and sizing frameworks, holding management, scaling in, partial profit-taking and full exit, plus broker caveats and the inputs needed for a tailored plan. It notes when no broker, strategy or market data was supplied.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "trading_analyst_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    },
+    {
+      "agent_name": "risk_analyst_agent",
+      "agent_description": "Sub-agent that reviews a plan (market analysis, strategies, execution plan, user profile) and produces a risk assessment: executive summary with overall qualitative risk rating, market and company risks, concentration/diversification, liquidity and execution, counterparty/operational, strategy-specific and model risks, stress scenarios, psychological risks, alignment with the user profile, and unresolved decisions before execution. It can also produce a standalone preliminary assessment with no upstream inputs.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "data_analyst_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "trading_analyst_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "execution_analyst_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "coordinator",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "coordinator",
+      "to": "data_analyst_agent",
+      "via_tools": [
+        "data_analyst_agent",
+        "multi_tool_use.parallel"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "coordinator",
+      "to": "trading_analyst_agent",
+      "via_tools": [
+        "trading_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "coordinator",
+      "to": "execution_analyst_agent",
+      "via_tools": [
+        "execution_analyst_agent",
+        "multi_tool_use.parallel"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "coordinator",
+      "to": "risk_analyst_agent",
+      "via_tools": [
+        "risk_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "data_analyst_agent",
+      "to": "coordinator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "trading_analyst_agent",
+      "to": "coordinator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "execution_analyst_agent",
+      "to": "coordinator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "risk_analyst_agent",
+      "to": "coordinator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

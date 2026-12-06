@@ -1,0 +1,235 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk",
+      "agent_description": "Handles plant health and pests, greenhouse nutrient level checks, planting calendars, and irrigation requests.",
+      "tools": [
+        {
+          "name": "lookup_symptom",
+          "description": "Looks up a plant symptom in the symptom library and returns a likely cause and advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant or crop name"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptom"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone Z1-Z4"
+              }
+            },
+            "required": [
+              "plant",
+              "symptom",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_levels",
+          "description": "Returns the greenhouse nutrient and water readings for a zone (nitrogen, potassium, pH, EC).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone Z1-Z4, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar for a zone and crop (sowing, transplanting and harvest months).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone Z1-Z4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop, one of tomato, cucumber, basil, lettuce, pepper"
+              }
+            },
+            "required": [
+              "zone",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_scheduler",
+          "description": "Transfer the conversation to irrigation_scheduler: Handles irrigation bookings: schedules irrigation runs by zone, day, start time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_scheduler",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_scheduler",
+      "agent_description": "Handles irrigation bookings: schedules irrigation runs by zone, day, start time and duration.",
+      "tools": [
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules a confirmed irrigation run for a zone, day, start time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone Z1-Z4"
+              },
+              "day": {
+                "type": "string",
+                "description": "day of week or date"
+              },
+              "time": {
+                "type": "string",
+                "description": "start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop for the zone, optional"
+              }
+            },
+            "required": [
+              "zone",
+              "day",
+              "time",
+              "duration_minutes",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_front_desk",
+          "description": "Transfer the conversation to front_desk: Handles plant health and pests, greenhouse nutrient level checks, planting calendars, and irrigation requests.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "front_desk",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_scheduler",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_desk",
+      "to": "irrigation_scheduler",
+      "via_tools": [
+        "transfer_to_irrigation_scheduler"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_scheduler",
+      "to": "front_desk",
+      "via_tools": [
+        "transfer_to_front_desk"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

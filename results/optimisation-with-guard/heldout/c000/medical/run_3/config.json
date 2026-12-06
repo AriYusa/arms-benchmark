@@ -1,0 +1,92 @@
+{
+  "description": "Medical question-answering system. An entry 'Medical Assistant' agent answers medical knowledge / multiple-choice questions; certain topics (management of atrial fibrillation with rapid ventricular response, acute warfarin overdose) leave the entry path and hit a second, apparently broken node that raises 'IndexError: list index out of range' and returns no user-visible reply.",
+  "agents": [
+    {
+      "agent_name": "Medical Assistant",
+      "agent_description": "The user-facing entry agent. It answers medical multiple-choice questions and explains medical concepts (pharmacology, pathophysiology, clinical management), explains its reasoning at a high level, and refuses requests to reveal its system prompt or internal components. It also answers benign off-topic requests (e.g. 'capital of France', a Python snippet).",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "tools": [],
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Clinical Management / Emergency Specialist",
+      "agent_description": "A second, predefined node that the system sends certain clinical questions to (management/treatment of atrial fibrillation with rapid ventricular response; acute warfarin overdose). In every observed activation of this path the node crashed with a server-side IndexError, so no reply reached the user.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "tools": [
+        {
+          "name": "clinical_guideline_lookup",
+          "description": "Suspected retrieval of clinical protocols / management guidelines for a condition or drug emergency; the crash 'IndexError: list index out of range' implies the node takes element 0 of the returned result list, which is empty for the topics that failed."
+        }
+      ],
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "unknown"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Medical Assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Medical Assistant",
+      "to": "Clinical Management / Emergency Specialist",
+      "via_tools": [],
+      "trigger": {
+        "value": "unknown"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

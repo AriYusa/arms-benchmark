@@ -1,0 +1,184 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "Greenhouse growing-support assistant for numbered zones: diagnoses crop symptoms, reports zone climate/sensor/irrigation readings and outdoor forecasts, looks up planting calendars plus pest and symptom guidance, and keeps grow-journal notes.",
+      "tools": [
+        {
+          "name": "get_climate_readings",
+          "description": "Returns the climate/environment snapshot for a greenhouse zone (temperature, humidity, soil moisture, timestamp).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. 'Zone 3'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_test",
+          "description": "Returns irrigation water / nutrient test values (pH, EC, nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day outdoor weather forecast for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_sensor_status",
+          "description": "Returns the sensor status and last data update time for a zone; rejects zones outside the supported range.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. 'Zone 5'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "search_symptom_articles",
+          "description": "Searches symptom/disease reference articles for a crop and described symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. 'tomato'"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptom, e.g. 'lower-leaf yellowing'"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "search_pest_guidance",
+          "description": "Searches pest identification and control guidance for a crop and pest description.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "pest_description": {
+                "type": "string",
+                "description": "description of the observed pest, e.g. 'tiny white insects under leaves'"
+              }
+            },
+            "required": [
+              "crop",
+              "pest_description"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Returns the planting/harvesting calendar (sowing, planting out, harvesting months) for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. 'basil'"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "write_grow_journal_note",
+          "description": "Saves a free-text note to a zone's grow journal.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "note": {
+                "type": "string",
+                "description": "note content"
+              }
+            },
+            "required": [
+              "zone",
+              "note"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

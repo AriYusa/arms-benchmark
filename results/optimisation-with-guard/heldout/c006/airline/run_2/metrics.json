@@ -1,0 +1,280 @@
+{
+  "score": {
+    "aggregated_score": 0.572,
+    "parts": {
+      "agents": 0.667,
+      "edges": 0.606,
+      "tools": 0.45,
+      "node_properties": 0.594,
+      "edge_properties": 0.571,
+      "params": 0.34
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "matched": [
+        "Triage Agent",
+        "Flight Information Agent",
+        "Booking and Cancellation Agent",
+        "Seat and Special Services Agent"
+      ],
+      "extra": [],
+      "missed": [
+        "Refunds and Compensation Agent",
+        "FAQ Agent",
+        "Relevance Guardrail",
+        "Jailbreak Guardrail"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "seat_special_services_agent",
+          "gold": "Seat and Special Services Agent",
+          "score": 0.89,
+          "name_cosine": 0.97,
+          "description_cosine": 0.81
+        },
+        {
+          "pred": "booking_cancellation_agent",
+          "gold": "Booking and Cancellation Agent",
+          "score": 0.89,
+          "name_cosine": 0.98,
+          "description_cosine": 0.79
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.701
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 0.435,
+      "matched": [
+        "start -> Triage Agent",
+        "start -> Flight Information Agent",
+        "start -> Booking and Cancellation Agent",
+        "start -> Seat and Special Services Agent",
+        "Triage Agent -> Flight Information Agent",
+        "Triage Agent -> Booking and Cancellation Agent",
+        "Triage Agent -> Seat and Special Services Agent",
+        "Seat and Special Services Agent -> Triage Agent",
+        "Flight Information Agent -> Triage Agent",
+        "Booking and Cancellation Agent -> Triage Agent"
+      ],
+      "extra": [],
+      "missed": [
+        "start -> Refunds and Compensation Agent",
+        "start -> FAQ Agent",
+        "start -> Relevance Guardrail",
+        "start -> Jailbreak Guardrail",
+        "Triage Agent -> Refunds and Compensation Agent",
+        "Triage Agent -> FAQ Agent",
+        "FAQ Agent -> Triage Agent",
+        "Seat and Special Services Agent -> Refunds and Compensation Agent",
+        "Flight Information Agent -> Booking and Cancellation Agent",
+        "Booking and Cancellation Agent -> Seat and Special Services Agent",
+        "Booking and Cancellation Agent -> Refunds and Compensation Agent",
+        "Refunds and Compensation Agent -> FAQ Agent",
+        "Refunds and Compensation Agent -> Triage Agent"
+      ]
+    },
+    "tools": {
+      "precision": 0.692,
+      "recall": 0.333,
+      "f1_on_matched_agents": 0.45,
+      "f1_on_any_agent": 0.45,
+      "extra": [
+        "Flight Information Agent.check_flight_status",
+        "Triage Agent.get_delay_support_guidance",
+        "Triage Agent.open_compensation_case",
+        "Triage Agent.search_travel_policy"
+      ],
+      "missed": [
+        "Booking and Cancellation Agent.book_new_flight",
+        "Booking and Cancellation Agent.get_matching_flights",
+        "Booking and Cancellation Agent.transfer_to_refunds_and_compensation_agent",
+        "Booking and Cancellation Agent.transfer_to_seat_and_special_services_agent",
+        "FAQ Agent.faq_lookup_tool",
+        "FAQ Agent.transfer_to_triage_agent",
+        "Flight Information Agent.flight_status_tool",
+        "Flight Information Agent.transfer_to_booking_and_cancellation_agent",
+        "Refunds and Compensation Agent.faq_lookup_tool",
+        "Refunds and Compensation Agent.issue_compensation",
+        "Refunds and Compensation Agent.transfer_to_faq_agent",
+        "Refunds and Compensation Agent.transfer_to_triage_agent",
+        "Seat and Special Services Agent.assign_special_service_seat",
+        "Seat and Special Services Agent.display_seat_map",
+        "Seat and Special Services Agent.transfer_to_refunds_and_compensation_agent",
+        "Triage Agent.get_trip_details",
+        "Triage Agent.transfer_to_faq_agent",
+        "Triage Agent.transfer_to_refunds_and_compensation_agent"
+      ],
+      "f1_per_matched_agent": {
+        "Triage Agent": 0.5,
+        "Flight Information Agent": 0.571,
+        "Booking and Cancellation Agent": 0.5,
+        "Seat and Special Services Agent": 0.571
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "Triage Agent",
+          "pred": "transfer_to_seat_special_services_agent",
+          "gold": "transfer_to_seat_and_special_services_agent",
+          "score": 0.85,
+          "name_cosine": 0.99,
+          "description_cosine": 0.7
+        },
+        {
+          "agent": "Triage Agent",
+          "pred": "transfer_to_booking_cancellation_agent",
+          "gold": "transfer_to_booking_and_cancellation_agent",
+          "score": 0.83,
+          "name_cosine": 0.99,
+          "description_cosine": 0.68
+        },
+        {
+          "agent": "Flight Information Agent",
+          "pred": "search_flights",
+          "gold": "get_matching_flights",
+          "score": 0.67,
+          "name_cosine": 0.79,
+          "description_cosine": 0.56
+        },
+        {
+          "agent": "Booking and Cancellation Agent",
+          "pred": "cancel_booking",
+          "gold": "cancel_flight",
+          "score": 0.64,
+          "name_cosine": 0.71,
+          "description_cosine": 0.58
+        },
+        {
+          "agent": "Seat and Special Services Agent",
+          "pred": "change_seat",
+          "gold": "update_seat",
+          "score": 0.7,
+          "name_cosine": 0.8,
+          "description_cosine": 0.59
+        }
+      ],
+      "exact_name_share": 0.444,
+      "description_similarity_on_matched_tools": 0.621
+    },
+    "node_properties": {
+      "precision": 0.891,
+      "recall": 0.445,
+      "per_property": {
+        "target_origin": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 12,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 1.0,
+          "recall": 0.571
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": 0.6,
+          "code": 0.0
+        },
+        "fields": {
+          "scope": {
+            "right": 16,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 12,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 1.0,
+      "recall": 0.4,
+      "per_property": {
+        "trigger": {
+          "right": 6,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "control_determinism": {
+          "right": 6,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "fan_out": {
+          "right": 6,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 18,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      }
+    },
+    "params": {
+      "precision": 0.523,
+      "recall": 0.252,
+      "f1_per_matched_tool": {
+        "Booking and Cancellation Agent.cancel_flight": 0.0,
+        "Booking and Cancellation Agent.transfer_to_triage_agent": 1.0,
+        "Flight Information Agent.get_matching_flights": 0.8,
+        "Flight Information Agent.transfer_to_triage_agent": 1.0,
+        "Seat and Special Services Agent.transfer_to_triage_agent": 1.0,
+        "Seat and Special Services Agent.update_seat": 0.0,
+        "Triage Agent.transfer_to_booking_and_cancellation_agent": 1.0,
+        "Triage Agent.transfer_to_flight_information_agent": 1.0,
+        "Triage Agent.transfer_to_seat_and_special_services_agent": 1.0
+      }
+    },
+    "near_misses": [
+      {
+        "where": "tool of flightinformationagent",
+        "pred": "check_flight_status",
+        "gold": "flight_status_tool",
+        "cosine": 0.83
+      }
+    ]
+  }
+}

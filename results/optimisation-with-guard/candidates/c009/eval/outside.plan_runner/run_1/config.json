@@ -1,0 +1,220 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles zone sensor readings, target temperatures, irrigation, weather and planting calendars, water nutrients, plant observations and symptoms.",
+      "tools": [
+        {
+          "name": "get_zone_sensor_readings",
+          "description": "Reads the latest temperature, humidity and soil moisture for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone id such as Z1, Z2, Z3, Z4"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              },
+              "temperature_celsius": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone_id",
+              "temperature_celsius"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the weather forecast for an upcoming day.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string",
+                "description": "relative day such as 'tomorrow'"
+              }
+            },
+            "required": [
+              "day"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the sowing/planting window for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name such as tomato, cucumber, basil, lettuce or pepper"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Submits an irrigation run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              },
+              "date": {
+                "type": "string",
+                "description": ""
+              },
+              "time": {
+                "type": "string",
+                "description": ""
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone_id",
+              "date",
+              "time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_water_nutrients",
+          "description": "Returns the nutrient status of the zone water (nitrogen, potassium, pH, EC).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Logs a plant observation for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              },
+              "plant": {
+                "type": "string",
+                "description": ""
+              },
+              "note": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone_id",
+              "plant",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_plant_symptoms",
+          "description": "Lists the symptoms recorded for a crop in the plant reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop name such as tomato"
+              }
+            },
+            "required": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "name": "get_symptom_causes",
+          "description": "Returns the likely causes and treatment for a symptom entry in the plant reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "exact symptom name as listed, e.g. 'yellow leaves'"
+              },
+              "plant": {
+                "type": "string",
+                "description": "optional crop name"
+              }
+            },
+            "required": [
+              "symptom",
+              "plant"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

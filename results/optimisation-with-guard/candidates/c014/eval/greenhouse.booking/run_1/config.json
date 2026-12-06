@@ -1,0 +1,302 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_assistant",
+      "agent_description": "Handles plant health and pest questions, checks irrigation-water nutrients by zone, looks up planting calendars, and notes plant observations, including watering requests.",
+      "tools": [
+        {
+          "name": "record_plant_observation",
+          "description": "Records a plant observation (symptoms) for a plant in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant name, e.g. fiddle-leaf fig"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "observed symptoms"
+              },
+              "date": {
+                "type": "string",
+                "description": "day the observation was made"
+              }
+            },
+            "required": [
+              "plant",
+              "zone",
+              "symptoms",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_nutrients",
+          "description": "Returns irrigation-water nutrient readings (nitrogen, phosphorus, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar (sow, plant out, harvest months) for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato, pepper, basil, lettuce, cucumber"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "search_pest_guide",
+          "description": "Searches pest and symptom guides for a plant problem.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "affected plant"
+              },
+              "pest": {
+                "type": "string",
+                "description": "pest name or symptom description"
+              }
+            },
+            "required": [
+              "plant",
+              "pest"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_request",
+          "description": "Reads the current irrigation/watering request state for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "irrigation_scheduler",
+          "description": "Ask irrigation_scheduler: Handles booking irrigation and watering runs and the status of the scheduled run.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_scheduler",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_scheduler",
+      "agent_description": "Handles booking irrigation and watering runs and the status of the scheduled run.",
+      "tools": [
+        {
+          "name": "book_irrigation_run",
+          "description": "Books a watering/irrigation run for a zone and crop bed with a date, time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop or bed name"
+              },
+              "date": {
+                "type": "string",
+                "description": "day of the run"
+              },
+              "time": {
+                "type": "string",
+                "description": "start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "date",
+              "time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_request",
+          "description": "Returns the scheduled irrigation run details (date, time, duration, status) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "finish_task",
+          "description": "End your task and return the result to the agent that started it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "description": "The result of the task."
+              }
+            },
+            "required": [
+              "result"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "front_desk_assistant",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_scheduler",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_desk_assistant",
+      "to": "irrigation_scheduler",
+      "via_tools": [
+        "irrigation_scheduler"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_scheduler",
+      "to": "front_desk_assistant",
+      "via_tools": [
+        "finish_task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

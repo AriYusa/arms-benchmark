@@ -1,0 +1,205 @@
+{
+  "description": "Fernhill Greenhouse assistant: a triage router dispatches each user message to one of two specialists - a greenhouse/crop-climate agent (with sensor, nutrient, forecast and care-article tools) and a technical/Python support agent.",
+  "agents": [
+    {
+      "agent_name": "triage_router",
+      "agent_description": "Entry-point router/triage node. Inspects the incoming user message and selects which specialist should handle it (greenhouse operations vs. technical/Python support), sometimes emitting a generic clarifying question such as 'What would you like help with?' when the request is ambiguous.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      },
+      "tools": []
+    },
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "The Fernhill Greenhouse crop and climate specialist. Answers questions about plants, growing zones, climate and nutrients in the greenhouse; retrieves live zone climate readings, zone nutrient readings and a multi-day forecast; looks up care guides by plant/symptom; gives horticultural advice and escalates safety situations (chemical smell / suspected leak) to emergency services and site safety contacts.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "get_zone_climate",
+          "description": "Returns the latest climate readings for a greenhouse zone: air temperature, relative humidity and soil moisture percentage, with the reading timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone identifier; Fernhill supports Z1-Z4.",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_nutrients",
+          "description": "Returns the latest soil nutrient/chemistry readings for a greenhouse zone: pH, EC (mS/cm), nitrogen (ppm) and potassium (ppm).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day weather forecast used to interpret zone conditions (day-by-day conditions and high temperatures, with rain days).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "search_care_articles",
+          "description": "Searches the plant-care knowledge base for guidance/articles matching a plant and/or symptom; returns matching symptom guides or reports that no matching article was found.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "Crop or plant name, e.g. tomato, basil."
+              },
+              "symptom": {
+                "type": "string",
+                "description": "Observed symptom, e.g. 'yellow leaves', 'black spots'."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "agent_name": "tech_support_agent",
+      "agent_description": "Technical support specialist for programming and automation questions (Python code, scripts, serial/CSV parsing). Answers with topic-aware clarifying questions about the required function, device and data format before giving code.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": []
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "triage_router",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "greenhouse_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "tech_support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "tech_support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "unknown"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

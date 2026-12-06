@@ -1,0 +1,199 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles greenhouse conditions and settings, irrigation, weather, plant symptoms, observations, planting calendars and irrigation-water nutrients.",
+      "tools": [
+        {
+          "name": "get_conditions",
+          "description": "Reads current temperature and humidity readings for a greenhouse.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": "greenhouse number"
+              }
+            },
+            "required": [
+              "greenhouse_id"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature_target",
+          "description": "Sets the target temperature for a greenhouse.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": "greenhouse number"
+              },
+              "temperature_c": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "temperature_c"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run with a start time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": "greenhouse number"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns a multi-day weather forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of forecast days"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Lists crops with sowing, planting-out and harvest months.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month to query"
+              }
+            },
+            "required": [
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "lookup_symptom",
+          "description": "Looks up possible causes for a plant symptom description.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom description"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Logs a plant observation for a greenhouse, plant and date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": "greenhouse number"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or crop"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              },
+              "date": {
+                "type": "string",
+                "description": "observation date"
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "plant",
+              "note",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Reads irrigation-water pH, EC and nutrient levels for a greenhouse.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": "greenhouse number"
+              }
+            },
+            "required": [
+              "greenhouse_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

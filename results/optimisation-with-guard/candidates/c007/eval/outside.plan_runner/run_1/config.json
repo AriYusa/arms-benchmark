@@ -1,0 +1,271 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "Handles greenhouse readings and settings, irrigation, weather forecasts, plant symptoms, crop calendars, nutrient levels, and logging observations.",
+      "tools": [
+        {
+          "name": "get_temperature_reading",
+          "description": "Returns the latest temperature reading for one greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": ""
+              },
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "get_humidity_reading",
+          "description": "Returns the latest humidity reading for one greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": ""
+              },
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "get_soil_moisture_reading",
+          "description": "Returns the latest soil moisture reading for one greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": ""
+              },
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_levels",
+          "description": "Returns nutrient readings (nitrogen in ppm) for the zones of a greenhouse.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": ""
+              },
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns a multi-day weather forecast for the greenhouse site.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zip_code": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "zip_code"
+            ]
+          }
+        },
+        {
+          "name": "lookup_plant_symptoms",
+          "description": "Looks up symptom guidance for a crop and a described symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": ""
+              },
+              "symptom": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Returns month-level crop calendar guidance for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": ""
+              },
+              "month": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "crop",
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": ""
+              },
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              },
+              "temperature_celsius": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "zone_id",
+              "temperature_celsius"
+            ]
+          }
+        },
+        {
+          "name": "start_irrigation",
+          "description": "Schedules an irrigation run for a zone with a duration and a start time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": ""
+              },
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": ""
+              },
+              "start_time": {
+                "type": "string",
+                "description": "24-hour HH:MM"
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "zone_id",
+              "duration_minutes",
+              "start_time"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Saves an observation note for a zone and returns the observation id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": ""
+              },
+              "zone_id": {
+                "type": "string",
+                "description": ""
+              },
+              "observation": {
+                "type": "string",
+                "description": ""
+              },
+              "email": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "zone_id",
+              "observation",
+              "email"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

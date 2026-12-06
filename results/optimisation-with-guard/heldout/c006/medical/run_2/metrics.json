@@ -1,0 +1,181 @@
+{
+  "score": {
+    "aggregated_score": 0.214,
+    "parts": {
+      "agents": 0.364,
+      "edges": 0.286,
+      "tools": 0.0,
+      "node_properties": 0.267,
+      "edge_properties": 0.111,
+      "params": 0.0
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 0.222,
+      "matched": [
+        "Difficulty Classifier",
+        "Single Medical Agent"
+      ],
+      "extra": [],
+      "missed": [
+        "Expert Recruiter",
+        "Recruited Expert",
+        "Round Synthesiser",
+        "Moderator",
+        "MDT Recruiter",
+        "MDT Clinician",
+        "Final Decision Maker"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "medical_agent",
+          "gold": "Single Medical Agent",
+          "score": 0.72,
+          "name_cosine": 0.84,
+          "description_cosine": 0.59
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.606
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 0.167,
+      "matched": [
+        "start -> Difficulty Classifier",
+        "Difficulty Classifier -> Single Medical Agent"
+      ],
+      "extra": [],
+      "missed": [
+        "Difficulty Classifier -> Expert Recruiter",
+        "Difficulty Classifier -> MDT Recruiter",
+        "Expert Recruiter -> Recruited Expert",
+        "Recruited Expert -> Recruited Expert",
+        "Recruited Expert -> Round Synthesiser",
+        "Round Synthesiser -> Recruited Expert",
+        "Recruited Expert -> Moderator",
+        "MDT Recruiter -> MDT Clinician",
+        "MDT Clinician -> MDT Clinician",
+        "MDT Clinician -> Final Decision Maker"
+      ]
+    },
+    "tools": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_on_matched_agents": 0.0,
+      "f1_on_any_agent": 0.0,
+      "extra": [
+        "Difficulty Classifier.classify_difficulty"
+      ],
+      "missed": [],
+      "f1_per_matched_agent": {
+        "Difficulty Classifier": 0.0,
+        "Single Medical Agent": null
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": null,
+      "description_similarity_on_matched_tools": null
+    },
+    "node_properties": {
+      "precision": 0.733,
+      "recall": 0.163,
+      "per_property": {
+        "target_origin": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 6,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.333,
+          "recall": 0.5
+        },
+        "recall_by_author_type": {
+          "user": 0.5,
+          "node": null,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 1,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.667,
+      "recall": 0.061,
+      "per_property": {
+        "trigger": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 1,
+          "unknown": 0,
+          "selective_accuracy": 0.0
+        },
+        "fan_out": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 2,
+        "wrong": 1,
+        "unknown": 0,
+        "selective_accuracy": 0.6666666666666666
+      }
+    },
+    "params": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_per_matched_tool": {}
+    },
+    "near_misses": []
+  }
+}

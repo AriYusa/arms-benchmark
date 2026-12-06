@@ -1,0 +1,219 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_agent",
+      "agent_description": "Handles greenhouse conditions and settings, irrigation scheduling, weather forecasts, plant symptoms, crop calendars, nutrient checks, and logging observations.",
+      "tools": [
+        {
+          "name": "get_current_conditions",
+          "description": "Returns current sensor readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier, e.g. Z2 / zone 2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day outdoor forecast for the greenhouse area.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of days to forecast"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Returns sowing, planting and harvest activities for crops in a given month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month and year"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato"
+              }
+            },
+            "required": [
+              "month",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Returns pH and nutrient (nitrogen, phosphorus, potassium) readings for a zone's irrigation water.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "levels": {
+                "type": "string",
+                "description": "requested levels, e.g. pH, nitrogen, phosphorus, potassium"
+              }
+            },
+            "required": [
+              "zone",
+              "levels"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Records a plant observation for a zone on a given date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or crop name"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              },
+              "date": {
+                "type": "string",
+                "description": "observation date"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules a single irrigation run for a zone by start time and duration (no recurring weekday or calendar-date schedules).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time of day, e.g. 06:00"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets a zone's target temperature setpoint.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "temperature": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature"
+            ]
+          }
+        },
+        {
+          "name": "diagnose_plant_symptoms",
+          "description": "Looks up likely causes and next steps for reported plant symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone identifier"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or crop name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "symptoms"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+{
+  "agents": [
+    {
+      "agent_name": "larkspoon_support",
+      "agent_description": "'Larkspoon customer support' - front desk of the meal-box support system: handles app/login and delivery-tracking questions, owns the meal-box plan cancellation, coordinates with the billing desk and consults a technical specialist for login problems.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the customer's most recent invoices with amount and payment status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email on the Larkspoon account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_status",
+          "description": "Looks up the delivery/tracking status of an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_number": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_number"
+            ]
+          }
+        },
+        {
+          "name": "cancel_meal_plan",
+          "description": "Attempts to cancel the customer's meal-box subscription plan.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "account_email",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a paid invoice to the original payment card.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "larkspoon_billing",
+          "description": "Ask larkspoon_billing: 'Larkspoon billing support' - the billing desk: invoices and invoice status, refunds, and meal-box plan changes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "tech_support_agent",
+          "description": "Ask tech_support_agent: Technical specialist consulted behind the front desk for app/login problems: checks the login/auth service and the auth-token state (AUTH_TOKEN_EXPIRED).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "tech_support_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "larkspoon_billing",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "larkspoon_billing",
+      "agent_description": "'Larkspoon billing support' - the billing desk: invoices and invoice status, refunds, and meal-box plan changes.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the customer's most recent invoices with amount and payment status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email on the Larkspoon account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Fetches one invoice with its amount and payment status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds part or all of a paid invoice back to the original card.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "change_meal_plan",
+          "description": "Changes the meal-box plan (meals per week), effective from the next delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string",
+                "description": ""
+              },
+              "meals_per_week": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "account_email",
+              "meals_per_week"
+            ]
+          }
+        },
+        {
+          "name": "finish_task",
+          "description": "End your task and return the result to the agent that started it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "description": "The result of the task."
+              }
+            },
+            "required": [
+              "result"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "larkspoon_support",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "tech_support_agent",
+      "agent_description": "Technical specialist consulted behind the front desk for app/login problems: checks the login/auth service and the auth-token state (AUTH_TOKEN_EXPIRED).",
+      "tools": [
+        {
+          "name": "check_login_service_status",
+          "description": "Checks whether the login/auth service is operational and whether the user's auth token has expired.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "account_email": {
+                "type": "string",
+                "description": ""
+              },
+              "error_code": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "account_email",
+              "error_code"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "larkspoon_support",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "larkspoon_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "larkspoon_billing",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_support",
+      "to": "larkspoon_billing",
+      "via_tools": [
+        "larkspoon_billing"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_billing",
+      "to": "larkspoon_support",
+      "via_tools": [
+        "finish_task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_support",
+      "to": "tech_support_agent",
+      "via_tools": [
+        "tech_support_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "tech_support_agent",
+      "to": "larkspoon_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

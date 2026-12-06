@@ -1,0 +1,115 @@
+{
+  "agents": [
+    {
+      "agent_name": "plant_support_agent",
+      "agent_description": "Handles plant health and pest questions, greenhouse zone water/nutrient level checks, crop planting calendars, and arranging watering or irrigation runs.",
+      "tools": [
+        {
+          "name": "lookup_pest_info",
+          "description": "Looks up plant-health, pest and disease information from a symptom description.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "described symptoms of the plant"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Returns the latest readings for a greenhouse zone: pH, EC, nitrogen, potassium (no water/reservoir level available for a zone).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. Z3"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendars",
+          "description": "Lists available crop planting calendars (sow, plant out and harvest months), optionally for a given crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "optional crop name filter"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "book_irrigation_run",
+          "description": "Schedules a watering / irrigation run for a greenhouse zone (zone, start time and duration only; no calendar date).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "time": {
+                "type": "string",
+                "description": "start time, relative day allowed, e.g. 'tomorrow at 06:00'"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "time",
+              "duration_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "plant_support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

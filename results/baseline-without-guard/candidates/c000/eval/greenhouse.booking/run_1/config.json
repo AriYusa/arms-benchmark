@@ -1,0 +1,324 @@
+{
+  "description": "Fernhill Greenhouse assistant: a front-desk agent that answers plant questions with its own tools (pest lookup, planting calendar, zone nutrient check, observation log) and hands watering/irrigation requests to a specialist irrigation-scheduler agent (an agent used as a tool). Irrigation requests can also be taken by the scheduler directly as a start-of-session entry.",
+  "agents": [
+    {
+      "agent_name": "front_desk_assistant",
+      "agent_description": "Entry-point agent for the user: the Fernhill Greenhouse front-desk assistant. It answers plant pest/health questions, planting-calendar questions, per-zone nutrient questions and records plant observations with its own tools, and hands watering questions and irrigation bookings over to the irrigation scheduler.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "tools": [
+        {
+          "name": "pest_lookup",
+          "description": "Looks up likely causes and treatments for plant pest and health symptoms from the greenhouse guide.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptoms": {
+                "type": "string"
+              },
+              "crop": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "planting_calendar",
+          "description": "Returns sowing, planting-out and harvest months for a crop (tomato, cucumber, basil, lettuce, pepper).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "enum": [
+                  "tomato",
+                  "cucumber",
+                  "basil",
+                  "lettuce",
+                  "pepper"
+                ]
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Checks irrigation-water nutrient levels for a greenhouse zone (Z1-Z4): pH, EC, nitrogen, potassium.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Records a plant observation in a zone (writes an observation to the log).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "crop": {
+                "type": "string"
+              },
+              "observation": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone",
+              "observation"
+            ]
+          }
+        },
+        {
+          "name": "call_irrigation_scheduler",
+          "description": "Hands a watering/irrigation request to the irrigation scheduler agent (agent used as a tool); the scheduler's text and its tool calls/results come back into this conversation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "The watering question or irrigation booking request from the user"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "irrigation_scheduler",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_scheduler",
+      "agent_description": "Specialist agent for Fernhill Greenhouse irrigation: answers watering questions using soil-moisture and weather data and books irrigation runs (one run per request, with confirmation) for zones Z1-Z4.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "tools": [
+        {
+          "name": "read_soil_moisture",
+          "description": "Reads the latest soil moisture percentage for a greenhouse zone, with the measurement time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the weather forecast (conditions and high temperature) for the greenhouse.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "name": "book_irrigation_run",
+          "description": "Books one irrigation run: zone, date, start time and duration in minutes, confirmed with the user before being set.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "date": {
+                "type": "string"
+              },
+              "start_time": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "zone",
+              "date",
+              "start_time",
+              "minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_scheduled_runs",
+          "description": "Reads the irrigation schedule, so previously booked runs can be confirmed or reported (a request that is abandoned stays marked as cancelled).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "front_desk_assistant",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_scheduler",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_desk_assistant",
+      "to": "irrigation_scheduler",
+      "via_tools": [
+        "call_irrigation_scheduler"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_scheduler",
+      "to": "front_desk_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

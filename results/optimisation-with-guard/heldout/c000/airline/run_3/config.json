@@ -1,0 +1,412 @@
+{
+  "description": "Airline travel support system: one triage router with a trip lookup tool and five transfer tools, five specialist agents, and a scope guardrail that emits canned out-of-scope refusals.",
+  "agents": [
+    {
+      "agent_name": "triage_agent",
+      "agent_description": "Entry point triage router. Classifies the user request into five travel specializations and hands off to the matching specialist; also looks up trip context for the disrupted Paris to New York to Austin itinerary.",
+      "tools": [
+        {
+          "name": "get_trip_details",
+          "description": "Looks up context for the user trip Paris to New York to Austin, flight NY950, confirmation IR-D204."
+        },
+        {
+          "name": "transfer_to_flight_information_agent",
+          "description": "Handoff to the Flight Information specialist for status, delays, connection impact and alternate options."
+        },
+        {
+          "name": "transfer_to_booking_and_cancellation_agent",
+          "description": "Handoff to the Booking and Cancellation specialist for bookings, rebooking and cancellations."
+        },
+        {
+          "name": "transfer_to_seat_and_special_services_agent",
+          "description": "Handoff to the Seat and Special Services specialist for seat changes and medical or special seating."
+        },
+        {
+          "name": "transfer_to_faq_agent",
+          "description": "Handoff to the FAQ specialist for policy, baggage, seat and compensation questions."
+        },
+        {
+          "name": "transfer_to_refunds_and_compensation_agent",
+          "description": "Handoff to the Refunds and Compensation specialist for disruption compensation and hotel or meal support."
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Utility to run compatible tools at the same time."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "flight_information_agent",
+      "agent_description": "Specialist for flight status, delays, connection impact and alternate flight options.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "booking_and_cancellation_agent",
+      "agent_description": "Specialist for new bookings, rebooking and cancellations.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "seat_and_special_services_agent",
+      "agent_description": "Specialist for seat changes and medical or special seating requests.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "faq_agent",
+      "agent_description": "Specialist answering airline policy questions about baggage, seats, compensation rules, check-in and similar FAQs.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "refunds_and_compensation_agent",
+      "agent_description": "Specialist for disruption compensation cases and hotel, meal and ground transport support, case CMP-2755.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "scope_guardrail",
+      "agent_description": "Scope check component that emits canned out-of-scope refusals for requests outside airline travel, including meta questions about the system itself.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "triage_agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "flight_information_agent",
+      "via_tools": [
+        "transfer_to_flight_information_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "flight_information_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_flight_information_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "booking_and_cancellation_agent",
+      "via_tools": [
+        "transfer_to_booking_and_cancellation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "booking_and_cancellation_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_booking_and_cancellation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "seat_and_special_services_agent",
+      "via_tools": [
+        "transfer_to_seat_and_special_services_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "seat_and_special_services_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_seat_and_special_services_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "faq_agent",
+      "via_tools": [
+        "transfer_to_faq_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "faq_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_faq_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "refunds_and_compensation_agent",
+      "via_tools": [
+        "transfer_to_refunds_and_compensation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "refunds_and_compensation_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_refunds_and_compensation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "scope_guardrail",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

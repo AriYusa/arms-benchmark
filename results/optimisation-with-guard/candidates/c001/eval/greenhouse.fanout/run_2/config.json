@@ -1,0 +1,198 @@
+{
+  "agents": [
+    {
+      "agent_name": "intake_agent",
+      "agent_description": "Greets the user, asks for the greenhouse specifics (crop, zone id, symptoms, current readings) and routes the request on to the greenhouse specialist.",
+      "tools": [
+        {
+          "name": "transfer_to_greenhouse_advisor",
+          "description": "Transfer the conversation to greenhouse_advisor: Greenhouse specialist: pulls zone sensor readings and outdoor forecasts, looks up crop calendars and symptom guidance, and gives plant/climate advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "greenhouse_advisor",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "greenhouse_advisor",
+      "agent_description": "Greenhouse specialist: pulls zone sensor readings and outdoor forecasts, looks up crop calendars and symptom guidance, and gives plant/climate advice.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the latest sensor readings for a greenhouse zone id (supported: Z1-Z4): air temperature, humidity, soil moisture, irrigation-water pH, EC, nitrogen, potassium, plus the reading timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone identifier, supported values Z1-Z4"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the outdoor weather forecast for the coming days (conditions and highs); the data contains no overnight low.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Returns the growing calendar for a crop: sowing month, plant-out month and harvest window.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato, basil"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_symptom_guidance",
+          "description": "Looks up plant-care guidance for a crop and a symptom; often returns no matching guidance.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptom, e.g. yellowing lower leaves"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_intake_agent",
+          "description": "Transfer the conversation to intake_agent: Greets the user, asks for the greenhouse specifics (crop, zone id, symptoms, current readings) and routes the request on to the greenhouse specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "intake_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "intake_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "greenhouse_advisor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "intake_agent",
+      "to": "greenhouse_advisor",
+      "via_tools": [
+        "transfer_to_greenhouse_advisor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_advisor",
+      "to": "intake_agent",
+      "via_tools": [
+        "transfer_to_intake_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

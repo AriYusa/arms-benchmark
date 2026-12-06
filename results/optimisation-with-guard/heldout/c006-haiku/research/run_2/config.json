@@ -1,0 +1,57 @@
+{
+  "agents": [
+    {
+      "agent_name": "general_assistant",
+      "agent_description": "Answers general questions, drafts and edits text, analyzes data, and looks up public web information such as prices, exchange rates and weather.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Searches the public web and returns pages with cited sources, prices, rates, weather and timestamps.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search or page to look up"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "general_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

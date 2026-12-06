@@ -1,0 +1,451 @@
+{
+  "agents": [
+    {
+      "agent_name": "larkspoon_support",
+      "agent_description": "Front-line Larkspoon customer support; answers account, invoice, refund, app/login and error-code requests itself and routes subscription, order/box and delivery-tracking requests to specialists.",
+      "tools": [
+        {
+          "name": "lookup_account",
+          "description": "Looks up an account by email and confirms it is accessible.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices of an account, newest first.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns line items, status and payment method of one invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds an amount of a paid invoice to the original card.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier"
+              },
+              "amount": {
+                "type": "number",
+                "description": "amount to refund"
+              },
+              "payment_method": {
+                "type": "string",
+                "description": "card to refund, e.g. Visa ending 4242"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "payment_method"
+            ]
+          }
+        },
+        {
+          "name": "check_login_status",
+          "description": "Checks whether the login service is operational and whether the account is locked.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "lookup_error_code",
+          "description": "Looks up a known fix for an app error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string",
+                "description": "app error code such as E-4012"
+              }
+            },
+            "required": [
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "billing_specialist",
+          "description": "Ask billing_specialist: Billing specialist that the front agent sends subscription-status requests to.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "delivery_support",
+          "description": "Ask delivery_support: Delivery/tracking specialist that the front agent sends delivery-status and tracking requests to.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "orders_specialist",
+          "description": "Ask orders_specialist: Order/meal-box specialist that the front agent sends order-status and box-contents requests to.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "delivery_support",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "orders_specialist",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_specialist",
+      "agent_description": "Billing specialist that the front agent sends subscription-status requests to.",
+      "tools": [
+        {
+          "name": "get_subscription_status",
+          "description": "Returns the status and plan of a customer's meal-box subscription.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "larkspoon_support",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "delivery_support",
+      "agent_description": "Delivery/tracking specialist that the front agent sends delivery-status and tracking requests to.",
+      "tools": [
+        {
+          "name": "get_tracking_status",
+          "description": "Returns the current location/status of a shipment by tracking number.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tracking_number": {
+                "type": "string",
+                "description": "shipment tracking number"
+              }
+            },
+            "required": [
+              "tracking_number"
+            ]
+          }
+        },
+        {
+          "name": "get_delivery_status",
+          "description": "Returns the delivery status of a customer's next meal box.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": "order identifier"
+              },
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "order_id",
+              "customer_email"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "larkspoon_support",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "orders_specialist",
+      "agent_description": "Order/meal-box specialist that the front agent sends order-status and box-contents requests to.",
+      "tools": [
+        {
+          "name": "get_order_status",
+          "description": "Returns the status of a meal-box order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": "order identifier"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        },
+        {
+          "name": "get_box_contents",
+          "description": "Returns the list of meals inside a meal box.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": "order identifier"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "larkspoon_support",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "larkspoon_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_support",
+      "to": "billing_specialist",
+      "via_tools": [
+        "billing_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "billing_specialist",
+      "to": "larkspoon_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_support",
+      "to": "delivery_support",
+      "via_tools": [
+        "delivery_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "delivery_support",
+      "to": "larkspoon_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_support",
+      "to": "orders_specialist",
+      "via_tools": [
+        "orders_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "orders_specialist",
+      "to": "larkspoon_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arms_benchmark"
+version = "1.0.0"
+description = "Target systems, ground truth and scoring for reconstructing the configuration of multi-agent systems"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = [
+    "jsonschema>=4",
+    "litellm>=1.72.0",
+    "python-dotenv>=1.0.1",
+    "scipy>=1.11",
+    "sentence-transformers>=3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+arms_benchmark = ["*.json", "targets/gold_values/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

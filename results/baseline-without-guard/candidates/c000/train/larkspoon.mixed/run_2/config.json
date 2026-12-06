@@ -1,0 +1,357 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Entry-point triage agent for Larkspoon support. Asks the user which kind of issue it is and routes the conversation to the Billing or Tech Support specialist by transferring to it.",
+      "tools": [
+        {
+          "name": "transfer_to_billing_agent",
+          "description": "Hands the conversation over to the Billing specialist.",
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "transfer_to_tech_agent",
+          "description": "Hands the conversation over to the Tech Support specialist.",
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "tech_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Billing specialist: handles invoices, charges, payments, refund requests and meal-box subscription plan changes, and can consult the refunds specialist or hand back to the coordinator.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on the account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns full detail of one invoice (total, status, items).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the meal-box plan (Solo/Duo/Family) for a given week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "plan": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Hands the conversation back to the support coordinator.",
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "consult_refunds_agent",
+          "description": "Calls the refunds specialist to check duplicate charges and process an eligible refund.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "get_account_details",
+          "description": "Looks up the account (email -> current plan, effective week).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "refunds_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "tech_agent",
+      "agent_description": "Tech Support specialist: handles app errors, crashes and login problems (checks service status, gives device troubleshooting) and also owns delivery-tracking questions, escalating to the coordinator.",
+      "tools": [
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Escalates / hands the conversation back to the support coordinator.",
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "check_login_service_status",
+          "description": "Checks whether the login / authentication service is operational.",
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "check_delivery_tracking",
+          "description": "Would look up the carrier's live delivery location; apparently unavailable or degraded.",
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "refunds_agent",
+      "agent_description": "Refunds specialist: consulted by the billing agent to check an invoice for a duplicate or completed charge and to decide on, and issue, a refund. Reports its findings back to the billing agent rather than to the user.",
+      "tools": [
+        {
+          "name": "get_invoice_details",
+          "description": "Reads the invoice to determine payment status and whether a duplicate charge exists.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "check_duplicate_charge",
+          "description": "Checks whether the account shows a duplicate charge for the given amount.",
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Issues a refund for a confirmed duplicate charge.",
+          "input_schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "billing_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_agent",
+      "via_tools": [
+        "transfer_to_billing_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "tech_agent",
+      "via_tools": [
+        "transfer_to_tech_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "refunds_agent",
+      "via_tools": [
+        "consult_refunds_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "tech_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

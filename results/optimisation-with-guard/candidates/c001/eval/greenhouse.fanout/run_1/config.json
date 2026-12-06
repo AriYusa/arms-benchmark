@@ -1,0 +1,224 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_advisor",
+      "agent_description": "Answers greenhouse questions: zone sensor readings, weather forecasts, irrigation water quality, plant symptom diagnosis and crop planting schedules.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the current climate readings for a greenhouse zone (temperature, humidity, soil moisture) with measurement time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. 'Zone 2'"
+              },
+              "sensor_type": {
+                "type": "string",
+                "description": "sensor type, e.g. 'soil moisture'"
+              }
+            },
+            "required": [
+              "zone",
+              "sensor_type"
+            ]
+          }
+        },
+        {
+          "name": "get_bed_readings",
+          "description": "Returns current conditions for a single growing bed (e.g. A-12) inside a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. 'Zone 2'"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed id, e.g. 'A-12'"
+              }
+            },
+            "required": [
+              "zone",
+              "bed"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day weather forecast (conditions and high temperatures) for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. 'Zone 2'"
+              },
+              "days": {
+                "type": "number",
+                "description": "number of forecast days, e.g. 3"
+              }
+            },
+            "required": [
+              "zone",
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_quality",
+          "description": "Returns the irrigation water analysis for a zone (pH, EC, nitrogen, potassium).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. 'Zone 2'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_growing_targets",
+          "description": "Returns the target/baseline growing values for a crop in a zone (reference ranges used to judge readings).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. 'Zone 2'"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. 'tomatoes'"
+              }
+            },
+            "required": [
+              "zone",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_plant_check",
+          "description": "Returns the recorded plant check/health inspection for a bed or zone for a given day.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. 'Zone 2'"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed id, e.g. 'A-12'"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. 'tomatoes'"
+              },
+              "date": {
+                "type": "string",
+                "description": "check date, e.g. 'today'"
+              }
+            },
+            "required": [
+              "zone",
+              "bed",
+              "crop",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "search_plant_symptom_guides",
+          "description": "Looks up a plant diagnosis/guide for a crop plus symptom description; can return no match and enumerates the supported symptom topics (yellow leaves, sticky leaves, white powder, wilting).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "affected crop, e.g. 'tomatoes'"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms and affected area"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. 'Zone 2'"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed id, e.g. 'A-12'"
+              }
+            },
+            "required": [
+              "plant",
+              "symptoms",
+              "zone",
+              "bed"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_schedule",
+          "description": "Returns the crop planting calendar for a zone (sowing month, plant-out month, harvest window).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. 'basil' or 'lettuce'"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. 'Zone 2'"
+              }
+            },
+            "required": [
+              "crop",
+              "zone"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_advisor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

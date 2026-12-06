@@ -1,0 +1,280 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Handles delivery tracking, invoices, refunds, plan changes, skipping a box, delivery address updates, menu preferences and subscription cancellation: looks up the customer, order, invoice and subscription data and drafts the factual notes the reply is written from.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer account with status, amount, date, box/meal line items and delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_order_status",
+          "description": "Returns the delivery status and tracking information for an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              },
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id",
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds an invoice to the payment method on file.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              },
+              "charge_date": {
+                "type": "string",
+                "description": "date of the disputed charge, requested before the refund can be reviewed"
+              }
+            },
+            "required": [
+              "customer_email",
+              "invoice_id",
+              "amount",
+              "reason",
+              "charge_date"
+            ]
+          }
+        },
+        {
+          "name": "skip_box",
+          "description": "Skips or cancels a scheduled upcoming box.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "delivery_date": {
+                "type": "string",
+                "description": "date of the scheduled box"
+              }
+            },
+            "required": [
+              "customer_email",
+              "delivery_date"
+            ]
+          }
+        },
+        {
+          "name": "update_delivery_address",
+          "description": "Changes the delivery address used for the next box.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "address": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email",
+              "address"
+            ]
+          }
+        },
+        {
+          "name": "change_plan",
+          "description": "Changes the subscription box size / plan.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "plan": {
+                "type": "string",
+                "description": "target plan size"
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan"
+            ]
+          }
+        },
+        {
+          "name": "update_menu_preferences",
+          "description": "Sets the menu preference (e.g. vegetarian) on the subscription.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "preference": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email",
+              "preference"
+            ]
+          }
+        },
+        {
+          "name": "get_subscription_details",
+          "description": "Reads the subscription record: plan size, price, next box date and next billing date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "full_name": {
+                "type": "string",
+                "description": "name on the account, requested for verification"
+              },
+              "delivery_zip": {
+                "type": "string",
+                "description": "delivery ZIP code on the account, requested for verification"
+              }
+            },
+            "required": [
+              "customer_email",
+              "full_name",
+              "delivery_zip"
+            ]
+          }
+        },
+        {
+          "name": "cancel_subscription",
+          "description": "Cancels the customer's meal-box subscription.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_writer",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Writes the customer-facing reply from the researched notes.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

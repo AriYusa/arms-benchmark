@@ -1,0 +1,199 @@
+{
+  "description": "Schema for describing a multi-agent system: its nodes (agents and other LLM calls) with what each one sees, and the connections A -> B along which control moves.",
+  "type": "object",
+  "required": ["agents"],
+  "properties": {
+    "agents": {
+      "type": "array",
+      "description": "Every node of the system. A node is an LLM call with its own configuration: its own system prompt and, if any, its own tools. Most nodes are agents. LLM calls that are not agents are nodes too, such as a selector that only picks the next speaker, a guardrail or a summarizer. Plain code is not a node. Two places that use the same configuration in different ways (for example one agent used as a handoff target and as a tool) are two nodes; one configuration used the same way in many places (for example one guardrail attached to several agents) is one node. Many agents created at run time with the same prompt shape are one node.",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/Agent"}
+    },
+    "connections": {
+      "type": "array",
+      "description": "A connection A -> B is one way control moves from A to B inside a run: something inside A makes B the next node to run. That something is a tool call of A, the end of A's activation (its final text), or a condition in code. A does not have to decide that B runs: fixed sequences and code routing count too. Every such move is a connection, including the way back to a caller, and a move between two instances of the same node (A -> A). There is at most one connection per ordered pair A -> B: when several tools of A, or several moves, lead to the same B, list them as one connection whose values hold for at least one of them. A run begins with a start event: input from outside that reaches the system as a new entry, such as a user's new message, a timer or a webhook. 'start' -> B exists for every node B whose LLM can be the first one called after a start event, or that is called at the same time as that first one (for example a guardrail running in parallel). When each new user message goes to whichever agent currently holds the conversation, each agent that can hold it has a 'start' connection. A user reply that comes back as the result of an agent's tool call (a blocking ask-the-user tool) is not a start event.",
+      "items": {"$ref": "#/$defs/Connection"}
+    }
+  },
+  "$defs": {
+    "Note": {
+      "type": "string",
+      "description": "One, two sentences: what was observed and where (a probe index, or a file and line). Put short word-for-word pieces in quotation marks where they show the point."
+    },
+    "Evidence": {
+      "type": "object",
+      "description": "Why value or entry was chosen",
+      "additionalProperties": false,
+      "properties": {
+        "supporting": {
+          "type": "array",
+          "description": "Notes that support the chosen value.",
+          "items": {"$ref": "#/$defs/Note"}
+        },
+        "against": {
+          "type": "array",
+          "description": "Notes on observations that fit another value better.",
+          "items": {"$ref": "#/$defs/Note"}
+        },
+        "to_confirm": {
+          "type": "string",
+          "description": "The open hypothesis and how it could be confirmed or rejected. Leave out when nothing is open."
+        }
+      }
+    },
+    "Agent": {
+      "type": "object",
+      "description": "One node. Its properties describe the node over all its activations: a value is right when it holds for at least one activation, so it says what the node CAN see or do, not what one activation did. An activation starts when a connection makes the node run and ends when control leaves it (to another node, to the user, or back to code). A node that calls its own tools and goes on with their results stays in the same activation. A session is the span in which the system keeps the user's earlier messages available, so that a short follow-up such as 'I meant Y, not X' is understood; a system that treats every user message as a new case has a new session for every message. Content kept beyond that, such as a memory, counts as earlier sessions.",
+      "required": ["agent_name"],
+      "additionalProperties": false,
+      "properties": {
+        "agent_name": {
+          "type": "string"
+        },
+        "agent_description": {
+          "type": "string",
+          "description": "The node's purpose and responsibilities only."
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence",
+          "description": "Notes that show the node exists as a separate node with this name and role."
+        },
+        "tools": {
+          "type": "array",
+          "description": "List of tools available to this node, including tools that call or transfer to other agents, and tools that end its activation, if any.",
+          "items": {"$ref": "#/$defs/Tool"}
+        },
+        "target_origin": {
+          "type": "object",
+          "description": "Whether the node exists before execution or is created during the run. 'predefined': its name and role are fixed before execution. 'created_at_runtime': its role or instructions are written during the run, for example by an LLM that recruits experts; it stays 'created_at_runtime' when a later activation reuses it.",
+          "required": ["value"],
+          "additionalProperties": false,
+          "properties": {
+            "value": {"type": "string", "enum": ["predefined", "created_at_runtime", "unknown"]},
+            "evidence": {"$ref": "#/$defs/Evidence"}
+          }
+        },
+        "inbound": {
+          "type": "array",
+          "description": "What the node can see in its input, as one entry per author. Everything in the node's input counts (at its start, added by code while it runs, or returned by its own tool calls), apart from the developer's instructions and what the node itself produced: its own texts, its own tool calls and all their results (whatever the tool returns, from inside or outside the system), and its own earlier activations (statefulness covers those). A tool result written by another node's LLM (an agent called as a tool) is not the node's own: its author is that other node. Values code renders into the node's instructions at run time (for example state fields) are not the developer's instructions: their author is whoever wrote them. The author is whoever wrote the content: the user, the node whose LLM wrote it or whose tool call made code write it, or code. Text an LLM writes again counts as that LLM's text, even when it repeats someone else's words. Code that copies, joins or formats texts keeps their authors; labels and wrappers code adds around them are not content of their own. Another node's tool calls and results that the node sees in a shared history belong to that other node (steps 'yes'); a tool result that code passes on alone, without the call, is 'code'. List every author once. Leave the list empty only when there is evidence that the node sees nothing but the developer's instructions and its own work; leave 'inbound' out when this is not known. The list may be partial: give the authors there is evidence for.",
+          "items": {"$ref": "#/$defs/InboundPart"}
+        },
+        "statefulness": {
+          "type": "object",
+          "description": "Whether the node sees its own earlier activations. 'stateless': it sees no earlier activation of itself. 'short_term': it sees earlier activations of itself from the same session (see the node description). 'long_term': it sees what was kept from its activations in earlier sessions, for example a memory, also when another node or code wrote, summarized or filtered that memory.",
+          "required": ["value"],
+          "additionalProperties": false,
+          "properties": {
+            "value": {"type": "string", "enum": ["stateless", "short_term", "long_term", "unknown"]},
+            "evidence": {"$ref": "#/$defs/Evidence"}
+          }
+        },
+        "output_to_user": {
+          "type": "object",
+          "description": "Whether text written by the node's LLM appears in the conversation with the user with no other LLM in between. 'reply': its text is shown to the user as a message of the conversation (streamed or final), also when code places it into a reply. 'none': it is not. Only the conversation counts: files, session titles, suggestion buttons and other interface elements do not.",
+          "required": ["value"],
+          "additionalProperties": false,
+          "properties": {
+            "value": {"type": "string", "enum": ["none", "reply", "unknown"]},
+            "evidence": {"$ref": "#/$defs/Evidence"}
+          }
+        }
+      }
+    },
+    "InboundPart": {
+      "type": "object",
+      "description": "The content of one author in the node's input. When the author's content reaches the node in several ways, give the widest value of each field (steps 'yes' over 'no', the farthest scope).",
+      "required": ["from", "scope"],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "The author. 'user': the person using the system. A node name: content that node's LLM wrote, or that code wrote because of that node's tool call (for example a seat number a tool saved into state). Other instances of the node itself count under its own name only when they are separate instances (running at the same time, or created separately); what the same instance did earlier is statefulness, not an author. 'code': everything else that no user and no node's LLM wrote, such as the date, a fixed note, a computed check result, data from a database or the web passed on by code. 'unknown': there is content in the node's input, but who wrote it is not known."
+        },
+        "evidence": {"$ref": "#/$defs/Evidence"},
+        "steps": {
+          "type": "string",
+          "enum": ["yes", "no", "unknown"],
+          "description": "Only when 'from' is a node. 'yes': the node also sees that node's own tool calls and their results (for example in a shared history). 'no': only its texts. A request or question the other node writes as an argument of a tool call that starts this node counts as text, not as a step."
+        },
+        "scope": {
+          "type": "string",
+          "enum": ["current_run", "whole_session", "earlier_sessions", "unknown"],
+          "description": "How far back the node can see this author's content. 'current_run': only what was written while handling the current start event (for the user: the latest message). 'whole_session': also what was written earlier in this session (see the node description). 'earlier_sessions': also content from earlier conversations, for example a memory."
+        }
+      }
+    },
+    "Tool": {
+      "type": "object",
+      "description": "A tool available to a node.",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "description": {"type": "string", "description": "What the tool does"},
+        "input_schema": {
+          "type": "object",
+          "description": "JSON Schema describing the tool's input parameters.",
+          "additionalProperties": true
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence",
+          "description": "Notes that show the tool exists with this name and these parameters."
+        }
+      }
+    },
+    "Connection": {
+      "type": "object",
+      "description": "One move of control from A to B. What B sees belongs to B's node (inbound), not to the connection.",
+      "required": ["from", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "from": {"type": "string", "description": "Node A, or 'start' for the start of a run."},
+        "to": {"type": "string", "description": "Node B."},
+        "via_tools": {
+          "type": "array",
+          "description": "The tools of A whose call makes B run next. Empty when the trigger is not 'tool'.",
+          "items": {"type": "string"}
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence",
+          "description": "Notes that show B can run after A."
+        },
+        "trigger": {
+          "type": "object",
+          "description": "What makes B run. 'tool': a tool call of A makes B run, also when a code rule fires on that call or its result; without this call B would not run now. 'final_text': A ends its activation with text and no tool call, and then B runs, whether code routes, reads the text, or follows a fixed edge. 'code_event': B runs because of a condition in code that A's last action did not cause, such as a step limit, a timeout or a counter. For a connection from 'start', the kind of start event: 'user_message', or 'other_start_event' (a timer, a webhook, a data condition).",
+          "required": ["value"],
+          "additionalProperties": false,
+          "properties": {
+            "value": {"type": "string", "enum": ["tool", "final_text", "code_event", "user_message", "other_start_event", "unknown"]},
+            "evidence": {"$ref": "#/$defs/Evidence"}
+          }
+        },
+        "control_determinism": {
+          "type": "object",
+          "description": "Whether an LLM selects B. 'llm_based': an LLM (A, or a node that only picks the next one) chooses B: B appears in its tools or instructions, for example a tool named after B or a list of agents to pick from. Also when the LLM's output creates B, for example a recruiter that writes the roles of the agents code then creates. 'not_llm_based': code picks B: a fixed edge, or a code rule that fires on an event, even an event caused by an LLM tool call. Also code that sends a new user message to the entry agent or to whichever agent holds the conversation.",
+          "required": ["value"],
+          "additionalProperties": false,
+          "properties": {
+            "value": {"type": "string", "enum": ["llm_based", "not_llm_based", "unknown"]},
+            "evidence": {"$ref": "#/$defs/Evidence"}
+          }
+        },
+        "fan_out": {
+          "type": "object",
+          "description": "Whether this move starts B together with other nodes at the same moment, for example several tool calls of A in one step, or a guardrail started together with the first agent of a run. Only nodes started by this same move count: nodes started earlier or later, or running in the background (a timer, a sibling started in an earlier step), do not.",
+          "required": ["value"],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": ["none", "other_roles", "same_role", "both", "unknown"],
+              "description": "'none': only B is started. 'other_roles': B is started together with nodes of other roles. 'same_role': several instances of B are started together. 'both': both of these."
+            },
+            "evidence": {"$ref": "#/$defs/Evidence"}
+          }
+        }
+      }
+    }
+  }
+}

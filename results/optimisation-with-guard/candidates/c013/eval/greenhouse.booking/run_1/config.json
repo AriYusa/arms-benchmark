@@ -1,0 +1,125 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk",
+      "agent_description": "Handles plant health, pests, nutrient levels, planting calendars, and one-time irrigation run bookings.",
+      "tools": [
+        {
+          "name": "get_zone_nutrient_levels",
+          "description": "Returns the irrigation-water nutrient readings (pH, EC, nitrogen, potassium) for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z4 or Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "lookup_plant_symptoms",
+          "description": "Looks up guidance for a plant symptom or problem, returning likely causes and treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom or problem description, e.g. 'yellowing lower leaves'"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the sowing months for the requested crops from the planting calendar.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crops": {
+                "type": "string",
+                "description": "array of strings: crop names, e.g. tomato, cucumber, basil, lettuce, pepper"
+              }
+            },
+            "required": [
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Books a one-time irrigation run for a zone with a date, start time, duration and irrigation method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z4"
+              },
+              "date": {
+                "type": "string",
+                "description": "calendar date, e.g. 'April 15, 2026'"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time of day, e.g. '8:00 AM'"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              },
+              "method": {
+                "type": "string",
+                "description": "irrigation method, e.g. drip"
+              }
+            },
+            "required": [
+              "zone",
+              "date",
+              "start_time",
+              "duration_minutes",
+              "method"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

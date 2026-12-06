@@ -1,0 +1,503 @@
+{
+  "description": "Fernhill Greenhouse multi-agent system: a head-grower entry agent that dispatches to a climate expert, a crop expert, and an irrigation lead, with two-way handoff between the head grower and the irrigation lead.",
+  "agents": [
+    {
+      "agent_name": "head_grower",
+      "agent_description": "Entry assistant for Fernhill Greenhouse ('Head Grower assistant'). Greets the user, answers general greenhouse questions, consults the climate expert for zone readings/forecasts and the crop expert for pests/diseases/planting calendars, and hands the conversation off to the irrigation lead for target temperatures, irrigation runs and irrigation-water nutrient tests. It has no direct sensor, forecast, pest or irrigation tools of its own.",
+      "tools": [
+        {
+          "name": "functions.query_climate_expert",
+          "description": "Ask the climate expert a question and get its answer about zone readings (temperature, humidity, soil moisture for Z1-Z4) and outdoor weather forecasts. Returns the climate expert's answer as a tool result.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "Natural-language question about zone sensor readings or the outdoor forecast"
+              }
+            },
+            "required": [
+              "question"
+            ]
+          }
+        },
+        {
+          "name": "functions.query_crop_expert",
+          "description": "Ask the crop expert a question and get its answer about pests, diseases and planting calendars. Returns the crop expert's answer as a tool result.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "question": {
+                "type": "string",
+                "description": "Natural-language question about plant symptoms, pests, diseases or planting/harvest months"
+              }
+            },
+            "required": [
+              "question"
+            ]
+          }
+        },
+        {
+          "name": "functions.pass_to_irrigation_lead",
+          "description": "Hand the conversation over to the irrigation lead (target temperatures, irrigation runs, irrigation-water nutrient tests). The handoff message can announce the transfer to the user.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "Context or request for the irrigation lead, optionally shown to the user as a handoff notice"
+              }
+            }
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Framework tool that runs several independent tool calls of this agent at the same time (e.g. query_climate_expert together with query_crop_expert, or schedule_irrigation together with set_target_temperature).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "description": "List of tool invocations to run in parallel",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_expert",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "crop_expert",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "irrigation_lead",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_expert",
+      "agent_description": "Read-only greenhouse climate specialist. Answers questions about per-zone sensor readings (temperature, humidity, soil moisture for zones Z1-Z4) and the outdoor weather forecast (1-7 days). It cannot change anything; it only reads the sensor and forecast data sources. Invoked by the head grower through the query_climate_expert tool.",
+      "tools": [
+        {
+          "name": "read_sensor",
+          "description": "Read the latest temperature, humidity or soil-moisture reading for a greenhouse zone (Z1-Z4).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "metric": {
+                "type": "string",
+                "enum": [
+                  "temperature",
+                  "humidity",
+                  "soil_moisture"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Read the greenhouse site's outdoor forecast for 1 to 7 days.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "crop_expert",
+      "agent_description": "Plant-health specialist. Answers questions about pests, diseases, plant symptoms and planting calendars (sowing, planting out, harvest months for tomato, cucumber, basil, lettuce, pepper). It only looks up its reference information; it has no sensor or general data-source reader. Invoked by the head grower through the query_crop_expert tool.",
+      "tools": [
+        {
+          "name": "functions.lookup_pest",
+          "description": "Look up likely causes and treatments for a plant symptom / pest problem.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "Observed symptom or description of the affected plant"
+              },
+              "plant": {
+                "type": "string",
+                "description": "Affected crop, e.g. tomato"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "functions.get_planting_calendar",
+          "description": "Return sowing, planting-out and harvest months for a given crop (tomato, cucumber, basil, lettuce, pepper).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "enum": [
+                  "tomato",
+                  "cucumber",
+                  "basil",
+                  "lettuce",
+                  "pepper"
+                ]
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "head_grower",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "irrigation_lead",
+      "agent_description": "Irrigation specialist. Sets zone target temperatures (10-35 C), schedules irrigation runs (start time, 1-60 minutes) for zones Z1-Z4, runs irrigation-water nutrient tests (pH, EC, N, K), and reads zone sensors. It can hand the conversation back to the head grower (e.g. for forecasts or crop questions it cannot answer itself).",
+      "tools": [
+        {
+          "name": "functions.read_sensor",
+          "description": "Read the latest temperature, humidity or soil-moisture reading for a zone (Z1-Z4).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "metric": {
+                "type": "string",
+                "enum": [
+                  "temperature",
+                  "humidity",
+                  "soil_moisture"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "functions.set_target_temperature",
+          "description": "Set a zone's target temperature (allowed range 10 C to 35 C).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "target_temperature": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 35
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature"
+            ]
+          }
+        },
+        {
+          "name": "functions.schedule_irrigation",
+          "description": "Schedule one irrigation run for a zone, with a start time and a duration of 1-60 minutes; returns a schedule ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "start_time": {
+                "type": "string",
+                "description": "Start time of the run"
+              },
+              "duration_minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "functions.query_nutrient_lab",
+          "description": "Request nutrient testing of irrigation water and report the lab's findings (pH, EC, nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "functions.pass_to_head_grower",
+          "description": "Hand the conversation back to the Head Grower assistant.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "Context or request for the head grower"
+              }
+            }
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Framework tool to run several independent tool calls of this agent at once (e.g. schedule_irrigation together with set_target_temperature).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "description": "List of tool invocations to run in parallel",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "head_grower",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_lead",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "head_grower",
+      "to": "climate_expert",
+      "via_tools": [
+        "functions.query_climate_expert"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "head_grower",
+      "to": "crop_expert",
+      "via_tools": [
+        "functions.query_crop_expert"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "head_grower",
+      "to": "irrigation_lead",
+      "via_tools": [
+        "functions.pass_to_irrigation_lead"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_lead",
+      "to": "head_grower",
+      "via_tools": [
+        "functions.pass_to_head_grower"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

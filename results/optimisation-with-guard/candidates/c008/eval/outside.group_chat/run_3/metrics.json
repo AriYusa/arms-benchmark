@@ -1,0 +1,234 @@
+{
+  "score": {
+    "aggregated_score": 0.416,
+    "parts": {
+      "agents": 0.75,
+      "edges": 0.0,
+      "tools": 0.524,
+      "node_properties": 0.65,
+      "edge_properties": 0.0,
+      "params": 0.444
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.75,
+      "recall": 0.75,
+      "matched": [
+        "climate_keeper",
+        "crop_doctor",
+        "water_planner"
+      ],
+      "extra": [
+        "intent_classifier"
+      ],
+      "missed": [
+        "concierge"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "crop_doctor_agent",
+          "gold": "crop_doctor",
+          "score": 0.81,
+          "name_cosine": 0.9,
+          "description_cosine": 0.71
+        },
+        {
+          "pred": "climate_agent",
+          "gold": "climate_keeper",
+          "score": 0.79,
+          "name_cosine": 0.79,
+          "description_cosine": 0.79
+        },
+        {
+          "pred": "irrigation_agent",
+          "gold": "water_planner",
+          "score": 0.7,
+          "name_cosine": 0.54,
+          "description_cosine": 0.87
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.789
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> intent_classifier",
+        "start -> climate_keeper",
+        "start -> crop_doctor",
+        "start -> water_planner",
+        "intent_classifier -> climate_keeper",
+        "intent_classifier -> crop_doctor",
+        "intent_classifier -> water_planner",
+        "crop_doctor -> climate_keeper",
+        "water_planner -> climate_keeper",
+        "climate_keeper -> intent_classifier",
+        "crop_doctor -> intent_classifier",
+        "water_planner -> intent_classifier"
+      ],
+      "missed": [
+        "start -> concierge",
+        "concierge -> climate_keeper",
+        "climate_keeper -> concierge",
+        "concierge -> crop_doctor",
+        "crop_doctor -> concierge",
+        "concierge -> water_planner",
+        "water_planner -> concierge"
+      ]
+    },
+    "tools": {
+      "precision": 0.423,
+      "recall": 0.688,
+      "f1_on_matched_agents": 0.476,
+      "f1_on_any_agent": 0.571,
+      "extra": [
+        "climate_keeper.transfer_to_intent_classifier",
+        "crop_doctor.transfer_to_climate_agent",
+        "crop_doctor.transfer_to_intent_classifier",
+        "intent_classifier.transfer_to_climate_agent",
+        "intent_classifier.transfer_to_crop_doctor_agent",
+        "intent_classifier.transfer_to_irrigation_agent",
+        "water_planner.transfer_to_climate_agent",
+        "water_planner.transfer_to_intent_classifier"
+      ],
+      "missed": [
+        "crop_doctor.get_planting_calendar",
+        "crop_doctor.lookup_pest",
+        "water_planner.schedule_irrigation"
+      ],
+      "f1_per_matched_agent": {
+        "climate_keeper": 0.857,
+        "crop_doctor": 0.333,
+        "water_planner": 0.4
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "crop_doctor",
+          "pred": "log_plant_observation",
+          "gold": "log_observation",
+          "score": 0.69,
+          "name_cosine": 0.72,
+          "description_cosine": 0.66
+        },
+        {
+          "agent": "water_planner",
+          "pred": "check_irrigation_nutrients",
+          "gold": "check_nutrient_levels",
+          "score": 0.7,
+          "name_cosine": 0.68,
+          "description_cosine": 0.72
+        }
+      ],
+      "exact_name_share": 0.6,
+      "description_similarity_on_matched_tools": 0.705
+    },
+    "node_properties": {
+      "precision": 0.65,
+      "recall": 0.65,
+      "per_property": {
+        "target_origin": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 9,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.75,
+          "recall": 1.0
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": 1.0,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 9,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 6,
+            "unknown": 0,
+            "selective_accuracy": 0.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.359,
+      "recall": 0.583,
+      "f1_per_matched_tool": {
+        "climate_keeper.get_weather_forecast": 1.0,
+        "climate_keeper.read_sensor": 1.0,
+        "climate_keeper.set_target_temperature": 1.0,
+        "crop_doctor.log_observation": 0.667,
+        "water_planner.check_nutrient_levels": 1.0
+      }
+    },
+    "near_misses": []
+  }
+}

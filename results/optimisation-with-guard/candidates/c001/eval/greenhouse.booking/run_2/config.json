@@ -1,0 +1,141 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk",
+      "agent_description": "Fernhill Greenhouse's front desk assistant: answers plant health, pest, nutrient and planting-calendar questions, arranges irrigation runs and logs crop observations.",
+      "tools": [
+        {
+          "name": "lookup_planting_calendar",
+          "description": "Looks up sowing / planting-out / harvest dates for a set of crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crops": {
+                "type": "array",
+                "description": "list of crop names, e.g. tomato, cucumber, basil, lettuce, pepper"
+              }
+            },
+            "required": [
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a greenhouse zone at a given time and duration (asks for zone id Z1-Z4 and minutes, then requires confirmation before executing).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, Z1-Z4"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              },
+              "time": {
+                "type": "string",
+                "description": "date and start time"
+              }
+            },
+            "required": [
+              "zone",
+              "duration_minutes",
+              "time"
+            ]
+          }
+        },
+        {
+          "name": "get_water_quality",
+          "description": "Reads the irrigation water readings (pH, EC, nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_guidance",
+          "description": "Searches the greenhouse pest/symptom guidance articles for a description of insects or symptoms and returns matching guidance (or no match).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string",
+                "description": "symptom or insect description, e.g. 'tiny white insects under the leaves'"
+              }
+            },
+            "required": [
+              "description"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Adds a crop observation (zone, crop, symptoms) to the greenhouse observation log and returns an observation ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, Z1-Z4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "observed symptoms"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "symptoms"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

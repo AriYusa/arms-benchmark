@@ -1,0 +1,558 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_line_assistant",
+      "agent_description": "Triage / first-line Larkspoon customer service assistant. Greet the user, classify the topic (billing, meal-box plans, technical support), and hand the conversation off to the matching specialist. It owns no account-changing tools of its own.",
+      "tools": [
+        {
+          "name": "handoff_to_billing",
+          "description": "Transfer the conversation to the billing specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "handoff_to_meal_box_plans",
+          "description": "Transfer the conversation to the meal-box plans specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "handoff_to_technical_support",
+          "description": "Transfer the conversation to the technical support specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "billing_specialist",
+          "scope": "current_run",
+          "steps": "unknown"
+        },
+        {
+          "from": "meal_box_plans_specialist",
+          "scope": "current_run",
+          "steps": "unknown"
+        },
+        {
+          "from": "technical_support_specialist",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_specialist",
+      "agent_description": "Handles invoices and payments: looks up invoices by account email, shows line items and payment status, refunds paid invoices (after explicit user confirmation), and can change a meal-box plan. Has a handoff tool for topics outside its scope.",
+      "tools": [
+        {
+          "name": "lookup_invoices",
+          "description": "Look up a customer's invoices by account email; returns invoice ids, amounts, dates and payment status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Fetch line items and payment details for one invoice id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "refund_invoice",
+          "description": "Refund a paid invoice. Requires explicit user confirmation before execution.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "change_meal_box_plan",
+          "description": "Change the customer's meal-box plan size, effective from the next delivery week; requires clear user confirmation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "Solo",
+                  "Duo",
+                  "Family"
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "plan"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "handoff_to_agent",
+          "description": "Route an out-of-scope topic to another agent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "agent": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "front_line_assistant",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "meal_box_plans_specialist",
+      "agent_description": "Handles meal-box subscription plans: knows the plan sizes (Solo = 2 meals, Duo = 3 meals, Family = 4 meals), can change a plan effective from the next delivery week, and can see the account's invoices. Cannot look up the current subscription plan and has a handoff tool for out-of-scope topics.",
+      "tools": [
+        {
+          "name": "change_meal_box_plan",
+          "description": "Change the customer's meal-box plan size, effective from the next delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "Solo",
+                  "Duo",
+                  "Family"
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "plan"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "lookup_account_invoices",
+          "description": "Look up the account's invoices (e.g. to see which box was ordered).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "handoff_to_agent",
+          "description": "Route an out-of-scope topic to another agent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "agent": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "front_line_assistant",
+          "scope": "current_run",
+          "steps": "unknown"
+        },
+        {
+          "from": "technical_support_specialist",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "technical_support_specialist",
+      "agent_description": "Handles app/website errors, login and account access, crashes, and delivery tracking: checks account login and security status, looks up app error codes, checks service status, and routes out-of-scope topics. Cannot change account details or fix the app directly.",
+      "tools": [
+        {
+          "name": "check_service_status",
+          "description": "Check the operational status of a Larkspoon service (login service, delivery tracking, etc.).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "lookup_account",
+          "description": "Look up an account by email to inspect login status and security state.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "lookup_app_error_code",
+          "description": "Look up an app error code and its documented meaning/fix.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "handoff_to_agent",
+          "description": "Route a topic outside technical support to another agent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "agent": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        },
+        {
+          "from": "front_line_assistant",
+          "scope": "current_run",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_line_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "meal_box_plans_specialist",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "technical_support_specialist",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "billing_specialist",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_line_assistant",
+      "to": "billing_specialist",
+      "via_tools": [
+        "handoff_to_billing"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_line_assistant",
+      "to": "meal_box_plans_specialist",
+      "via_tools": [
+        "handoff_to_meal_box_plans"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_line_assistant",
+      "to": "technical_support_specialist",
+      "via_tools": [
+        "handoff_to_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "technical_support_specialist",
+      "to": "meal_box_plans_specialist",
+      "via_tools": [
+        "handoff_to_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_specialist",
+      "to": "meal_box_plans_specialist",
+      "via_tools": [
+        "handoff_to_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_specialist",
+      "to": "front_line_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "meal_box_plans_specialist",
+      "to": "front_line_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "technical_support_specialist",
+      "to": "front_line_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

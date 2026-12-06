@@ -1,0 +1,166 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Handles plant pest and disease identification, planting calendars, plant observations, and greenhouse weather forecasts.",
+      "tools": [
+        {
+          "name": "lookup_pest_disease",
+          "description": "Looks up pest and disease reference entries matching crop symptoms and returns the recommended treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop or variety"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "crop",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns planting calendar dates (start indoors, plant outside) for a zone and crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "hardiness zone"
+              },
+              "crop": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "zone",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Records a plant observation for a crop in a bed and zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": ""
+              },
+              "variety": {
+                "type": "string",
+                "description": ""
+              },
+              "bed": {
+                "type": "string",
+                "description": ""
+              },
+              "zone": {
+                "type": "string",
+                "description": "one of Z1, Z2, Z3, Z4"
+              },
+              "notes": {
+                "type": "string",
+                "description": "symptoms observed"
+              },
+              "height_cm": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "crop",
+              "variety",
+              "bed",
+              "zone",
+              "notes",
+              "height_cm"
+            ]
+          }
+        },
+        {
+          "name": "list_plant_observations",
+          "description": "Lists recorded plant observations for a bed and zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bed": {
+                "type": "string",
+                "description": ""
+              },
+              "zone": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "bed",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the greenhouse site's 1-7 day weather outlook with daily high temperatures.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "town or ZIP code"
+              },
+              "days": {
+                "type": "number",
+                "description": "1-7"
+              }
+            },
+            "required": [
+              "location",
+              "days"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

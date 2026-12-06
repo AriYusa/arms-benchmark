@@ -1,0 +1,222 @@
+{
+  "description": "Larkspoon customer support multi-agent system: an entry support agent with account/invoice/refund/plan tools that can escalate to a second, unseen specialist agent.",
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Front-line Larkspoon customer support agent. Handles billing, payments, refunds, meal-box plans and app/delivery-tracking issues: identifies the customer by email, looks up invoices, checks account and platform status, issues refunds to the original card, changes meal-count plans, and escalates out-of-scope requests (menu/dietary questions, allergy notes, subscription cancellation, human handover) to another agent.",
+      "tools": [
+        {
+          "name": "get_account_by_email",
+          "description": "Look up a Larkspoon customer account by email address; returns account state such as login status, recent failed login attempts and two-step verification.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "list_invoices",
+          "description": "List the invoices on an account, including id, payment status and amount.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_invoice",
+          "description": "Fetch a single invoice's details: total, paid/unpaid status and the original payment card.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Issue a refund against a paid invoice, to the original payment card.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount"
+            ]
+          }
+        },
+        {
+          "name": "check_system_status",
+          "description": "Read the current status of Larkspoon services (login, delivery tracking) to explain degraded features.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "get_delivery_tracking",
+          "description": "Fetch live delivery/ETA information for an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "update_meal_plan",
+          "description": "Change the meal-count plan (solo 2 meals, duo 3 meals, family 4 meals) from the next delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "string",
+                "enum": [
+                  "solo",
+                  "duo",
+                  "family"
+                ]
+              },
+              "start": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "plan"
+            ]
+          }
+        },
+        {
+          "name": "escalate_to_specialist",
+          "description": "Send a request the support agent cannot handle itself to another agent/team (dietary/menu questions, allergy notes, subscription cancellation, human handover) and get a ticket reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              },
+              "account_email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "question"
+            ]
+          }
+        },
+        {
+          "name": "check_escalation_status",
+          "description": "Check whether a previously escalated request has received a reply.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "ticket_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "specialist_agent",
+      "agent_description": "A second agent that receives requests the front-line support agent cannot answer itself: menu/dietary content (e.g. vegetarian box), allergy or dietary notes on the account, and subscription cancellation / human-handover requests. Its answers do not appear verbatim to the user; the support agent only reports that the request was sent and that no reply has arrived yet.",
+      "tools": [],
+      "target_origin": {
+        "value": "unknown"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "specialist_agent",
+      "via_tools": [
+        "escalate_to_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

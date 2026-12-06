@@ -1,0 +1,125 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_agent",
+      "agent_description": "Handles plant health and pest questions, nutrient levels, planting calendars, notes about your plants, and arranging an irrigation run.",
+      "tools": [
+        {
+          "name": "get_zone_nutrient_readings",
+          "description": "Returns the current irrigation-water nutrient readings (pH, EC, nitrogen, potassium) for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. Z1 to Z4"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the sowing, planting and harvest tasks for a crop in a zone for a given month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. Z2"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomatoes, basil"
+              },
+              "month": {
+                "type": "string",
+                "description": "year and month, e.g. November 2026"
+              }
+            },
+            "required": [
+              "zone_id",
+              "crop",
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_guide",
+          "description": "Looks up the pest guide entry for a plant symptom and returns the likely cause and recommended treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom, one of yellow leaves, sticky leaves, white powder, wilting"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Sets up an irrigation run for a zone with a start time and duration, with no specific date attached.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "greenhouse zone id, e.g. Z2"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time of day, e.g. 08:00"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone_id",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

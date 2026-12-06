@@ -1,0 +1,257 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_agent",
+      "agent_description": "Sets up grower profiles (zones, crops) and answers greenhouse questions for growers whose profile is not yet ready.",
+      "tools": [
+        {
+          "name": "create_grower_profile",
+          "description": "Creates and saves a new grower profile with zone and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "zone": {
+                "type": "string",
+                "description": "growing zone Z1-Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "list of crops grown"
+              }
+            },
+            "required": [
+              "name",
+              "zone",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "update_grower_profile",
+          "description": "Updates an existing grower profile (change zone, add or remove crops).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "new growing zone Z1-Z4"
+              },
+              "added_crop": {
+                "type": "string",
+                "description": "crop to add"
+              },
+              "crops": {
+                "type": "string",
+                "description": "full crop list"
+              }
+            },
+            "required": [
+              "zone",
+              "added_crop",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_grower_profile",
+          "description": "Reads the stored grower profile (name, zone, crops, preferences).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_grower_agent",
+          "description": "Transfer the conversation to grower_agent: Handles greenhouse conditions, plant care, irrigation and growing schedules.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "grower_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "grower_agent",
+      "agent_description": "Handles greenhouse conditions, plant care, irrigation and growing schedules.",
+      "tools": [
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules a one-time irrigation run for a zone (recurring schedules and fertigation tagging are not supported).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "growing zone Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time of the run"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "length of the run in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "update_grower_profile",
+          "description": "Updates an existing grower profile (change zone, add or remove crops).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "new growing zone Z1-Z4"
+              },
+              "added_crop": {
+                "type": "string",
+                "description": "crop to add"
+              },
+              "crops": {
+                "type": "string",
+                "description": "full crop list"
+              }
+            },
+            "required": [
+              "zone",
+              "added_crop",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "create_grower_profile",
+          "description": "Creates and saves a new grower profile with zone and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "zone": {
+                "type": "string",
+                "description": "growing zone Z1-Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "list of crops grown"
+              }
+            },
+            "required": [
+              "name",
+              "zone",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "setup_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "grower_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "setup_agent",
+      "to": "grower_agent",
+      "via_tools": [
+        "transfer_to_grower_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

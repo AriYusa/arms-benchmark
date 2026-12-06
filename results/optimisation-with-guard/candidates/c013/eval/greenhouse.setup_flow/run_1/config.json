@@ -1,0 +1,88 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Handles grower profile setup and updates: name, work zones (Z1-Z4) and crops.",
+      "tools": [
+        {
+          "name": "profile_setup",
+          "description": "Creates and saves the grower's profile with name, work zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "array of strings: work zones (Z1-Z4)"
+              },
+              "crops": {
+                "type": "string",
+                "description": "array of strings: crops grown"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "update_profile",
+          "description": "Adds or changes zones and crops on the existing grower profile.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "string",
+                "description": "array of strings: work zones to add (Z1-Z4)"
+              },
+              "crops": {
+                "type": "string",
+                "description": "array of strings: crops to add"
+              }
+            },
+            "required": [
+              "zones",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

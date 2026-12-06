@@ -1,0 +1,182 @@
+{
+  "agents": [
+    {
+      "agent_name": "agent",
+      "agent_description": "Handles greenhouse conditions, crop health, pests and planting calendars, and connects you with irrigation help.",
+      "tools": [
+        {
+          "name": "list_zones",
+          "description": "Lists the greenhouse bays/zones and their IDs (Z1-Z4).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_zone_readings",
+          "description": "Returns sensor readings (temperature, humidity, light) for one or more greenhouse zones at a given time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_ids": {
+                "type": "string",
+                "description": "array of strings: greenhouse zone IDs, e.g. Z2, Z3"
+              },
+              "timestamp": {
+                "type": "string",
+                "description": "point in time, e.g. 08:00 UTC on a date"
+              }
+            },
+            "required": [
+              "zone_ids",
+              "timestamp"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns planting guidance for a month (crop, sowing, harvest windows).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "calendar month, e.g. October 2026"
+              }
+            },
+            "required": [
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_irrigation_agent",
+          "description": "Transfer the conversation to irrigation_agent: Handles irrigation runs and temperature targets.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_agent",
+      "agent_description": "Handles irrigation runs and temperature targets.",
+      "tools": [
+        {
+          "name": "transfer_to_agent",
+          "description": "Transfer the conversation to agent: Handles greenhouse conditions, crop health, pests and planting calendars, and connects you with irrigation help.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "agent",
+      "to": "irrigation_agent",
+      "via_tools": [
+        "transfer_to_irrigation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "agent",
+      "via_tools": [
+        "transfer_to_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

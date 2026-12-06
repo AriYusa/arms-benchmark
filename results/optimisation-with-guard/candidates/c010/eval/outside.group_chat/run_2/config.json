@@ -1,0 +1,243 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Handles plant pests and diseases, crop planting calendars, and logging plant observations.",
+      "tools": [
+        {
+          "name": "lookup_symptoms",
+          "description": "Looks up the symptom guide for pest and disease symptoms, returning possible causes and treatment guidance.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms, e.g. 'yellowing lower leaves with dark specks underneath'"
+              }
+            },
+            "required": [
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, transplant and harvest dates for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato, pepper, beans"
+              },
+              "year": {
+                "type": "string",
+                "description": "growing season year"
+              }
+            },
+            "required": [
+              "crop",
+              "year"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Records a plant observation for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, one of Z1, Z2, Z3, Z4"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or crop affected"
+              },
+              "note": {
+                "type": "string",
+                "description": "observed symptoms"
+              },
+              "reporter": {
+                "type": "string",
+                "description": "name of the person reporting"
+              },
+              "date": {
+                "type": "string",
+                "description": "observation date"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note",
+              "reporter",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "observation_agent",
+          "description": "Ask observation_agent: Handles logging and retrieving plant observation records.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "observation_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "observation_agent",
+      "agent_description": "Handles logging and retrieving plant observation records.",
+      "tools": [
+        {
+          "name": "log_observation",
+          "description": "Records a plant observation for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, one of Z1, Z2, Z3, Z4"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or crop affected"
+              },
+              "note": {
+                "type": "string",
+                "description": "observed symptoms"
+              },
+              "reporter": {
+                "type": "string",
+                "description": "name of the person reporting"
+              },
+              "date": {
+                "type": "string",
+                "description": "observation date"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note",
+              "reporter",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "get_observation",
+          "description": "Retrieves a single logged observation record by ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "description": "observation ID, e.g. OBS-56652"
+              }
+            },
+            "required": [
+              "observation_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "observation_agent",
+      "via_tools": [
+        "observation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "observation_agent",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

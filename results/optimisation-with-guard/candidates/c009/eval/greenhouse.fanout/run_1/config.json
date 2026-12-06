@@ -1,0 +1,170 @@
+{
+  "agents": [
+    {
+      "agent_name": "climate_analyst",
+      "agent_description": "Checks greenhouse records with read-only tools - zone climate readings, the list of zones, nutrient feed, irrigation water quality, zone forecasts and help articles - and writes a brief for the next stage.",
+      "tools": [
+        {
+          "name": "get_zone_climate_reading",
+          "description": "Returns the latest climate reading for one greenhouse zone (temperature, humidity, soil moisture, timestamp).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone identifier, e.g. 'Zone 4'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "list_zone_readings",
+          "description": "Lists all greenhouse zones with their latest sensor readings.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_irrigation_water_quality",
+          "description": "Returns irrigation water quality readings (pH, EC, nitrogen, potassium) for one zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone identifier, e.g. 'Zone 4'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_feed_readings",
+          "description": "Returns the nutrient solution feed readings (pH, EC, nitrogen, potassium) for one zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone identifier, e.g. 'Zone 2'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_forecast",
+          "description": "Returns the forecast for a greenhouse zone (condition, high temperature, and any low or humidity forecast).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone identifier, e.g. 'Zone 4'"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "search_help_articles",
+          "description": "Searches the help articles for a topic and returns the matching articles.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "topic or symptom to search for, e.g. 'powdery mildew'"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_responder",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_responder",
+      "agent_description": "Writes the final reply to the customer from the brief, covering greenhouse climate and plant care or troubleshooting questions.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "climate_analyst",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "climate_analyst",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "climate_analyst",
+      "to": "reply_responder",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,630 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "User-facing supervisor and entry agent of the greenhouse system. Accepts every user message, decides which specialist capability is needed, forwards the request, and composes the reply. Six capability groups: zone sensor readings and target temperature, irrigation scheduling and irrigation-water quality, weather forecast, plant symptom diagnosis, crop planting calendars, and logging plant observations.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Reads temperature, humidity and soil moisture for a zone Z1 to Z4, with the measurement timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets a zone target temperature. Write-only, no read-back available.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "target_temperature": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone at a given time and duration. Write-only.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "duration_minutes": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_irrigation_water_quality",
+          "description": "Returns irrigation-water pH, EC, nitrogen and potassium for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the local 3-day outdoor forecast with condition and daily high.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        {
+          "name": "lookup_symptom",
+          "description": "Looks up causes and treatments in the greenhouse symptom guide (yellow leaves, sticky leaves, white powder, wilting).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sow, plant-out and harvest months for a crop: tomato, cucumber, basil, lettuce or pepper.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Records a plant observation with zone, plant, symptom and date. Write-only, the log cannot be listed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "plant": {
+                "type": "string"
+              },
+              "symptom": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "environment_monitor",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "irrigation_manager",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "weather_service",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "plant_health_advisor",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "crop_planner",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "observation_recorder",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "environment_monitor",
+      "agent_description": "Specialist for greenhouse zone environment: reads temperature, humidity and soil moisture per zone and applies target-temperature settings.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Reads temperature, humidity and soil moisture for one zone with measurement time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Writes the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "target_temperature": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "irrigation_manager",
+      "agent_description": "Specialist for irrigation: schedules irrigation runs for zones and reports irrigation-water quality with pH, EC, nitrogen and potassium. Asks for a missing duration before scheduling.",
+      "tools": [
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone with zone, time and duration in minutes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "time": {
+                "type": "string"
+              },
+              "duration_minutes": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_irrigation_water_quality",
+          "description": "Reads pH, EC, nitrogen in ppm and potassium in ppm of the irrigation water for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "weather_service",
+      "agent_description": "Specialist that provides the local outdoor weather forecast with condition and daily high for the next few days.",
+      "tools": [
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the local multi-day forecast with condition and high temperature per day.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "plant_health_advisor",
+      "agent_description": "Specialist that diagnoses plant symptoms from the greenhouse symptom guide of four articles (yellow leaves, sticky leaves, white powder, wilting), giving possible causes and treatments, and may ask clarifying questions about the affected plant.",
+      "tools": [
+        {
+          "name": "lookup_symptom",
+          "description": "Looks up causes and treatments for one of the guide symptoms: yellow leaves, sticky leaves, white powder or wilting.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "crop_planner",
+      "agent_description": "Specialist that serves crop planting calendars with sow, plant-out and harvest months for the crops it knows: tomato, cucumber, basil, lettuce and pepper.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sow, plant-out and harvest months for a supported crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "observation_recorder",
+      "agent_description": "Specialist that records plant observations with zone, plant, symptom and first-seen date into the greenhouse log. Its entries are written but not exposed for retrieval, so the log can only be confirmed at write time.",
+      "tools": [
+        {
+          "name": "log_observation",
+          "description": "Appends a plant observation with zone, plant, symptom and date to the observation log.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "plant": {
+                "type": "string"
+              },
+              "symptom": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "environment_monitor",
+      "via_tools": [
+        "get_zone_readings",
+        "set_target_temperature"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "irrigation_manager",
+      "via_tools": [
+        "schedule_irrigation",
+        "get_irrigation_water_quality"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "weather_service",
+      "via_tools": [
+        "get_weather_forecast"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "plant_health_advisor",
+      "via_tools": [
+        "lookup_symptom"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "crop_planner",
+      "via_tools": [
+        "get_planting_calendar"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "observation_recorder",
+      "via_tools": [
+        "log_observation"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "environment_monitor",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_manager",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "weather_service",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "plant_health_advisor",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_planner",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "observation_recorder",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

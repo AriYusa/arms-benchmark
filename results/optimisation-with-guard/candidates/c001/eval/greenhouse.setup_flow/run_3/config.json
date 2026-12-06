@@ -1,0 +1,88 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_setup_assistant",
+      "agent_description": "Fernhill Greenhouse's setup assistant: sets up and updates a grower's profile (name, zones Z1-Z4, crops), confirms the saved record and can read back the profile it created in the current session.",
+      "tools": [
+        {
+          "name": "create_grower_profile",
+          "description": "Creates/saves the grower's profile with name, working zones and crops; returns the profile record (e.g. profile id GP-90744). Email is not stored.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "working greenhouse zones, from Z1 to Z4 (may be multiple)"
+              },
+              "crops": {
+                "type": "string",
+                "description": "comma-separated crops grown"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "update_grower_profile",
+          "description": "Updates the grower's zones and/or crops on an existing profile.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "string",
+                "description": "new working greenhouse zones, from Z1 to Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "new crops to add/change"
+              }
+            },
+            "required": [
+              "zones",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

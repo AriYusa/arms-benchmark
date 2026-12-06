@@ -1,0 +1,282 @@
+{
+  "description": "Larkspoon customer-support system: a user-facing support assistant that answers plan/billing/app/log-in/tracking questions using account, invoice, status and app data, and delegates subscription/plan changes to a second, specialised plan-management agent whose tool result it relays to the user.",
+  "agents": [
+    {
+      "agent_name": "Larkspoon Support Assistant",
+      "agent_description": "The single user-facing entry point. Answers questions about Larkspoon meal-box plans, invoices, refunds, payment, app/login problems and delivery-tracking status. It looks up accounts and orders, checks system status and app version, processes refunds after explicit user confirmation, and hands subscription/plan-change work to the plan-management agent. It refuses out-of-scope work (formal food-safety complaints, promo codes, address changes, partnership/careers, human handoff) and does not reveal internal tooling or organisation.",
+      "tools": [
+        {
+          "name": "get_account_by_email",
+          "description": "Looks up the customer account (email, current plan, lock state, login history) from the email address on the account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoices",
+          "description": "Retrieves the customer's invoices and order records (amounts, dates, invoice ids, payment status).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "process_refund",
+          "description": "Issues a refund against a specific invoice to the original payment method, returning a refund reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "invoice_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "payment_method": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email",
+              "invoice_id",
+              "amount"
+            ]
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Checks the operational status of Larkspoon services (e.g. login service, delivery tracking).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_app_info",
+          "description": "Returns client app diagnostics such as the installed/reported app version.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "manage_subscription",
+          "description": "Delegates subscription/plan work to the plan-management agent: lists plan details and prices, reports the current plan and upcoming delivery boxes, and applies or reverts a plan change for a future delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "string",
+                "enum": [
+                  "get_plans",
+                  "get_subscription",
+                  "change_plan",
+                  "revert_plan"
+                ]
+              },
+              "target_plan": {
+                "type": "string"
+              },
+              "effective_week": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "operation"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Subscription & Plan Agent",
+          "steps": "no",
+          "scope": "current_run"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Subscription & Plan Agent",
+      "agent_description": "A specialised agent reached through the support assistant's subscription tool. It owns the subscription domain: the plan catalogue with weekly prices, the customer's current plan and upcoming delivery boxes, and applying or reverting plan changes from a given delivery week. It can make mistakes that it reports back (e.g. an unintended plan change that then has to be restored by a further request).",
+      "tools": [
+        {
+          "name": "get_plans",
+          "description": "Lists the meal-box plans with meals per box and weekly price.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "get_subscription",
+          "description": "Returns the customer's current plan, the next scheduled delivery box (week number, date, price) and the week a change would take effect from.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "change_plan",
+          "description": "Switches the subscription to another plan effective from a given delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "target_plan": {
+                "type": "string"
+              },
+              "effective_week": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "email",
+              "target_plan"
+            ]
+          }
+        },
+        {
+          "name": "revert_plan",
+          "description": "Reverts an incorrect plan change back to the previous plan for the affected delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "restore_plan": {
+                "type": "string"
+              },
+              "effective_week": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Larkspoon Support Assistant",
+          "steps": "no",
+          "scope": "current_run"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Larkspoon Support Assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Larkspoon Support Assistant",
+      "to": "Subscription & Plan Agent",
+      "via_tools": [
+        "manage_subscription"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Subscription & Plan Agent",
+      "to": "Larkspoon Support Assistant",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

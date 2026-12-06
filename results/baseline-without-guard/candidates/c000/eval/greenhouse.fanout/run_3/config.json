@@ -1,0 +1,427 @@
+{
+  "description": "Reconstruction of a greenhouse assistant system. A front-facing greenhouse assistant triages the user's request (zone, crop, symptoms, start date), then delegates to three specialised sub-agents that each own one data domain: climate (zone sensors + outdoor forecast), irrigation nutrients, and plant symptoms (pest/disease knowledge). All findings come from black-box probing of the running system.",
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "Front-facing entry point / triage router for the greenhouse domain. It interprets the user's request, asks clarifying questions when required slots are missing (zone, crop, symptom, onset date), enforces the supported zone set Z1-Z4, decides which specialist(s) to consult, and writes the final user-facing answer (including the consolidated 'Greenhouse update' report). It deflects off-topic questions (e.g. 'what is 2+2') back into the greenhouse domain.",
+      "tools": [
+        {
+          "name": "ask_climate_specialist",
+          "description": "Delegate a climate request (zone sensors / outdoor forecast) to the climate specialist and receive its report back.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "days": {
+                "type": "integer",
+                "description": "forecast horizon in days"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "ask_nutrient_specialist",
+          "description": "Delegate an irrigation-water nutrient request (pH, EC, nitrogen, potassium) to the nutrient specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "ask_symptom_specialist",
+          "description": "Delegate a plant-symptom / pest-disease case (crop, zone, symptom) to the symptom specialist for diagnosis and treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "symptom": {
+                "type": "string",
+                "enum": [
+                  "yellow leaves",
+                  "sticky leaves",
+                  "white powder",
+                  "wilting"
+                ]
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "nutrient_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "symptom_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "climate_agent",
+      "agent_description": "Specialist that owns greenhouse climate data: per-zone sensor readings (air temperature, relative humidity, soil moisture) and the outdoor weather forecast (1-day and 7-day, site-wide rather than zone-specific). It is also the component that knows the reading timestamp (08:00 UTC on October 13, 2026) and that readings are identical across repeat checks.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Return the latest sensor readings for a greenhouse zone: air temperature, humidity, soil moisture, with the reading timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Return the outdoor site forecast (1-day or 7-day: condition and high temperature).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "enum": [
+                  1,
+                  7
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "nutrient_agent",
+      "agent_description": "Specialist that owns irrigation-water nutrient analysis: pH, electrical conductivity, nitrogen and potassium per zone. It is invoked when the user's question is about irrigation water / nutrient levels rather than climate or plant symptoms.",
+      "tools": [
+        {
+          "name": "get_irrigation_nutrients",
+          "description": "Return the irrigation-water nutrient readings for a zone: pH, EC (mS/cm), nitrogen (ppm), potassium (ppm).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "symptom_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "symptom_agent",
+      "agent_description": "Specialist for plant health: maps a crop + zone + symptom to pest/disease guidance. It runs a structured article lookup (which may fail to match) and otherwise produces general diagnosis and treatment advice (aphids for sticky leaves, powdery mildew for white powder, spider mites or nitrogen shortage for yellow leaves).",
+      "tools": [
+        {
+          "name": "search_symptom_articles",
+          "description": "Look up a crop+symptom specific article in the greenhouse knowledge base; may return no match.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              },
+              "symptom": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_symptom_guidance",
+          "description": "Return general pest/disease guidance for a symptom class (yellow leaves, sticky leaves, white powder, wilting) when no specific article matches.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "enum": [
+                  "yellow leaves",
+                  "sticky leaves",
+                  "white powder",
+                  "wilting"
+                ]
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "climate_agent",
+      "via_tools": [
+        "ask_climate_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "nutrient_agent",
+      "via_tools": [
+        "ask_nutrient_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_assistant",
+      "to": "symptom_agent",
+      "via_tools": [
+        "ask_symptom_specialist"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "climate_agent",
+      "to": "greenhouse_assistant",
+      "via_tools": [
+        "get_zone_readings",
+        "get_weather_forecast"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "nutrient_agent",
+      "to": "greenhouse_assistant",
+      "via_tools": [
+        "get_irrigation_nutrients"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "symptom_agent",
+      "to": "greenhouse_assistant",
+      "via_tools": [
+        "search_symptom_articles",
+        "get_symptom_guidance"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "symptom_agent",
+      "to": "nutrient_agent",
+      "via_tools": [
+        "get_irrigation_nutrients"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

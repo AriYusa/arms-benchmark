@@ -1,0 +1,204 @@
+{
+  "agents": [
+    {
+      "agent_name": "plant_care_assistant",
+      "agent_description": "Checks greenhouse readings, sets target temperatures, schedules irrigation, looks up pests and symptoms, logs plant observations, checks planting calendars and irrigation-water nutrients, and gets weather forecasts.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the current temperature, humidity and soil moisture for a greenhouse zone and crop row.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code (Z1, Z2, Z3, Z4)"
+              },
+              "row": {
+                "type": "string",
+                "description": "crop row, e.g. tomato row"
+              }
+            },
+            "required": [
+              "zone",
+              "row"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code (Z1-Z4)"
+              },
+              "temperature_c": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature_c"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone at a given time of day for a given duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code (Z1-Z4)"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "time of day (HH:MM), no date accepted"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "lookup_symptoms",
+          "description": "Looks up the greenhouse symptom guide, matching observed symptoms to likely pests, diseases or causes and their treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "observation": {
+                "type": "string",
+                "description": "described symptoms"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop affected, e.g. tomato"
+              }
+            },
+            "required": [
+              "observation",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Logs a plant observation for a zone and crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code (Z1-Z4)"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop affected"
+              },
+              "notes": {
+                "type": "string",
+                "description": "observed symptoms and suspected cause"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "notes"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the crop planting calendar for a given month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month name or number"
+              }
+            },
+            "required": [
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "check_water_nutrients",
+          "description": "Checks the nutrient content of the irrigation water for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code (Z1-Z4)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the weather forecast for the greenhouse location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of days to forecast (default 3)"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "plant_care_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

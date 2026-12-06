@@ -1,0 +1,189 @@
+{
+  "score": {
+    "aggregated_score": 0.388,
+    "parts": {
+      "agents": 0.8,
+      "edges": 0.2,
+      "tools": 0.412,
+      "node_properties": 0.28,
+      "edge_properties": 0.0,
+      "params": 0.235
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 0.667,
+      "matched": [
+        "billing_agent",
+        "tech_agent"
+      ],
+      "extra": [],
+      "missed": [
+        "support_coordinator"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "support_agent",
+          "gold": "tech_agent",
+          "score": 0.62,
+          "name_cosine": 0.56,
+          "description_cosine": 0.67
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.665
+    },
+    "edges": {
+      "precision": 0.25,
+      "recall": 0.167,
+      "matched": [
+        "start -> billing_agent"
+      ],
+      "extra": [
+        "start -> tech_agent",
+        "tech_agent -> billing_agent",
+        "billing_agent -> tech_agent"
+      ],
+      "missed": [
+        "start -> support_coordinator",
+        "support_coordinator -> billing_agent",
+        "billing_agent -> support_coordinator",
+        "support_coordinator -> tech_agent",
+        "tech_agent -> support_coordinator"
+      ]
+    },
+    "tools": {
+      "precision": 0.5,
+      "recall": 0.35,
+      "f1_on_matched_agents": 0.235,
+      "f1_on_any_agent": 0.588,
+      "extra": [
+        "tech_agent.billing_agent",
+        "tech_agent.check_delivery_status",
+        "tech_agent.issue_refund",
+        "tech_agent.list_invoices",
+        "tech_agent.list_plan_options"
+      ],
+      "missed": [
+        "billing_agent.change_subscription_plan",
+        "billing_agent.get_invoice_details",
+        "billing_agent.issue_refund",
+        "support_coordinator.billing_agent",
+        "support_coordinator.tech_agent",
+        "tech_agent.check_service_status",
+        "tech_agent.get_account_status",
+        "tech_agent.lookup_error_code"
+      ],
+      "f1_per_matched_agent": {
+        "billing_agent": 0.571,
+        "tech_agent": 0.0
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": 1.0,
+      "description_similarity_on_matched_tools": 0.901
+    },
+    "node_properties": {
+      "precision": 0.35,
+      "recall": 0.233,
+      "per_property": {
+        "target_origin": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 0,
+          "wrong": 2,
+          "unknown": 0,
+          "selective_accuracy": 0.0
+        },
+        "output_to_user": {
+          "right": 1,
+          "wrong": 1,
+          "unknown": 0,
+          "selective_accuracy": 0.5
+        }
+      },
+      "all_properties": {
+        "right": 3,
+        "wrong": 3,
+        "unknown": 0,
+        "selective_accuracy": 0.5
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.25,
+          "recall": 0.333
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": 0.0,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 0,
+            "wrong": 1,
+            "unknown": 0,
+            "selective_accuracy": 0.0
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.286,
+      "recall": 0.2,
+      "f1_per_matched_tool": {
+        "billing_agent.finish_task": 1.0,
+        "billing_agent.list_invoices": 1.0
+      }
+    },
+    "near_misses": []
+  }
+}

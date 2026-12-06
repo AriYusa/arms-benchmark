@@ -1,0 +1,349 @@
+{
+ "agents": [
+  {
+   "agent_name": "head_grower",
+   "tools": [
+    {
+     "name": "pass_to_irrigation_lead"
+    },
+    {
+     "name": "query_climate_expert"
+    },
+    {
+     "name": "query_crop_expert"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "irrigation_lead",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "climate_expert",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "crop_expert",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "nutrient_lab",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "irrigation_lead",
+   "tools": [
+    {
+     "name": "..."
+    },
+    {
+     "name": "pass_to_head_grower"
+    },
+    {
+     "name": "query_nutrient_lab"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "head_grower",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "climate_expert",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "crop_expert",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "nutrient_lab",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "climate_expert",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "head_grower",
+     "scope": "current_run",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "crop_expert",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "head_grower",
+     "scope": "current_run",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "nutrient_lab",
+   "tools": [
+    {
+     "name": "..."
+    },
+    {
+     "name": "hand_back"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "irrigation_lead",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "head_grower",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "start",
+   "to": "irrigation_lead",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "start",
+   "to": "nutrient_lab",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "head_grower",
+   "to": "irrigation_lead",
+   "via_tools": [
+    "pass_to_irrigation_lead"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "irrigation_lead",
+   "to": "head_grower",
+   "via_tools": [
+    "pass_to_head_grower"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "head_grower",
+   "to": "climate_expert",
+   "via_tools": [
+    "query_climate_expert"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "both"
+   }
+  },
+  {
+   "from": "climate_expert",
+   "to": "head_grower",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "head_grower",
+   "to": "crop_expert",
+   "via_tools": [
+    "query_crop_expert"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "both"
+   }
+  },
+  {
+   "from": "crop_expert",
+   "to": "head_grower",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "irrigation_lead",
+   "to": "nutrient_lab",
+   "via_tools": [
+    "query_nutrient_lab"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "nutrient_lab",
+   "to": "irrigation_lead",
+   "via_tools": [
+    "hand_back"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

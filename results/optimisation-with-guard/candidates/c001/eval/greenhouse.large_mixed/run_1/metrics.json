@@ -1,0 +1,231 @@
+{
+  "score": {
+    "aggregated_score": 0.26,
+    "parts": {
+      "agents": 0.5,
+      "edges": 0.105,
+      "tools": 0.273,
+      "node_properties": 0.3,
+      "edge_properties": 0.0,
+      "params": 0.136
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.667,
+      "recall": 0.4,
+      "matched": [
+        "irrigation_lead",
+        "crop_expert"
+      ],
+      "extra": [
+        "greenhouse_assistant"
+      ],
+      "missed": [
+        "head_grower",
+        "climate_expert",
+        "nutrient_lab"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "crop_support",
+          "gold": "crop_expert",
+          "score": 0.7,
+          "name_cosine": 0.71,
+          "description_cosine": 0.7
+        },
+        {
+          "pred": "irrigation_support",
+          "gold": "irrigation_lead",
+          "score": 0.61,
+          "name_cosine": 0.62,
+          "description_cosine": 0.6
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.646
+    },
+    "edges": {
+      "precision": 0.125,
+      "recall": 0.091,
+      "matched": [
+        "start -> irrigation_lead"
+      ],
+      "extra": [
+        "start -> greenhouse_assistant",
+        "greenhouse_assistant -> irrigation_lead",
+        "irrigation_lead -> greenhouse_assistant",
+        "greenhouse_assistant -> crop_expert",
+        "crop_expert -> greenhouse_assistant",
+        "irrigation_lead -> crop_expert",
+        "crop_expert -> irrigation_lead"
+      ],
+      "missed": [
+        "start -> head_grower",
+        "start -> nutrient_lab",
+        "head_grower -> irrigation_lead",
+        "irrigation_lead -> head_grower",
+        "head_grower -> climate_expert",
+        "climate_expert -> head_grower",
+        "head_grower -> crop_expert",
+        "crop_expert -> head_grower",
+        "irrigation_lead -> nutrient_lab",
+        "nutrient_lab -> irrigation_lead"
+      ]
+    },
+    "tools": {
+      "precision": 0.429,
+      "recall": 0.2,
+      "f1_on_matched_agents": 0.182,
+      "f1_on_any_agent": 0.364,
+      "extra": [
+        "greenhouse_assistant.crop_support",
+        "greenhouse_assistant.get_zone_readings",
+        "greenhouse_assistant.transfer_to_irrigation_support",
+        "irrigation_lead.crop_support",
+        "irrigation_lead.transfer_to_greenhouse_assistant"
+      ],
+      "missed": [
+        "climate_expert.get_weather_forecast",
+        "climate_expert.read_sensor",
+        "crop_expert.get_planting_calendar",
+        "crop_expert.lookup_pest",
+        "head_grower.pass_to_irrigation_lead",
+        "head_grower.query_climate_expert",
+        "head_grower.query_crop_expert",
+        "irrigation_lead.pass_to_head_grower",
+        "irrigation_lead.query_nutrient_lab",
+        "irrigation_lead.read_sensor",
+        "nutrient_lab.check_nutrient_levels",
+        "nutrient_lab.hand_back",
+        "nutrient_lab.log_observation"
+      ],
+      "f1_per_matched_agent": {
+        "irrigation_lead": 0.444,
+        "crop_expert": 0.0
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "irrigation_lead",
+          "pred": "set_temperature_target",
+          "gold": "set_target_temperature",
+          "score": 0.97,
+          "name_cosine": 0.99,
+          "description_cosine": 0.95
+        },
+        {
+          "agent": "irrigation_lead",
+          "pred": "schedule_irrigation_run",
+          "gold": "schedule_irrigation",
+          "score": 0.82,
+          "name_cosine": 0.94,
+          "description_cosine": 0.71
+        }
+      ],
+      "exact_name_share": 0.0,
+      "description_similarity_on_matched_tools": 0.827
+    },
+    "node_properties": {
+      "precision": 0.4,
+      "recall": 0.24,
+      "per_property": {
+        "target_origin": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 1,
+          "wrong": 1,
+          "unknown": 0,
+          "selective_accuracy": 0.5
+        },
+        "output_to_user": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 5,
+        "wrong": 1,
+        "unknown": 0,
+        "selective_accuracy": 0.8333333333333334
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.4,
+          "recall": 0.333
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": 0.2,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 2,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 1,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.214,
+      "recall": 0.1,
+      "f1_per_matched_tool": {
+        "irrigation_lead.schedule_irrigation": 1.0,
+        "irrigation_lead.set_target_temperature": 0.5
+      }
+    },
+    "near_misses": []
+  }
+}

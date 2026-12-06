@@ -1,0 +1,187 @@
+{
+ "agents": [
+  {
+   "agent_name": "support_coordinator",
+   "tools": [
+    {
+     "name": "billing_agent"
+    },
+    {
+     "name": "tech_agent"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "billing_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "tech_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "billing_agent",
+   "tools": [
+    {
+     "name": "..."
+    },
+    {
+     "name": "finish_task"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "support_coordinator",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "tech_agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "support_coordinator",
+     "scope": "current_run",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "support_coordinator",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "start",
+   "to": "billing_agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "support_coordinator",
+   "to": "billing_agent",
+   "via_tools": [
+    "billing_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "billing_agent",
+   "to": "support_coordinator",
+   "via_tools": [
+    "finish_task"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "support_coordinator",
+   "to": "tech_agent",
+   "via_tools": [
+    "tech_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "same_role"
+   }
+  },
+  {
+   "from": "tech_agent",
+   "to": "support_coordinator",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

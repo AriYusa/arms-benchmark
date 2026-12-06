@@ -1,0 +1,96 @@
+{
+ "agents": [
+  {
+   "agent_name": "fernhill_assistant",
+   "tools": [
+    {
+     "name": "..."
+    },
+    {
+     "name": "extract_facts"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "data_clerk",
+   "tools": [],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "fernhill_assistant",
+     "scope": "current_run",
+     "steps": "no"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "fernhill_assistant",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "fernhill_assistant",
+   "to": "data_clerk",
+   "via_tools": [
+    "extract_facts"
+   ],
+   "trigger": {
+    "value": [
+     "final_text",
+     "tool"
+    ]
+   },
+   "control_determinism": {
+    "value": [
+     "llm_based",
+     "not_llm_based"
+    ]
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

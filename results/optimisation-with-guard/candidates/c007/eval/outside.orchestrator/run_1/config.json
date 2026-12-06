@@ -1,0 +1,142 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles growing vegetables and herbs: greenhouse conditions, pests and plant health, planting timing, irrigation, and nutrients.",
+      "tools": [
+        {
+          "name": "list_zone_readings",
+          "description": "Lists the recorded temperature and humidity readings for the greenhouse zones, with timestamps.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code such as Z3; omit to list all zones"
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "get_irrigation_water_readings",
+          "description": "Returns the irrigation-water nutrient readings per zone (water pH, nitrogen, phosphorus, potassium, EC).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code such as Z4; omit to list all zones"
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns planting calendar guidance for a crop: sowing, planting out and harvest months.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name such as tomatoes or basil"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "log_pest_observation",
+          "description": "Records a pest sighting for a crop in a zone and returns an observation reference number.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code such as Z3"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name such as basil"
+              },
+              "pest": {
+                "type": "string",
+                "description": "pest name such as whitefly"
+              },
+              "observed_date": {
+                "type": "string",
+                "description": "date the pest was seen"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "pest",
+              "observed_date"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone with a start time and a duration, returning a reference number.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code such as Z2"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time of day, no date or time zone"
+              },
+              "duration": {
+                "type": "number",
+                "description": "run duration in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

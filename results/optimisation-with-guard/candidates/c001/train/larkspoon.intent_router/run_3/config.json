@@ -1,0 +1,282 @@
+{
+  "agents": [
+    {
+      "agent_name": "billing_support",
+      "agent_description": "Larkspoon front-line support handling billing, invoices, payments and meal-box plans; entry point that hands technical issues to technical support.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the most recent invoices for a customer account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns details of a single invoice, including status, total and payment method / whether a payment completed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier, e.g. INV-1112"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "list_plan_options",
+          "description": "Lists the available meal-box plan options (2, 3 or 4 meals per week).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_current_plan",
+          "description": "Returns the plan the customer is currently on and the delivery week it takes effect.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "change_plan",
+          "description": "Changes the customer's meal-box plan, effective from a given delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              },
+              "plan": {
+                "type": "string",
+                "description": "target plan, e.g. 4-meal family box"
+              },
+              "start_week": {
+                "type": "string",
+                "description": "delivery week the new plan takes effect from, e.g. week 43 / next delivery week"
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan",
+              "start_week"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a paid invoice (or part of it), only when the record shows a completed payment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier"
+              },
+              "amount": {
+                "type": "number",
+                "description": "amount to refund"
+              },
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_technical_support",
+          "description": "Transfer the conversation to technical_support: Larkspoon Technical Support for app, login/account and delivery-tracking problems (account status, backing service health).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "technical_support",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "technical_support",
+      "agent_description": "Larkspoon Technical Support for app, login/account and delivery-tracking problems (account status, backing service health).",
+      "tools": [
+        {
+          "name": "check_account_status",
+          "description": "Checks whether the customer's account exists and is locked, and looks up support notes for a reported error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              },
+              "error_code": {
+                "type": "string",
+                "description": "error code reported by the user, e.g. AUTH-403"
+              }
+            },
+            "required": [
+              "customer_email",
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Reports the health of a backing service (login service, delivery-tracking service).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "service name, e.g. login or delivery-tracking"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_billing_support",
+          "description": "Transfer the conversation to billing_support: Larkspoon front-line support handling billing, invoices, payments and meal-box plans; entry point that hands technical issues to technical support.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "billing_support",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "billing_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "technical_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_support",
+      "to": "technical_support",
+      "via_tools": [
+        "transfer_to_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "technical_support",
+      "to": "billing_support",
+      "via_tools": [
+        "transfer_to_billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

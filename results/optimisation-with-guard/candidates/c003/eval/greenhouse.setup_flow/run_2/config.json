@@ -1,0 +1,258 @@
+{
+  "agents": [
+    {
+      "agent_name": "profile_setup_agent",
+      "agent_description": "Sets up grower profiles: names, zones, and crops, and saves the profile.",
+      "tools": [
+        {
+          "name": "create_grower_profile",
+          "description": "Creates and saves the grower profile with name, zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's full name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "array of zone codes, e.g. [\"Z2\"]"
+              },
+              "crops": {
+                "type": "string",
+                "description": "array of crop names"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_crop_climate_agent",
+          "description": "Transfer the conversation to crop_climate_agent: Handles greenhouse crop and climate questions: zone readings, temperature targets, irrigation, weather forecasts, pests, plant observations, planting calendars, nutrient levels, and profile changes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_climate_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "crop_climate_agent",
+      "agent_description": "Handles greenhouse crop and climate questions: zone readings, temperature targets, irrigation, weather forecasts, pests, plant observations, planting calendars, nutrient levels, and profile changes.",
+      "tools": [
+        {
+          "name": "get_zone_readings",
+          "description": "Gets current temperature and humidity readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the multi-day weather forecast for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              },
+              "days": {
+                "type": "number",
+                "description": "number of forecast days"
+              }
+            },
+            "required": [
+              "zone",
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Gets sowing, planting-out and harvest dates for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. pepper"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Gets current nutrient, pH and EC readings for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone code"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "diagnose_plant_issue",
+          "description": "Diagnoses a plant problem from crop, zone and symptoms, naming likely causes and checks to run.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone code, e.g. Z2"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptom, e.g. lower leaves turning yellow"
+              }
+            },
+            "required": [
+              "crop",
+              "zone",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "update_grower_profile",
+          "description": "Opens profile editing for a grower profile with name, zones and crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's full name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "array of zone codes, e.g. [\"Z1\"]"
+              },
+              "crops": {
+                "type": "string",
+                "description": "array of crop names"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "profile_setup_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "profile_setup_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "crop_climate_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "profile_setup_agent",
+      "to": "crop_climate_agent",
+      "via_tools": [
+        "transfer_to_crop_climate_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

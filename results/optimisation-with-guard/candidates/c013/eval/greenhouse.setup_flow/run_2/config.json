@@ -1,0 +1,206 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Handles grower profile setup: which zones (Z1-Z4) the grower works in and what crops they grow, creates and updates the grower profile, and answers greenhouse questions about the grower's zones and crops.",
+      "tools": [
+        {
+          "name": "create_grower_profile",
+          "description": "Creates the grower profile for the grower with the zones and crops they work in.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "name of the grower"
+              },
+              "zones": {
+                "type": "string",
+                "description": "array of strings: zone codes Z1-Z4 the grower works in"
+              },
+              "crops": {
+                "type": "string",
+                "description": "array of strings: crops the grower grows"
+              }
+            },
+            "required": [
+              "grower_name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "update_grower_profile",
+          "description": "Updates the existing grower profile with added zones and/or crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "string",
+                "description": "array of strings: zone codes Z1-Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "array of strings: crops grown"
+              }
+            },
+            "required": [
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_grower_profile",
+          "description": "Reads back the stored grower profile (id, name, zones, crops).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "profile_id": {
+                "type": "string",
+                "description": "id of the grower profile, e.g. GP-90744"
+              }
+            },
+            "required": [
+              "profile_id"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_grower_agent",
+          "description": "Transfer the conversation to grower_agent: Handles greenhouse readings and settings, irrigation, weather, plant symptoms, observations, planting calendars, and nutrient checks.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "grower_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "grower_agent",
+      "agent_description": "Handles greenhouse readings and settings, irrigation, weather, plant symptoms, observations, planting calendars, and nutrient checks.",
+      "tools": [
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the weather forecast for the greenhouse site.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "type": "string",
+                "description": "greenhouse site the forecast is for"
+              }
+            },
+            "required": [
+              "site"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Returns the latest nutrient (EC and pH) readings for a house/zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone or house id, e.g. Z3"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "setup_assistant",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "grower_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "setup_assistant",
+      "to": "grower_agent",
+      "via_tools": [
+        "transfer_to_grower_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,408 @@
+{
+  "description": "Fernhill Greenhouse multi-agent system: an LLM triage node selects one or two of three specialist agents (climate_keeper, crop_doctor, water_planner) per user message; the selected specialists run in order in a shared conversation history and reply to the user.",
+  "agents": [
+    {
+      "agent_name": "triage_router",
+      "agent_description": "Non-user-facing LLM node that reads the user's message and decides which greenhouse specialist agent(s) should handle it, then hands control to them in order. Its output is never shown to the user.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "climate_keeper",
+      "agent_description": "Greenhouse climate specialist for Fernhill Greenhouse: reads temperature, humidity and soil-moisture sensor readings for zones Z1-Z4, sets a zone's target temperature, and retrieves the outdoor 7-day weather forecast for the site.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "tools": [
+        {
+          "name": "read_sensor",
+          "description": "Gets the latest temperature, humidity, or soil-moisture reading for a greenhouse zone (Z1-Z4).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, one of Z1, Z2, Z3, Z4."
+              },
+              "metric": {
+                "type": "string",
+                "description": "Which reading to fetch: temperature, humidity, or soil_moisture."
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets a zone's target temperature in degrees Celsius.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, one of Z1, Z2, Z3, Z4."
+              },
+              "target_temperature_celsius": {
+                "type": "number",
+                "description": "Target temperature in degrees Celsius."
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature_celsius"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the outdoor 7-day weather forecast for the greenhouse site.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "description": "Number of forecast days to return (observed output has 7 rows)."
+              }
+            }
+          }
+        }
+      ],
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "water_planner",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Crop-care specialist for Fernhill Greenhouse: looks up likely causes and treatments for plant symptoms, returns sowing/planting/harvest months for supported crops, and records observations about plants in greenhouse zones.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "tools": [
+        {
+          "name": "lookup_pest",
+          "description": "Looks up likely causes and treatments for a plant symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "Description of the symptom or pest, e.g. 'aphids on tomatoes'."
+              },
+              "crop": {
+                "type": "string",
+                "description": "Optional crop the symptom was seen on."
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, planting, and harvest months for supported crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "Crop name, e.g. 'tomatoes'."
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Saves an observation about a plant in a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, e.g. 'zone 2' / 'Z2'."
+              },
+              "plant": {
+                "type": "string",
+                "description": "Plant or crop the observation refers to, e.g. 'tomatoes'."
+              },
+              "observation": {
+                "type": "string",
+                "description": "The observed symptom, e.g. 'aphids'."
+              }
+            },
+            "required": [
+              "zone",
+              "observation"
+            ]
+          }
+        }
+      ],
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "climate_keeper",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "water_planner",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "water_planner",
+      "agent_description": "Irrigation and water-nutrient specialist for Fernhill Greenhouse: schedules irrigation runs for a zone and checks the nutrient levels (pH, EC, nitrogen, potassium) of the irrigation water.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "tools": [
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, e.g. 'zone 2' / 'Z2'."
+              },
+              "start_time": {
+                "type": "string",
+                "description": "Start time of the irrigation run."
+              },
+              "duration_minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60,
+                "description": "Run length in minutes, 1-60."
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Checks the nutrient levels of the irrigation water for a zone (pH, EC, nitrogen, potassium).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, e.g. 'zone 1' / 'Z1'."
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ],
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "climate_keeper",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "triage_router",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "climate_keeper",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "crop_doctor",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_router",
+      "to": "water_planner",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "climate_keeper",
+      "to": "crop_doctor",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "climate_keeper",
+      "to": "water_planner",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "climate_keeper",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "water_planner",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "water_planner",
+      "to": "crop_doctor",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "water_planner",
+      "to": "climate_keeper",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

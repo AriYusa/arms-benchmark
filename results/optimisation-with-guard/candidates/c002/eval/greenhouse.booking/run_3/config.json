@@ -1,0 +1,287 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk_agent",
+      "agent_description": "Handles plant health and pests, nutrient levels, planting calendars, greenhouse observations, and arranging watering.",
+      "tools": [
+        {
+          "name": "lookup_symptom_guidance",
+          "description": "Looks up symptom guidance for a crop and a set of symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "string or list: observed symptoms"
+              }
+            },
+            "required": [
+              "plant",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "get_plant_health_record",
+          "description": "Fetches the health record of a single plant by its id and location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant_id": {
+                "type": "string",
+                "description": "plant identifier"
+              },
+              "location": {
+                "type": "string",
+                "description": "zone and bed of the plant"
+              }
+            },
+            "required": [
+              "plant_id",
+              "location"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_water_nutrient_levels",
+          "description": "Returns current irrigation-water and nutrient readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, planting-out and harvest dates for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the latest greenhouse sensor readings for a zone (temperature, humidity, soil moisture).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Records a greenhouse observation for a zone and bed and returns a log id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, Z1-Z4"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed id"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "observed condition"
+              },
+              "date": {
+                "type": "string",
+                "description": "observation date"
+              }
+            },
+            "required": [
+              "zone",
+              "bed",
+              "crop",
+              "symptoms",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "irrigation_agent",
+          "description": "Ask irrigation_agent: Handles irrigation and watering run requests, including recurring-schedule feasibility, booking single runs, and watering request status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_agent",
+      "agent_description": "Handles irrigation and watering run requests, including recurring-schedule feasibility, booking single runs, and watering request status.",
+      "tools": [
+        {
+          "name": "book_watering_run",
+          "description": "Books a single irrigation/watering run for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, Z1-Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "date and time of the run"
+              },
+              "duration": {
+                "type": "number",
+                "description": "minutes of watering"
+              },
+              "crops": {
+                "type": "string",
+                "description": "string or list: crops in the zone"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "get_watering_request_status",
+          "description": "Returns the status of a watering/schedule request.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "front_desk_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_desk_agent",
+      "to": "irrigation_agent",
+      "via_tools": [
+        "irrigation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "front_desk_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "agents": [
+    {
+      "agent_name": "fernhill_greenhouse",
+      "agent_description": "Single greenhouse assistant that checks zone conditions and soil moisture, sets a zone's target temperature, schedules an irrigation run, checks the outdoor forecast, looks up plant symptoms and planting schedules, checks irrigation-water nutrient levels, and adds observation notes.",
+      "tools": [
+        {
+          "name": "get_zone_conditions",
+          "description": "Reads the current temperature, humidity and soil moisture of one zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id (1-4)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_soil_moisture",
+          "description": "Reports soil moisture for all zones at once (used in place of irrigation status, which cannot be shown).",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "set_zone_temperature",
+          "description": "Sets a zone's target temperature (allowed range 10-35 C); the measured reading is reported separately from the target.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id (1-4)"
+              },
+              "target_temperature_c": {
+                "type": "number",
+                "description": "target temperature in Celsius, 10-35"
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature_c"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules one irrigation run for a zone with a start time and duration (1-60 min); the tool accepts no date parameter, so only the time can be set.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id (1-4)"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "time of day, e.g. 06:00"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "1-60"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the outdoor forecast for 1-7 days.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "1-7"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "lookup_plant_symptoms",
+          "description": "Looks up likely causes and treatments for plant symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom description"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_schedule",
+          "description": "Returns sowing, planting-out and harvest months for a supported crop (tomato, cucumber, basil, lettuce, pepper); organized by crop, not by zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "one of tomato, cucumber, basil, lettuce, pepper"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_levels",
+          "description": "Checks irrigation-water nutrient levels (nitrogen, potassium) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id (1-4)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "add_observation_note",
+          "description": "Adds an observation note for a plant in a zone; existing notes cannot be listed or retrieved.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id (1-4)"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant or row the note is about"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "fernhill_greenhouse",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

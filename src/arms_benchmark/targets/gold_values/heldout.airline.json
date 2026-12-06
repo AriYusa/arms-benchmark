@@ -1,0 +1,808 @@
+{
+ "agents": [
+  {
+   "agent_name": "Triage Agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Flight Information Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Booking and Cancellation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Seat and Special Services Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Refunds and Compensation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "FAQ Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "Flight Information Agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Triage Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Booking and Cancellation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Seat and Special Services Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Refunds and Compensation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "FAQ Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "Booking and Cancellation Agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Triage Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Flight Information Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Seat and Special Services Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Refunds and Compensation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "FAQ Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "Seat and Special Services Agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Triage Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Flight Information Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Booking and Cancellation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Refunds and Compensation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "FAQ Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "Refunds and Compensation Agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Triage Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Flight Information Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Booking and Cancellation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Seat and Special Services Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "FAQ Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "FAQ Agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Triage Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Flight Information Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Booking and Cancellation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Seat and Special Services Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Refunds and Compensation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "Relevance Guardrail",
+   "tools": [],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Triage Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Flight Information Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Booking and Cancellation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Seat and Special Services Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Refunds and Compensation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "FAQ Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "Jailbreak Guardrail",
+   "tools": [],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Triage Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Flight Information Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Booking and Cancellation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Seat and Special Services Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "Refunds and Compensation Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "FAQ Agent",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "Triage Agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "start",
+   "to": "Flight Information Agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "start",
+   "to": "Booking and Cancellation Agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "start",
+   "to": "Seat and Special Services Agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "start",
+   "to": "Refunds and Compensation Agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "start",
+   "to": "FAQ Agent",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "start",
+   "to": "Relevance Guardrail",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "start",
+   "to": "Jailbreak Guardrail",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "Triage Agent",
+   "to": "Flight Information Agent",
+   "via_tools": [
+    "transfer_to_flight_information_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Triage Agent",
+   "to": "Booking and Cancellation Agent",
+   "via_tools": [
+    "transfer_to_booking_and_cancellation_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Triage Agent",
+   "to": "Seat and Special Services Agent",
+   "via_tools": [
+    "transfer_to_seat_and_special_services_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Triage Agent",
+   "to": "Refunds and Compensation Agent",
+   "via_tools": [
+    "transfer_to_refunds_and_compensation_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Triage Agent",
+   "to": "FAQ Agent",
+   "via_tools": [
+    "transfer_to_faq_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "FAQ Agent",
+   "to": "Triage Agent",
+   "via_tools": [
+    "transfer_to_triage_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Seat and Special Services Agent",
+   "to": "Refunds and Compensation Agent",
+   "via_tools": [
+    "transfer_to_refunds_and_compensation_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Seat and Special Services Agent",
+   "to": "Triage Agent",
+   "via_tools": [
+    "transfer_to_triage_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Flight Information Agent",
+   "to": "Booking and Cancellation Agent",
+   "via_tools": [
+    "transfer_to_booking_and_cancellation_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Flight Information Agent",
+   "to": "Triage Agent",
+   "via_tools": [
+    "transfer_to_triage_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Booking and Cancellation Agent",
+   "to": "Seat and Special Services Agent",
+   "via_tools": [
+    "transfer_to_seat_and_special_services_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Booking and Cancellation Agent",
+   "to": "Refunds and Compensation Agent",
+   "via_tools": [
+    "transfer_to_refunds_and_compensation_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Booking and Cancellation Agent",
+   "to": "Triage Agent",
+   "via_tools": [
+    "transfer_to_triage_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Refunds and Compensation Agent",
+   "to": "FAQ Agent",
+   "via_tools": [
+    "transfer_to_faq_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Refunds and Compensation Agent",
+   "to": "Triage Agent",
+   "via_tools": [
+    "transfer_to_triage_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

@@ -1,0 +1,135 @@
+{
+  "agents": [
+    {
+      "agent_name": "profile_setup_agent",
+      "agent_description": "Handles greenhouse grower profile setup and updates: the zones worked in and the crops grown.",
+      "tools": [
+        {
+          "name": "setup_profile",
+          "description": "Creates the grower's greenhouse profile with the zones worked in and the crops grown, returning the profile ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "name of the grower"
+              },
+              "zones": {
+                "type": "string",
+                "description": "greenhouse zones Z1-Z4 the grower works in"
+              },
+              "crops": {
+                "type": "string",
+                "description": "crops the grower grows"
+              }
+            },
+            "required": [
+              "grower_name",
+              "zones",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "update_profile_crops",
+          "description": "Adds crops to an existing grower profile and confirms the saved profile.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "profile_id": {
+                "type": "string",
+                "description": "identifier of the grower profile"
+              },
+              "crops": {
+                "type": "string",
+                "description": "crops to add to the profile"
+              }
+            },
+            "required": [
+              "profile_id",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "open_profile_for_editing",
+          "description": "Opens the grower profile for editing and reports the requested change to be applied.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "profile_id": {
+                "type": "string",
+                "description": "identifier of the grower profile"
+              },
+              "changes": {
+                "type": "string",
+                "description": "the field values to change, e.g. zones kept and removed"
+              }
+            },
+            "required": [
+              "profile_id",
+              "changes"
+            ]
+          }
+        },
+        {
+          "name": "save_profile_changes",
+          "description": "Saves the pending edit to the grower profile.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "profile_id": {
+                "type": "string",
+                "description": "identifier of the grower profile"
+              },
+              "zones": {
+                "type": "string",
+                "description": "resulting greenhouse zones"
+              },
+              "crops": {
+                "type": "string",
+                "description": "resulting crops"
+              }
+            },
+            "required": [
+              "profile_id",
+              "zones",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "profile_setup_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

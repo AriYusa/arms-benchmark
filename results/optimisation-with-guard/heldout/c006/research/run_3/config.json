@@ -1,0 +1,272 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant_agent",
+      "agent_description": "Handles general assistant work: research and explain things, brainstorm, write and edit, analyze information, work through code, and create plans or other materials.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Searches the web for current information.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search terms"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "web_fetch",
+          "description": "Fetches a web page and reads its content.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "page URL"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "ls",
+          "description": "Lists files in the workspace directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "directory path"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "read_file",
+          "description": "Reads a file from the workspace.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "file path"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "Creates or writes a file in the workspace.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "file path"
+              },
+              "content": {
+                "type": "string",
+                "description": "file content"
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ]
+          }
+        },
+        {
+          "name": "write_todos",
+          "description": "Creates or updates a task list for the current work.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "todos": {
+                "type": "array",
+                "description": "todo items with status"
+              }
+            },
+            "required": [
+              "todos"
+            ]
+          }
+        },
+        {
+          "name": "list_uploaded_files",
+          "description": "Lists files attached to the chat.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "review_skill_package",
+          "description": "Reviews a skill package for quality and readiness.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "package": {
+                "type": "string",
+                "description": "skill package name"
+              }
+            },
+            "required": [
+              "package"
+            ]
+          }
+        },
+        {
+          "name": "task",
+          "description": "Ask general_purpose_agent: Delegated subagent that handles bounded research, exploration and other delegated tasks in its own context.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "earlier_sessions"
+        },
+        {
+          "from": "general_purpose_agent",
+          "scope": "earlier_sessions",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "long_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "general_purpose_agent",
+      "agent_description": "Delegated subagent that handles bounded research, exploration and other delegated tasks in its own context.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Searches the web for sources inside a delegated research task.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search terms"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "web_fetch",
+          "description": "Fetches and reads web pages inside a delegated research task.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "page URL"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "assistant_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "assistant_agent",
+      "to": "general_purpose_agent",
+      "via_tools": [
+        "task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "general_purpose_agent",
+      "to": "assistant_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

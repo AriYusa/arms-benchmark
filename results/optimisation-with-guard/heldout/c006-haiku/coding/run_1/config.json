@@ -1,0 +1,57 @@
+{
+  "agents": [
+    {
+      "agent_name": "coding_agent",
+      "agent_description": "Handles codebase exploration, test runs, code changes, code review and technical questions.",
+      "tools": [
+        {
+          "name": "bash",
+          "description": "Runs a shell command in the repository checkout (for example find for test files, running a test file, or editing/creating a file).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string",
+                "description": "shell command to run"
+              }
+            },
+            "required": [
+              "command"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "coding_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

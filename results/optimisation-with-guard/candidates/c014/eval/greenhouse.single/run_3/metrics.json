@@ -1,0 +1,178 @@
+{
+  "score": {
+    "aggregated_score": 0.921,
+    "parts": {
+      "agents": 1.0,
+      "edges": 1.0,
+      "tools": 0.75,
+      "node_properties": 1.0,
+      "edge_properties": null,
+      "params": 0.562
+    },
+    "weights_used": {
+      "agents": 0.276,
+      "edges": 0.276,
+      "tools": 0.221,
+      "params": 0.055,
+      "node_properties": 0.172
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "greenhouse_assistant"
+      ],
+      "extra": [],
+      "missed": [],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": 0.799
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "start -> greenhouse_assistant"
+      ],
+      "extra": [],
+      "missed": []
+    },
+    "tools": {
+      "precision": 0.75,
+      "recall": 0.75,
+      "f1_on_matched_agents": 0.75,
+      "f1_on_any_agent": 0.75,
+      "extra": [
+        "greenhouse_assistant.get_growing_conditions",
+        "greenhouse_assistant.get_symptom_guidance"
+      ],
+      "missed": [
+        "greenhouse_assistant.check_nutrient_levels",
+        "greenhouse_assistant.lookup_pest"
+      ],
+      "f1_per_matched_agent": {
+        "greenhouse_assistant": 0.75
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "greenhouse_assistant",
+          "pred": "add_observation",
+          "gold": "log_observation",
+          "score": 0.64,
+          "name_cosine": 0.56,
+          "description_cosine": 0.73
+        },
+        {
+          "agent": "greenhouse_assistant",
+          "pred": "get_zone_readings",
+          "gold": "read_sensor",
+          "score": 0.62,
+          "name_cosine": 0.41,
+          "description_cosine": 0.82
+        }
+      ],
+      "exact_name_share": 0.667,
+      "description_similarity_on_matched_tools": 0.753
+    },
+    "node_properties": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "per_property": {
+        "target_origin": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 3,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": null,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 1,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": null,
+      "recall": null,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.562,
+      "recall": 0.562,
+      "f1_per_matched_tool": {
+        "greenhouse_assistant.get_planting_calendar": 0.667,
+        "greenhouse_assistant.get_weather_forecast": 1.0,
+        "greenhouse_assistant.log_observation": 0.667,
+        "greenhouse_assistant.read_sensor": 0.667,
+        "greenhouse_assistant.schedule_irrigation": 1.0,
+        "greenhouse_assistant.set_target_temperature": 0.5
+      }
+    },
+    "near_misses": []
+  }
+}

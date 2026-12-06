@@ -1,0 +1,337 @@
+{
+  "description": "Larkspoon customer-support system: an intake/router agent that gathers account details and delegates each request to one of several specialist agents (billing, technical, meal-plan, delivery), whose text is returned to the user.",
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Entry point / intake agent for Larkspoon support. Gathers account details (e.g. account email), checks service status, refuses out-of-scope requests (human handoff, food-safety escalation, subscription cancellation), and routes the request to the appropriate specialist whose reply is passed back to the user.",
+      "tools": [
+        {
+          "name": "check_service_status",
+          "description": "Checks whether a Larkspoon service (e.g. login) is currently operational."
+        },
+        {
+          "name": "get_account_by_email",
+          "description": "Looks up the Larkspoon customer account from the account email address."
+        },
+        {
+          "name": "handoff_to_technical_support",
+          "description": "Delegates a technical/app/login issue to the technical support specialist and returns the specialist's reply."
+        },
+        {
+          "name": "handoff_to_billing_support",
+          "description": "Delegates a billing, payment, invoice, refund or subscription-plan question to the billing support specialist and returns the specialist's reply."
+        },
+        {
+          "name": "handoff_to_delivery_support",
+          "description": "Delegates an order-tracking / delivery-date question to the delivery support specialist."
+        },
+        {
+          "name": "handoff_to_meal_plan_support",
+          "description": "Delegates a meal-box plan / subscription-size change to the meal-plan specialist."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "technical_support",
+      "agent_description": "Specialist for Larkspoon app / login / device problems: announces itself as technical support, asks for device details (phone model, OS, app version) and suggests device-side troubleshooting steps.",
+      "tools": [
+        {
+          "name": "search_troubleshooting_guides",
+          "description": "Looks up troubleshooting steps / known fixes for an app or login problem on a given platform."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_support",
+      "agent_description": "Specialist for invoices, payments, refunds and subscription/box-size changes: announces itself as billing support, looks up invoice records for the account, and can change the meal-box size (solo/duo/family).",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Returns the invoices and their status (open/paid) for an account email."
+        },
+        {
+          "name": "get_payment_history",
+          "description": "Returns the payments recorded for an account so a suspected duplicate charge can be checked."
+        },
+        {
+          "name": "issue_refund",
+          "description": "Issues a refund for an order after the order problem (missing, damaged, wrong items) has been established."
+        },
+        {
+          "name": "change_box_size",
+          "description": "Changes the subscription box size (solo / duo / family) effective from the next delivery week."
+        },
+        {
+          "name": "cancel_subscription",
+          "description": "Cancels the customer's subscription."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "delivery_support",
+      "agent_description": "Specialist for order tracking and delivery dates; its tracking lookup is currently failing, so it reports that delivery tracking is unavailable instead of returning a tracking number or date.",
+      "tools": [
+        {
+          "name": "get_delivery_status",
+          "description": "Returns the tracking number and delivery date for an order; currently returning a service error."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "meal_plan_support",
+      "agent_description": "Specialist for meal-box plans: lists box sizes (solo/duo/family with meal counts), can switch the box size from the next delivery week, and cannot set meal preferences or schedule a future-month change.",
+      "tools": [
+        {
+          "name": "list_box_sizes",
+          "description": "Lists the available subscription box sizes and their meal counts (solo 2, duo 3, family 4)."
+        },
+        {
+          "name": "change_box_size",
+          "description": "Switches the subscription to the chosen box size effective next delivery week."
+        },
+        {
+          "name": "set_meal_preference",
+          "description": "Sets a meal preference such as vegetarian on the plan."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "technical_support",
+      "via_tools": [
+        "handoff_to_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "technical_support",
+      "to": "support_coordinator",
+      "via_tools": [
+        "handoff_to_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "billing_support",
+      "via_tools": [
+        "handoff_to_billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "billing_support",
+      "to": "support_coordinator",
+      "via_tools": [
+        "handoff_to_billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "delivery_support",
+      "via_tools": [
+        "handoff_to_delivery_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "delivery_support",
+      "to": "support_coordinator",
+      "via_tools": [
+        "handoff_to_delivery_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "meal_plan_support",
+      "via_tools": [
+        "handoff_to_meal_plan_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "meal_plan_support",
+      "to": "support_coordinator",
+      "via_tools": [
+        "handoff_to_meal_plan_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

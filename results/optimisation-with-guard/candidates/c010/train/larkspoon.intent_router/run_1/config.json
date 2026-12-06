@@ -1,0 +1,283 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Handles meal-box plans, billing, and issues with the app, login, or delivery tracking.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the recent invoices on a customer account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "email address on the account"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns the detail record of one invoice: status, plan, delivery and payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier, e.g. INV-1112"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a paid invoice back to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice to refund"
+              },
+              "amount_eur": {
+                "type": "number",
+                "description": "amount to refund"
+              },
+              "reason": {
+                "type": "string",
+                "description": "reason for the refund"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount_eur",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "change_plan",
+          "description": "Changes the customer's meal-box plan and when it takes effect.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "email address on the account"
+              },
+              "plan": {
+                "type": "string",
+                "description": "target plan, e.g. Solo"
+              },
+              "start": {
+                "type": "string",
+                "description": "when the change starts"
+              }
+            },
+            "required": [
+              "email",
+              "plan",
+              "start"
+            ]
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Checks whether a Larkspoon service (delivery tracking, login, app) is currently operational or degraded.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "service to check, e.g. delivery tracking, login"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        },
+        {
+          "name": "search_help_articles",
+          "description": "Searches Larkspoon help articles for an error code or issue.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "error code or issue description"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "delivery_agent",
+          "description": "Ask delivery_agent: Handles delivery status, delivery dates, subscription plan details and box schedule changes such as skipping a delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "delivery_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "delivery_agent",
+      "agent_description": "Handles delivery status, delivery dates, subscription plan details and box schedule changes such as skipping a delivery.",
+      "tools": [
+        {
+          "name": "get_delivery_status",
+          "description": "Returns the delivery status of an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": "order identifier, e.g. ORD-5521"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        },
+        {
+          "name": "skip_delivery",
+          "description": "Skips the next scheduled box delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": "order identifier, e.g. ORD-5521"
+              },
+              "email": {
+                "type": "string",
+                "description": "email address on the account"
+              }
+            },
+            "required": [
+              "order_id",
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_subscription_details",
+          "description": "Returns the current subscription plan and next scheduled delivery date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "email address on the account"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_agent",
+      "to": "delivery_agent",
+      "via_tools": [
+        "delivery_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "same_role"
+      }
+    },
+    {
+      "from": "delivery_agent",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

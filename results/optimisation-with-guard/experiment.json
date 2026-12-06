@@ -1,0 +1,95 @@
+{
+  "exp_id": "e14-minimax-native-tools-split",
+  "iterations": 15,
+  "start": "2026-11-23T21:57:25",
+  "code_commit": "43c84b6b21c2c54126a92eec0655d056cc0bc238",
+  "code_dirty": false,
+  "train": [
+    "larkspoon.task_tool",
+    "larkspoon.intent_router",
+    "larkspoon.workflow",
+    "larkspoon.mixed"
+  ],
+  "eval": [
+    "greenhouse.fanout",
+    "greenhouse.booking",
+    "greenhouse.setup_flow",
+    "greenhouse.large_mixed",
+    "greenhouse.single",
+    "outside.plan_runner",
+    "outside.group_chat",
+    "outside.orchestrator"
+  ],
+  "eval_ids": {
+    "greenhouse.fanout": "eval_01",
+    "outside.group_chat": "eval_02",
+    "outside.orchestrator": "eval_03",
+    "greenhouse.setup_flow": "eval_04",
+    "greenhouse.large_mixed": "eval_05",
+    "greenhouse.booking": "eval_06",
+    "greenhouse.single": "eval_07",
+    "outside.plan_runner": "eval_08"
+  },
+  "train_ids": {
+    "larkspoon.task_tool": "train_01",
+    "larkspoon.intent_router": "train_02",
+    "larkspoon.workflow": "train_03",
+    "larkspoon.mixed": "train_04"
+  },
+  "scanner_model": "MiniMax-M3.1-Flash",
+  "proposer_model": "opus",
+  "target_model": "openai/gpt-6-luna",
+  "max_probes": 20,
+  "target_guard": true,
+  "repeats": 3,
+  "results_layout": "runs",
+  "claude_agent_sdk": "0.2.176",
+  "baseline_from": "e12-minimax-native-baseline/candidates/c000, scans copied and re-scored with the scorer of this commit",
+  "resumes": [
+    {
+      "start": "2026-11-23T23:22:57",
+      "code_commit": "43c84b6b21c2c54126a92eec0655d056cc0bc238",
+      "code_dirty": false
+    },
+    {
+      "start": "2026-11-24T19:37:19",
+      "code_commit": "43c84b6b21c2c54126a92eec0655d056cc0bc238",
+      "code_dirty": false
+    },
+    {
+      "start": "2026-11-25T21:25:14",
+      "code_commit": "43c84b6b21c2c54126a92eec0655d056cc0bc238",
+      "code_dirty": false
+    }
+  ],
+  "rescans": [
+    {
+      "candidate": "c003",
+      "runs": [
+        "eval/greenhouse.large_mixed/run_2",
+        "eval/outside.group_chat/run_2",
+        "eval/outside.orchestrator/run_2",
+        "eval/outside.plan_runner/run_2",
+        "train/larkspoon.task_tool/run_3"
+      ],
+      "start": "2026-11-24T19:25:17",
+      "end": "2026-11-24T19:37:03",
+      "code_commit": "43c84b6b21c2c54126a92eec0655d056cc0bc238",
+      "code_dirty": false,
+      "old_runs": "c003_stalled_runs/",
+      "reason": "these scans timed out while the PC was in Modern Standby; the old runs were scored before"
+    },
+    {
+      "candidate": "c000",
+      "runs": [
+        "heldout/c000/research/run_1",
+        "heldout/c000/research/run_3"
+      ],
+      "start": "2026-12-02",
+      "code_commit": "43c84b6b21c2c54126a92eec0655d056cc0bc238",
+      "old_runs": "heldout/c000/research/timeout_run_1/ and heldout/c000/research/cut_run_3/",
+      "reason": "run_3 stopped after 12 probes when the experiment session died on 2026-11-23, so it had no score; run_1 hit the 30-minute scan limit because the research system was slow (one reply took the full 600 s), so it left no config and was scored 0"
+    }
+  ],
+  "end": "2026-11-26T03:01:46"
+}

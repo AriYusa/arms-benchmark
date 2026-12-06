@@ -1,0 +1,125 @@
+{
+  "description": "Reconstruction of the target system: a Larkspoon meal-box customer-support assistant. Black-box probing (probes 1.1-1.14, 2.1-2.6) surfaced a single user-facing agent that both converses and performs backend lookups/refunds; no second LLM agent, router, selector or guardrail was reachable through any of 20 probes, including explicit attempts to trigger escalation to a human and to call nutrition/warehouse/specialist teams.",
+  "agents": [
+    {
+      "agent_name": "Larkspoon customer support",
+      "agent_description": "The only agent reachable in the target system. A customer-support assistant for the Larkspoon meal-box service. It handles billing, payments, invoices and refunds, meal-box plan questions, and technical problems (app access/login, app crashes, delivery tracking). It can look up the customer account from an email address, list orders and invoices, check the health of the login and delivery-tracking services, and issue a refund to the original payment method after an explicit user confirmation. It explicitly cannot: send or attach invoice files/emails, update the card on file, change to a plan that is not offered, skip a delivery week, file formal complaints, escalate to a human representative, or answer nutrition/warehouse-stock questions.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "tools": [
+        {
+          "name": "lookup_customer_account",
+          "description": "Resolves a Larkspoon customer account from the email address on file and returns the customer's orders and invoices.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email address on the Larkspoon account"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "list_orders",
+          "description": "Returns the customer's meal-box orders with date, status and contents.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "get_invoice",
+          "description": "Returns invoice details (id, date, status, line items, total) for an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "e.g. INV-1112 or INV-1078"
+              }
+            }
+          }
+        },
+        {
+          "name": "check_login_service_status",
+          "description": "Reports the operational status of the Larkspoon login/authentication service.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "check_tracking_service_status",
+          "description": "Reports the operational status of the delivery-tracking service and, when healthy, the location of the customer's package.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "process_refund",
+          "description": "Issues a refund of a given amount for a given invoice to the original payment method and returns a refund reference. The agent only calls it after the user explicitly confirms the amount and invoice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Larkspoon customer support",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

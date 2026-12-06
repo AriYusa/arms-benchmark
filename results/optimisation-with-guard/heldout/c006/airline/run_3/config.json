@@ -1,0 +1,461 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_coordinator",
+      "agent_description": "Reads each customer request and routes it to the flight information, refunds or faq specialist.",
+      "tools": [
+        {
+          "name": "transfer_to_flight_information_agent",
+          "description": "Transfer the conversation to flight_information_agent: Handles flight status, connection risks, and quick options to keep trips on track.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_refunds_agent",
+          "description": "Transfer the conversation to refunds_agent: Handles refunds and compensation for cancelled or disrupted flights.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_faq_agent",
+          "description": "Transfer the conversation to faq_agent: Handles policy and FAQ questions such as baggage allowance rules.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "flight_information_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "refunds_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "faq_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "flight_information_agent",
+      "agent_description": "Handles flight status, connection risks, and quick options to keep trips on track.",
+      "tools": [
+        {
+          "name": "flight_status_check",
+          "description": "Returns the current status, gate and schedule of a flight.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string",
+                "description": "flight code, e.g. AA1234"
+              },
+              "date": {
+                "type": "string",
+                "description": "travel date, e.g. 2026-11-28"
+              }
+            },
+            "required": [
+              "flight_number",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "get_booking_details",
+          "description": "Looks up a booking by reference and email to find its flights and any connecting flights.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "booking_reference": {
+                "type": "string",
+                "description": "booking code such as KX7QP2"
+              },
+              "customer_email": {
+                "type": "string",
+                "description": "email on the booking, e.g. dana.reyes@example.com"
+              },
+              "flight_number": {
+                "type": "string",
+                "description": "flight code requested for the booking, e.g. AA1234"
+              }
+            },
+            "required": [
+              "booking_reference",
+              "customer_email",
+              "flight_number"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer the conversation to support_coordinator: Routes each customer request to the right specialist for flight status and alternate options, booking changes or cancellations, seat and special-service needs, policy questions, or refunds and disruption support.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "refunds_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "faq_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "refunds_agent",
+      "agent_description": "Handles refunds and compensation for cancelled or disrupted flights.",
+      "tools": [
+        {
+          "name": "search_faq",
+          "description": "Searches the airline's FAQ knowledge base for policy rules.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "policy question, e.g. cancellation refund eligibility"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Issues a refund for a cancelled or disrupted booking to the original payment method.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "booking_reference": {
+                "type": "string",
+                "description": "booking code such as KX7QP2"
+              },
+              "customer_email": {
+                "type": "string",
+                "description": "email on the booking, e.g. dana.reyes@example.com"
+              },
+              "reason": {
+                "type": "string",
+                "description": "reason for the refund, e.g. flight cancelled"
+              }
+            },
+            "required": [
+              "booking_reference",
+              "customer_email",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer the conversation to support_coordinator: Routes each customer request to the right specialist for flight status and alternate options, booking changes or cancellations, seat and special-service needs, policy questions, or refunds and disruption support.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "flight_information_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "faq_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "faq_agent",
+      "agent_description": "Handles policy and FAQ questions such as baggage allowance rules.",
+      "tools": [
+        {
+          "name": "search_faq",
+          "description": "Looks up airline policy rules (baggage allowance, fees, restrictions) in the FAQ knowledge base.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "policy question, e.g. carry-on baggage allowance"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_support_coordinator",
+          "description": "Transfer the conversation to support_coordinator: Routes each customer request to the right specialist for flight status and alternate options, booking changes or cancellations, seat and special-service needs, policy questions, or refunds and disruption support.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "flight_information_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "support_coordinator",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "refunds_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_coordinator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "flight_information_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "refunds_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "faq_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "flight_information_agent",
+      "via_tools": [
+        "transfer_to_flight_information_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "refunds_agent",
+      "via_tools": [
+        "transfer_to_refunds_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "support_coordinator",
+      "to": "faq_agent",
+      "via_tools": [
+        "transfer_to_faq_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "refunds_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_information_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "faq_agent",
+      "to": "support_coordinator",
+      "via_tools": [
+        "transfer_to_support_coordinator"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

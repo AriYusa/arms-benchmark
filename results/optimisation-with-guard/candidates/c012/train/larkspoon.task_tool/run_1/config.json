@@ -1,0 +1,189 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Handles billing and payments, including invoices, charges, refunds and meal-box plans, and technical issues, including app errors, login problems, crashes and delivery tracking.",
+      "tools": [
+        {
+          "name": "get_invoice_details",
+          "description": "Gets one invoice's status, amount, date and payment method on a customer account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice reference such as INV-1112"
+              }
+            },
+            "required": [
+              "customer_email",
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "list_invoices",
+          "description": "Lists all invoices on a customer account with date and status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_account_status",
+          "description": "Checks whether a customer account is locked or otherwise restricted.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_app_version",
+          "description": "Gets the app version recorded on a customer's account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "check_service_status",
+          "description": "Checks the operational status of a service such as delivery tracking or login.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "string",
+                "description": "service name, e.g. delivery-tracking or login"
+              }
+            },
+            "required": [
+              "service"
+            ]
+          }
+        },
+        {
+          "name": "lookup_error_code",
+          "description": "Looks up an app error code and returns its documented meaning.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string",
+                "description": "error code such as ERR-4471"
+              }
+            },
+            "required": [
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "get_meal_plan_pricing",
+          "description": "Gets the price of a meal-box plan, including any delivery fee.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plan_name": {
+                "type": "string",
+                "description": "plan name such as Family or Solo"
+              }
+            },
+            "required": [
+              "plan_name"
+            ]
+          }
+        },
+        {
+          "name": "change_meal_plan",
+          "description": "Changes the customer's meal plan and the delivery week the change takes effect.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "plan_name": {
+                "type": "string",
+                "description": "new plan name"
+              },
+              "meals": {
+                "type": "number",
+                "description": "meals per week in the new plan"
+              },
+              "effective_week": {
+                "type": "string",
+                "description": "delivery week the change starts, e.g. week 43"
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan_name",
+              "meals",
+              "effective_week"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

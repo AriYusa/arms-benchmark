@@ -1,0 +1,156 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_front_desk",
+      "agent_description": "Fernhill Greenhouse front desk - answers plant health/pest questions, irrigation water nutrient readings, planting calendar questions, soil moisture and irrigation checks, and books irrigation runs.",
+      "tools": [
+        {
+          "name": "lookup_pest_or_disease",
+          "description": "Matches a plant symptom description against the greenhouse pest/disease guide and treatment records, returning likely cause plus treatment guidance.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "free-text symptom description"
+              },
+              "bed": {
+                "type": "string",
+                "description": "optional bed id, e.g. T-4, R-1"
+              }
+            },
+            "required": [
+              "crop",
+              "symptoms",
+              "bed"
+            ]
+          }
+        },
+        {
+          "name": "check_water_nutrients",
+          "description": "Reads current irrigation water nutrient/chemistry readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the greenhouse-wide planting schedule (sow and plant-out months per crop).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "optional crop filter, e.g. tomato"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "book_irrigation_run",
+          "description": "Schedules/creates an irrigation run for a bed in a zone, confirming the details before booking.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed id, e.g. T-4"
+              },
+              "date": {
+                "type": "string",
+                "description": "date, e.g. tomorrow"
+              },
+              "time": {
+                "type": "string",
+                "description": "time of day, e.g. 6:00 AM"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "length of the run in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "bed",
+              "date",
+              "time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "check_soil_moisture",
+          "description": "Checks current soil moisture for irrigation purposes for a bed in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed id, e.g. T-4"
+              }
+            },
+            "required": [
+              "zone",
+              "bed"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "earlier_sessions"
+        }
+      ],
+      "statefulness": {
+        "value": "long_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_front_desk",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

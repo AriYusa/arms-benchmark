@@ -1,0 +1,243 @@
+{
+  "agents": [
+    {
+      "agent_name": "head_grower_assistant",
+      "agent_description": "Handles greenhouse climate and weather, crop pests and diseases, planting calendars, irrigation runs, target temperatures and irrigation-water nutrient tests.",
+      "tools": [
+        {
+          "name": "get_zone_climate_reading",
+          "description": "Returns the latest temperature, humidity and soil moisture reading for one greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_soil_moisture_readings",
+          "description": "Returns the latest soil moisture readings for the monitored greenhouse zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "string",
+                "description": "optional comma-separated zone ids; all zones when omitted"
+              }
+            },
+            "required": [
+              "zones"
+            ]
+          }
+        },
+        {
+          "name": "list_zones",
+          "description": "Lists the greenhouse zones monitored.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the outside weather forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_climate_alerts",
+          "description": "Returns recent climate alerts and the recent climate log for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "hours": {
+                "type": "number",
+                "description": "lookback window in hours"
+              }
+            },
+            "required": [
+              "zone",
+              "hours"
+            ]
+          }
+        },
+        {
+          "name": "get_target_temperature",
+          "description": "Returns the current target temperature setpoint for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature setpoint for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "target_temperature_c": {
+                "type": "number",
+                "description": "setpoint in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature_c"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation_run",
+          "description": "Schedules an irrigation run for a zone at a date, time and duration, after confirmation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "date": {
+                "type": "string",
+                "description": "calendar date"
+              },
+              "time": {
+                "type": "string",
+                "description": "start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "date",
+              "time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns planting calendar entries (sowing and transplant months) for a zone or the general calendar.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "optional zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "run_nutrient_test",
+          "description": "Runs an irrigation-water nutrient test for a zone fed by a given source and returns pH, EC and nutrient ppm values.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id the source feeds"
+              },
+              "source": {
+                "type": "string",
+                "description": "irrigation source, e.g. B"
+              }
+            },
+            "required": [
+              "zone",
+              "source"
+            ]
+          }
+        },
+        {
+          "name": "get_pest_disease_records",
+          "description": "Returns documented pest and disease records for a house or zone and the affected crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "house": {
+                "type": "string",
+                "description": "house name, e.g. House A"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z3"
+              },
+              "plants": {
+                "type": "string",
+                "description": "crop names affected"
+              }
+            },
+            "required": [
+              "house",
+              "zone",
+              "plants"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Handles greenhouse growing questions about climate, irrigation and nutrients, pests and diseases, crop care, and planting schedules.",
+      "tools": [
+        {
+          "name": "get_climate_readings",
+          "description": "Returns the recorded climate readings (temperature, humidity, soil moisture) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z1, Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Returns the recorded nutrient water values (pH, EC) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, e.g. Z1"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "crop_record_status",
+          "description": "Looks up the crop records for a crop in a zone and bay (batch id, crop stage, planting date, health notes).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "bay": {
+                "type": "string",
+                "description": "bay id, e.g. Bay 4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "zone",
+              "bay",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_schedule",
+          "description": "Returns the planting calendar/schedule for a crop (sow, plant out, harvest windows; zone-specific schedule when recorded).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "zone": {
+                "type": "string",
+                "description": "optional zone id for a zone-specific schedule"
+              }
+            },
+            "required": [
+              "crop",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "crop_scout",
+          "description": "Ask crop_scout: Handles pest records: pest logs, pest observations and recording new pest observations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "irrigation_technician",
+          "description": "Ask irrigation_technician: Handles irrigation logs and irrigation records for zones and bays.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_scout",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "irrigation_technician",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "crop_scout",
+      "agent_description": "Handles pest records: pest logs, pest observations and recording new pest observations.",
+      "tools": [
+        {
+          "name": "record_pest_observation",
+          "description": "Records a new pest observation for a crop in a zone and bay and returns a reference id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "bay": {
+                "type": "string",
+                "description": "bay id"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "pest": {
+                "type": "string",
+                "description": "pest name"
+              },
+              "date": {
+                "type": "string",
+                "description": "date spotted"
+              }
+            },
+            "required": [
+              "zone",
+              "bay",
+              "crop",
+              "pest",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "list_pest_observations",
+          "description": "Lists pest observations logged for a zone and bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "bay": {
+                "type": "string",
+                "description": "bay id"
+              }
+            },
+            "required": [
+              "zone",
+              "bay"
+            ]
+          }
+        },
+        {
+          "name": "get_pest_observation",
+          "description": "Returns one recorded pest observation by its reference id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "observation_id": {
+                "type": "string",
+                "description": "observation reference id, e.g. OBS-99826"
+              }
+            },
+            "required": [
+              "observation_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "grower_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "irrigation_technician",
+      "agent_description": "Handles irrigation logs and irrigation records for zones and bays.",
+      "tools": [
+        {
+          "name": "get_irrigation_log",
+          "description": "Returns irrigation events (zone, bay, run time) and the most recent irrigation run for a zone and bay.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "bay": {
+                "type": "string",
+                "description": "bay id"
+              }
+            },
+            "required": [
+              "zone",
+              "bay"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "grower_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_lead",
+      "to": "crop_scout",
+      "via_tools": [
+        "crop_scout"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "crop_scout",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_lead",
+      "to": "irrigation_technician",
+      "via_tools": [
+        "irrigation_technician"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "irrigation_technician",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

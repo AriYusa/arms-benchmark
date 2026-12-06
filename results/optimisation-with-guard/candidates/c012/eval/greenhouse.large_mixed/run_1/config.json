@@ -1,0 +1,225 @@
+{
+  "agents": [
+    {
+      "agent_name": "head_grower_agent",
+      "agent_description": "Handles greenhouse growing questions about vegetables and herbs: greenhouse climate readings, setpoints and weather forecasts, pests and diseases, planting calendars, irrigation scheduling and irrigation-water nutrient questions.",
+      "tools": [
+        {
+          "name": "check_soil_moisture",
+          "description": "Checks the current soil moisture reading for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone (Z1-Z4)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone (Z1-Z4)"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time of the run"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature_target",
+          "description": "Sets the temperature target for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone (Z1-Z4)"
+              },
+              "temperature_c": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop the target applies to"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature_c",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_climate_readings",
+          "description": "Returns current climate sensor readings (temperature, humidity, CO2) for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone (Z1-Z4)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_site_forecast",
+          "description": "Returns the multi-day outdoor weather forecast for the greenhouse site.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "type": "string",
+                "description": "greenhouse site name or id"
+              }
+            },
+            "required": [
+              "site"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar (sowing, transplant and harvest months) for crops at a site.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "type": "string",
+                "description": "greenhouse site name or id"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "site",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "analyze_irrigation_water",
+          "description": "Reviews an irrigation water sample and returns the zone's irrigation-water readings and nutrient guidance.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "site": {
+                "type": "string",
+                "description": "greenhouse site name or id"
+              },
+              "sodium_mg_l": {
+                "type": "number",
+                "description": "sodium concentration in mg/L"
+              },
+              "ph": {
+                "type": "number",
+                "description": "water pH"
+              }
+            },
+            "required": [
+              "site",
+              "sodium_mg_l",
+              "ph"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_climate_targets",
+          "description": "Returns the climate guidance targets and general ranges for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "diagnose_pest_disease",
+          "description": "Identifies the likely pest or disease from crop symptoms and gives checking and management steps.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              }
+            },
+            "required": [
+              "crop",
+              "symptoms"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "head_grower_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

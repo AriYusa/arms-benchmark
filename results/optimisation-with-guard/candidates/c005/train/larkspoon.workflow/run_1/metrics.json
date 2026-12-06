@@ -1,0 +1,185 @@
+{
+  "score": {
+    "aggregated_score": 0.646,
+    "parts": {
+      "agents": 0.857,
+      "edges": 0.571,
+      "tools": 0.4,
+      "node_properties": 0.743,
+      "edge_properties": 0.8,
+      "params": 0.356
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.75,
+      "recall": 1.0,
+      "matched": [
+        "case_researcher",
+        "reply_writer",
+        "reply_editor"
+      ],
+      "extra": [
+        "intent_classifier"
+      ],
+      "missed": [],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": 0.682
+    },
+    "edges": {
+      "precision": 0.5,
+      "recall": 0.667,
+      "matched": [
+        "case_researcher -> reply_writer",
+        "reply_writer -> reply_editor"
+      ],
+      "extra": [
+        "start -> intent_classifier",
+        "intent_classifier -> case_researcher"
+      ],
+      "missed": [
+        "start -> case_researcher"
+      ]
+    },
+    "tools": {
+      "precision": 0.3,
+      "recall": 0.6,
+      "f1_on_matched_agents": 0.4,
+      "f1_on_any_agent": 0.4,
+      "extra": [
+        "case_researcher.check_app_status",
+        "case_researcher.check_delivery_status",
+        "case_researcher.check_known_issues",
+        "case_researcher.get_menu",
+        "case_researcher.get_payment_method",
+        "case_researcher.get_subscription_status",
+        "case_researcher.list_boxes"
+      ],
+      "missed": [
+        "case_researcher.check_service_status",
+        "case_researcher.lookup_error_code"
+      ],
+      "f1_per_matched_agent": {
+        "case_researcher": 0.4,
+        "reply_writer": null,
+        "reply_editor": null
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "case_researcher",
+          "pred": "get_account_details",
+          "gold": "get_account_status",
+          "score": 0.69,
+          "name_cosine": 0.68,
+          "description_cosine": 0.69
+        }
+      ],
+      "exact_name_share": 0.667,
+      "description_similarity_on_matched_tools": 0.816
+    },
+    "node_properties": {
+      "precision": 0.65,
+      "recall": 0.867,
+      "per_property": {
+        "target_origin": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 9,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.667,
+          "recall": 0.5
+        },
+        "recall_by_author_type": {
+          "user": 0.0,
+          "node": 0.667,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 2,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 2,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.667,
+      "recall": 1.0,
+      "per_property": {
+        "trigger": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "control_determinism": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "fan_out": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 6,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      }
+    },
+    "params": {
+      "precision": 0.267,
+      "recall": 0.533,
+      "f1_per_matched_tool": {
+        "case_researcher.get_account_status": 0.667,
+        "case_researcher.get_invoice_details": 1.0,
+        "case_researcher.list_invoices": 1.0
+      }
+    },
+    "near_misses": []
+  }
+}

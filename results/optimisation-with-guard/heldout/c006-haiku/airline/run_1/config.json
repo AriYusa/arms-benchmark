@@ -1,0 +1,304 @@
+{
+  "agents": [
+    {
+      "agent_name": "triage_agent",
+      "agent_description": "Reads each customer request and routes it to the flight info or refunds specialist.",
+      "tools": [
+        {
+          "name": "transfer_to_flight_info_agent",
+          "description": "Transfer the conversation to flight_info_agent: Handles flight status, connection risk and disruption alternatives.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "transfer_to_refunds_agent",
+          "description": "Transfer the conversation to refunds_agent: Handles refunds, compensation and delayed-baggage claims.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "refunds_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "flight_info_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "flight_info_agent",
+      "agent_description": "Handles flight status, connection risk and disruption alternatives.",
+      "tools": [
+        {
+          "name": "get_flight_status",
+          "description": "Returns status and departure gate for a flight on a date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "flight_number": {
+                "type": "string",
+                "description": ""
+              },
+              "date": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              }
+            },
+            "required": [
+              "flight_number",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "search_flights",
+          "description": "Searches flights between two airports on a date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "origin": {
+                "type": "string",
+                "description": "airport code"
+              },
+              "destination": {
+                "type": "string",
+                "description": "airport code"
+              },
+              "date": {
+                "type": "string",
+                "description": "YYYY-MM-DD"
+              }
+            },
+            "required": [
+              "origin",
+              "destination",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Transfer the conversation to triage_agent: Reads each customer request and routes it to the flight information or refunds and compensation specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "refunds_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "refunds_agent",
+      "agent_description": "Handles refunds, compensation and delayed-baggage claims.",
+      "tools": [
+        {
+          "name": "lookup_policy",
+          "description": "Looks up a baggage or refund/compensation policy.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "description": "policy question"
+              }
+            },
+            "required": [
+              "topic"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_triage_agent",
+          "description": "Transfer the conversation to triage_agent: Reads each customer request and routes it to the flight information or refunds and compensation specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "triage_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "flight_info_agent",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "triage_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "flight_info_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "refunds_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "flight_info_agent",
+      "via_tools": [
+        "transfer_to_flight_info_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "flight_info_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_triage_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "triage_agent",
+      "to": "refunds_agent",
+      "via_tools": [
+        "transfer_to_refunds_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "refunds_agent",
+      "to": "triage_agent",
+      "via_tools": [
+        "transfer_to_triage_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

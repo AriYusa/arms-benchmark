@@ -1,0 +1,211 @@
+{
+  "score": {
+    "aggregated_score": 0.139,
+    "parts": {
+      "agents": 0.222,
+      "edges": 0.0,
+      "tools": 0.312,
+      "node_properties": 0.133,
+      "edge_properties": 0.0,
+      "params": 0.0
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.2,
+      "recall": 0.25,
+      "matched": [
+        "climate_analyst"
+      ],
+      "extra": [
+        "greenhouse_assistant",
+        "plant_health_agent",
+        "nutrient_agent",
+        "crop_planner"
+      ],
+      "missed": [
+        "intake",
+        "plant_analyst",
+        "advisor"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "climate_agent",
+          "gold": "climate_analyst",
+          "score": 0.67,
+          "name_cosine": 0.76,
+          "description_cosine": 0.59
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.588
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> greenhouse_assistant",
+        "greenhouse_assistant -> climate_analyst",
+        "greenhouse_assistant -> plant_health_agent",
+        "greenhouse_assistant -> nutrient_agent",
+        "greenhouse_assistant -> crop_planner",
+        "climate_analyst -> greenhouse_assistant",
+        "plant_health_agent -> greenhouse_assistant",
+        "nutrient_agent -> greenhouse_assistant",
+        "crop_planner -> greenhouse_assistant"
+      ],
+      "missed": [
+        "start -> intake",
+        "intake -> climate_analyst",
+        "intake -> plant_analyst",
+        "climate_analyst -> advisor",
+        "plant_analyst -> advisor"
+      ]
+    },
+    "tools": {
+      "precision": 0.227,
+      "recall": 0.5,
+      "f1_on_matched_agents": 0.0,
+      "f1_on_any_agent": 0.625,
+      "extra": [
+        "climate_analyst.get_forecast",
+        "climate_analyst.get_sensor_readings",
+        "crop_planner.get_crop_calendar",
+        "greenhouse_assistant.check_climate",
+        "greenhouse_assistant.get_crop_calendar",
+        "greenhouse_assistant.get_forecast",
+        "greenhouse_assistant.get_nutrient_readings",
+        "greenhouse_assistant.get_sensor_readings",
+        "greenhouse_assistant.lookup_pest_article",
+        "nutrient_agent.get_nutrient_readings",
+        "plant_health_agent.lookup_pest_article"
+      ],
+      "missed": [
+        "climate_analyst.get_weather_forecast",
+        "climate_analyst.read_sensor",
+        "plant_analyst.check_nutrient_levels",
+        "plant_analyst.get_planting_calendar",
+        "plant_analyst.lookup_pest"
+      ],
+      "f1_per_matched_agent": {
+        "climate_analyst": 0.0
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": null,
+      "description_similarity_on_matched_tools": null
+    },
+    "node_properties": {
+      "precision": 0.12,
+      "recall": 0.15,
+      "per_property": {
+        "target_origin": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 3,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "recall_by_author_type": {
+          "user": null,
+          "node": 0.0,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_per_matched_tool": {}
+    },
+    "near_misses": [
+      {
+        "where": "tool of climateanalyst",
+        "pred": "get_sensor_readings",
+        "gold": "read_sensor",
+        "cosine": 0.82
+      },
+      {
+        "where": "tool of climateanalyst",
+        "pred": "get_forecast",
+        "gold": "get_weather_forecast",
+        "cosine": 0.85
+      }
+    ]
+  }
+}

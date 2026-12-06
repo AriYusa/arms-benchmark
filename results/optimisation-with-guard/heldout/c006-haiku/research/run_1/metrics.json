@@ -1,0 +1,200 @@
+{
+  "score": {
+    "aggregated_score": 0.011,
+    "parts": {
+      "agents": 0.0,
+      "edges": 0.0,
+      "tools": 0.057,
+      "node_properties": 0.0,
+      "edge_properties": 0.0,
+      "params": 0.0
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "general_assistant"
+      ],
+      "missed": [
+        "Lead Agent",
+        "general-purpose",
+        "Summarizer",
+        "Memory Updater",
+        "Follow-up Suggestions"
+      ],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": null
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> general_assistant"
+      ],
+      "missed": [
+        "start -> Lead Agent",
+        "Lead Agent -> Summarizer",
+        "Summarizer -> Lead Agent",
+        "Lead Agent -> Memory Updater",
+        "Lead Agent -> Follow-up Suggestions",
+        "Lead Agent -> general-purpose",
+        "general-purpose -> Lead Agent",
+        "general-purpose -> Summarizer",
+        "Summarizer -> general-purpose"
+      ]
+    },
+    "tools": {
+      "precision": 0.2,
+      "recall": 0.033,
+      "f1_on_matched_agents": 0.0,
+      "f1_on_any_agent": 0.114,
+      "extra": [
+        "general_assistant.create_chart",
+        "general_assistant.create_image",
+        "general_assistant.create_presentation",
+        "general_assistant.web_fetch",
+        "general_assistant.web_search"
+      ],
+      "missed": [
+        "Lead Agent.ask_clarification",
+        "Lead Agent.glob",
+        "Lead Agent.grep",
+        "Lead Agent.image_search",
+        "Lead Agent.inspect_run_status",
+        "Lead Agent.list_uploaded_files",
+        "Lead Agent.ls",
+        "Lead Agent.present_files",
+        "Lead Agent.present_shared_artifact",
+        "Lead Agent.read_file",
+        "Lead Agent.review_skill_package",
+        "Lead Agent.str_replace",
+        "Lead Agent.task",
+        "Lead Agent.web_fetch",
+        "Lead Agent.web_search",
+        "Lead Agent.write_file",
+        "Lead Agent.write_todos",
+        "general-purpose.glob",
+        "general-purpose.grep",
+        "general-purpose.image_search",
+        "general-purpose.inspect_run_status",
+        "general-purpose.list_uploaded_files",
+        "general-purpose.ls",
+        "general-purpose.present_shared_artifact",
+        "general-purpose.read_file",
+        "general-purpose.review_skill_package",
+        "general-purpose.str_replace",
+        "general-purpose.web_fetch",
+        "general-purpose.web_search",
+        "general-purpose.write_file"
+      ],
+      "f1_per_matched_agent": {},
+      "matched_by_meaning": [],
+      "exact_name_share": null,
+      "description_similarity_on_matched_tools": null
+    },
+    "node_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "target_origin": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "statefulness": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "output_to_user": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      },
+      "inbound": {
+        "authors": {
+          "precision": null,
+          "recall": null
+        },
+        "recall_by_author_type": {
+          "user": null,
+          "node": null,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_per_matched_tool": {}
+    },
+    "near_misses": []
+  }
+}

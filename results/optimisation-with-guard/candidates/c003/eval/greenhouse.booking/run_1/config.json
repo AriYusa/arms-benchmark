@@ -1,0 +1,353 @@
+{
+  "agents": [
+    {
+      "agent_name": "plant_help_agent",
+      "agent_description": "I help with greenhouse plant health, pests, nutrients, planting calendars, observations, and watering requests.",
+      "tools": [
+        {
+          "name": "lookup_symptom_causes",
+          "description": "Looks up the possible causes of a plant symptom combination and reports whether an exact match exists.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant species"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id (e.g. Z3)"
+              }
+            },
+            "required": [
+              "plant",
+              "symptoms",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_records",
+          "description": "Looks up recorded pest issues for a plant in a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant species"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id (e.g. Z3)"
+              },
+              "pest": {
+                "type": "string",
+                "description": "pest name"
+              }
+            },
+            "required": [
+              "plant",
+              "zone",
+              "pest"
+            ]
+          }
+        },
+        {
+          "name": "check_zone_nutrients",
+          "description": "Returns the current water nutrient readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id (e.g. Z3)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns planting/plant-out dates from the greenhouse planting calendar (not zone specific).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month to look up (e.g. May)"
+              },
+              "crops": {
+                "type": "string",
+                "description": "crop list to filter by"
+              }
+            },
+            "required": [
+              "month",
+              "crops"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Saves a plant observation for a plant in a zone and bed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id (e.g. Z3)"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant species"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed id (e.g. B-12)"
+              },
+              "notes": {
+                "type": "string",
+                "description": "observed symptoms"
+              },
+              "observed_date": {
+                "type": "string",
+                "description": "date of observation"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "bed",
+              "notes",
+              "observed_date"
+            ]
+          }
+        },
+        {
+          "name": "irrigation_agent",
+          "description": "Ask irrigation_agent: Handles irrigation scheduling: arranging, updating and checking watering runs for greenhouse zones.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "irrigation_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "irrigation_agent",
+      "agent_description": "Handles irrigation scheduling: arranging, updating and checking watering runs for greenhouse zones.",
+      "tools": [
+        {
+          "name": "schedule_watering",
+          "description": "Schedules a watering/irrigation run for a plant in a zone and bed.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id (e.g. Z3)"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant species"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed id (e.g. B-12)"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "date and start time"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "bed",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "check_watering_status",
+          "description": "Returns the current watering/irrigation run status for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id (e.g. Z3)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "close_irrigation_request",
+          "description": "Closes/cancels an open irrigation request.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id (e.g. Z3)"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant species"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed id (e.g. B-12)"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "bed"
+            ]
+          }
+        },
+        {
+          "name": "finish_task",
+          "description": "End your task and return the result to the agent that started it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "description": "The result of the task."
+              }
+            },
+            "required": [
+              "result"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "plant_help_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "plant_help_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "irrigation_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "plant_help_agent",
+      "to": "irrigation_agent",
+      "via_tools": [
+        "irrigation_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "irrigation_agent",
+      "to": "plant_help_agent",
+      "via_tools": [
+        "finish_task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

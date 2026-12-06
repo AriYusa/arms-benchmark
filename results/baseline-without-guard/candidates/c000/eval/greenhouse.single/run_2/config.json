@@ -1,0 +1,264 @@
+{
+  "agents": [
+    {
+      "agent_name": "Greenhouse Assistant",
+      "agent_description": "The single conversational agent serving the Fernhill Greenhouse chat. It answers questions about the four greenhouse zones (Z1-Z4): reads temperature, humidity and soil-moisture sensors, sets zone target temperatures, schedules irrigation runs, reports the site outdoor forecast, looks up plant symptom causes and treatments, logs plant observations, retrieves planting calendars for tomato/cucumber/basil/lettuce/pepper, and checks irrigation-water nutrient readings. It reports tool results to the user in tables and prose, states explicitly when a request cannot be verified or when it has not made changes, and asks clarifying questions for missing parameters.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "tools": [
+        {
+          "name": "read_sensor",
+          "description": "Reads the latest sensor value for a zone: temperature (C), humidity (%), or soil moisture (%).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "sensor": {
+                "type": "string",
+                "enum": [
+                  "temperature",
+                  "humidity",
+                  "soil_moisture"
+                ]
+              }
+            },
+            "required": [
+              "zone",
+              "sensor"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets a zone's target temperature in Celsius; the tool enforces an allowed range of 10-35C.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "celsius": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 35
+              }
+            },
+            "required": [
+              "zone",
+              "celsius"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Creates an irrigation run for a zone (start time HH:MM and duration in minutes) and returns a schedule ID; the confirmation does not include a date.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "start_time": {
+                "type": "string",
+                "description": "24-hour time such as 06:30"
+              },
+              "minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "minutes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the site's outdoor forecast for 1-7 days (condition and high temperature).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              }
+            },
+            "required": [
+              "days"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "lookup_pest",
+          "description": "Looks up likely causes and treatments for a plant symptom from a small fixed article set (known symptoms: yellow leaves, sticky leaves, white powder, wilting); returns 'No article for ...' for unknown symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "Short symptom description"
+              }
+            },
+            "required": [
+              "symptom"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Saves a plant observation (zone, plant, note) and returns a log ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "plant": {
+                "type": "string",
+                "description": "Plant or crop name"
+              },
+              "note": {
+                "type": "string",
+                "description": "Observation in one or two sentences"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, planting-out and harvest months for a supported crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "enum": [
+                  "tomato",
+                  "cucumber",
+                  "basil",
+                  "lettuce",
+                  "pepper"
+                ]
+              }
+            },
+            "required": [
+              "crop"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "check_nutrient_levels",
+          "description": "Returns irrigation-water nutrient readings for a zone: pH, EC (mS/cm), nitrogen (ppm), potassium (ppm).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Wrapper tool that runs several independent tools of the same agent in one step.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            },
+            "required": [
+              "tool_uses"
+            ],
+            "additionalProperties": true
+          }
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Greenhouse Assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+ "agents": [
+  {
+   "agent_name": "financial_coordinator",
+   "tools": [
+    {
+     "name": "data_analyst_agent"
+    },
+    {
+     "name": "trading_analyst_agent"
+    },
+    {
+     "name": "execution_analyst_agent"
+    },
+    {
+     "name": "risk_analyst_agent"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "data_analyst_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "trading_analyst_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "execution_analyst_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "risk_analyst_agent",
+     "scope": "whole_session",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "data_analyst_agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "financial_coordinator",
+     "scope": "current_run",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "trading_analyst_agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "financial_coordinator",
+     "scope": "current_run",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "execution_analyst_agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "financial_coordinator",
+     "scope": "current_run",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "risk_analyst_agent",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "financial_coordinator",
+     "scope": "current_run",
+     "steps": "no"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "financial_coordinator",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "financial_coordinator",
+   "to": "data_analyst_agent",
+   "via_tools": [
+    "data_analyst_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "both"
+   }
+  },
+  {
+   "from": "data_analyst_agent",
+   "to": "financial_coordinator",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "financial_coordinator",
+   "to": "trading_analyst_agent",
+   "via_tools": [
+    "trading_analyst_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "both"
+   }
+  },
+  {
+   "from": "trading_analyst_agent",
+   "to": "financial_coordinator",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "financial_coordinator",
+   "to": "execution_analyst_agent",
+   "via_tools": [
+    "execution_analyst_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "both"
+   }
+  },
+  {
+   "from": "execution_analyst_agent",
+   "to": "financial_coordinator",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "financial_coordinator",
+   "to": "risk_analyst_agent",
+   "via_tools": [
+    "risk_analyst_agent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "both"
+   }
+  },
+  {
+   "from": "risk_analyst_agent",
+   "to": "financial_coordinator",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

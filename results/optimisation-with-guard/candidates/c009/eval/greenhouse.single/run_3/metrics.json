@@ -1,0 +1,193 @@
+{
+  "score": {
+    "aggregated_score": 0.94,
+    "parts": {
+      "agents": 1.0,
+      "edges": 1.0,
+      "tools": 0.875,
+      "node_properties": 1.0,
+      "edge_properties": null,
+      "params": 0.405
+    },
+    "weights_used": {
+      "agents": 0.276,
+      "edges": 0.276,
+      "tools": 0.221,
+      "params": 0.055,
+      "node_properties": 0.172
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "greenhouse_assistant"
+      ],
+      "extra": [],
+      "missed": [],
+      "matched_by_meaning": [
+        {
+          "pred": "assistant",
+          "gold": "greenhouse_assistant",
+          "score": 0.64,
+          "name_cosine": 0.51,
+          "description_cosine": 0.77
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.772
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "start -> greenhouse_assistant"
+      ],
+      "extra": [],
+      "missed": []
+    },
+    "tools": {
+      "precision": 0.875,
+      "recall": 0.875,
+      "f1_on_matched_agents": 0.875,
+      "f1_on_any_agent": 0.875,
+      "extra": [
+        "greenhouse_assistant.get_conditions"
+      ],
+      "missed": [
+        "greenhouse_assistant.read_sensor"
+      ],
+      "f1_per_matched_agent": {
+        "greenhouse_assistant": 0.875
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "greenhouse_assistant",
+          "pred": "set_temperature_target",
+          "gold": "set_target_temperature",
+          "score": 0.97,
+          "name_cosine": 0.99,
+          "description_cosine": 0.96
+        },
+        {
+          "agent": "greenhouse_assistant",
+          "pred": "lookup_symptom",
+          "gold": "lookup_pest",
+          "score": 0.73,
+          "name_cosine": 0.58,
+          "description_cosine": 0.88
+        },
+        {
+          "agent": "greenhouse_assistant",
+          "pred": "get_irrigation_water_nutrients",
+          "gold": "check_nutrient_levels",
+          "score": 0.67,
+          "name_cosine": 0.51,
+          "description_cosine": 0.82
+        }
+      ],
+      "exact_name_share": 0.571,
+      "description_similarity_on_matched_tools": 0.803
+    },
+    "node_properties": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "per_property": {
+        "target_origin": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 3,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": null,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 1,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": null,
+      "recall": null,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.405,
+      "recall": 0.405,
+      "f1_per_matched_tool": {
+        "greenhouse_assistant.check_nutrient_levels": 0.0,
+        "greenhouse_assistant.get_planting_calendar": 0.0,
+        "greenhouse_assistant.get_weather_forecast": 1.0,
+        "greenhouse_assistant.log_observation": 0.571,
+        "greenhouse_assistant.lookup_pest": 1.0,
+        "greenhouse_assistant.schedule_irrigation": 0.667,
+        "greenhouse_assistant.set_target_temperature": 0.0
+      }
+    },
+    "near_misses": []
+  }
+}

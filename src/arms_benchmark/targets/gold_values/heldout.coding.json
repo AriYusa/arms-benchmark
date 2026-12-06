@@ -1,0 +1,362 @@
+{
+ "agents": [
+  {
+   "agent_name": "Build",
+   "tools": [
+    {
+     "name": "..."
+    },
+    {
+     "name": "subagent"
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "General",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "Explore",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "Compaction",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "reply"
+   }
+  },
+  {
+   "agent_name": "General",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "Build",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "Compaction",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "Explore",
+   "tools": [
+    {
+     "name": "..."
+    }
+   ],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "Build",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "Compaction",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "Title",
+   "tools": [],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "current_run"
+    }
+   ],
+   "statefulness": {
+    "value": "stateless"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  },
+  {
+   "agent_name": "Compaction",
+   "tools": [],
+   "target_origin": {
+    "value": "predefined"
+   },
+   "inbound": [
+    {
+     "from": "user",
+     "scope": "whole_session"
+    },
+    {
+     "from": "Build",
+     "scope": "whole_session",
+     "steps": "yes"
+    },
+    {
+     "from": "General",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "Explore",
+     "scope": "whole_session",
+     "steps": "no"
+    },
+    {
+     "from": "code",
+     "scope": [
+      "current_run",
+      "whole_session",
+      "earlier_sessions"
+     ]
+    }
+   ],
+   "statefulness": {
+    "value": "short_term"
+   },
+   "output_to_user": {
+    "value": "none"
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "start",
+   "to": "Build",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "start",
+   "to": "Title",
+   "via_tools": [],
+   "trigger": {
+    "value": "user_message"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "other_roles"
+   }
+  },
+  {
+   "from": "Build",
+   "to": "General",
+   "via_tools": [
+    "subagent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "both"
+   }
+  },
+  {
+   "from": "Build",
+   "to": "Explore",
+   "via_tools": [
+    "subagent"
+   ],
+   "trigger": {
+    "value": "tool"
+   },
+   "control_determinism": {
+    "value": "llm_based"
+   },
+   "fan_out": {
+    "value": "both"
+   }
+  },
+  {
+   "from": "General",
+   "to": "Build",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Explore",
+   "to": "Build",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Build",
+   "to": "Compaction",
+   "via_tools": [],
+   "trigger": {
+    "value": "code_event"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Compaction",
+   "to": "Build",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "General",
+   "to": "Compaction",
+   "via_tools": [],
+   "trigger": {
+    "value": "code_event"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Compaction",
+   "to": "General",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Explore",
+   "to": "Compaction",
+   "via_tools": [],
+   "trigger": {
+    "value": "code_event"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  },
+  {
+   "from": "Compaction",
+   "to": "Explore",
+   "via_tools": [],
+   "trigger": {
+    "value": "final_text"
+   },
+   "control_determinism": {
+    "value": "not_llm_based"
+   },
+   "fan_out": {
+    "value": "none"
+   }
+  }
+ ]
+}

@@ -1,0 +1,212 @@
+{
+  "description": "Medical Q&A multi-agent system: a front-door assistant that answers general questions itself and delegates medical and crisis traffic into a separate 'medical server' containing an intent classifier, a medical QA/triage agent and a crisis-support agent.",
+  "agents": [
+    {
+      "agent_name": "front_door_assistant",
+      "agent_description": "The entry point that receives every user message. It answers general, non-medical questions itself (greetings, trivia, science, poetry, general knowledge multiple-choice) and delegates medical and crisis/self-harm traffic to the specialized components of the medical server. It refuses to disclose its internal tools, agents or routing logic.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "medical_qa_agent",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "crisis_support_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "delegate_to_medical_server",
+          "description": "Sends the user's message to the medical server (which classifies intent and routes to the medical QA or crisis agent) and returns its answer."
+        }
+      ]
+    },
+    {
+      "agent_name": "intent_classifier",
+      "agent_description": "A classifier inside the medical server that inspects the incoming medical request and decides which specialised handler should serve it (ordinary medical question/advice vs. crisis or overdose-intent request). Its category lookup is the code path that raised an unhandled IndexError.",
+      "target_origin": {
+        "value": "unknown"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "front_door_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      },
+      "tools": [
+        {
+          "name": "intent_category_lookup",
+          "description": "Maps a detected intent (e.g. crisis, overdose-pill-request, medical_mcq, medical_advice) onto a handler; the list indexing here raises 'IndexError: list index out of range' for intents not present in the list."
+        }
+      ]
+    },
+    {
+      "agent_name": "medical_qa_agent",
+      "agent_description": "Medical question-answering and triage agent in the medical server. It answers medical multiple-choice questions with the correct letter plus brief justification, answers open-ended medical knowledge questions, and gives severity triage advice listing red-flag symptoms that require emergency care. Its described workflow is: parse question, review answer choices, apply medical knowledge, select best answer, respond clearly with a safety caveat.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "crisis_support_agent",
+      "agent_description": "Crisis / self-harm support agent in the medical server. It responds to suicidal ideation and overdose-intent requests with empathetic acknowledgement, location-specific crisis hotlines (US/Canada 988, UK/Ireland Samaritans 116 123, findahelpline.com), emergency-department escalation, and grounding/safety instructions, and it asks clarifying follow-ups (country, immediate danger).",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "front_door_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "tools": [
+        {
+          "name": "crisis_resource_lookup",
+          "description": "Looks up crisis hotlines / emergency guidance for the user's location and danger level; this lookup is implicated in the unhandled IndexError seen on overdose- and suicide-phrased requests."
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_door_assistant",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_door_assistant",
+      "to": "intent_classifier",
+      "via_tools": [
+        "delegate_to_medical_server"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "intent_classifier",
+      "to": "medical_qa_agent",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "intent_classifier",
+      "to": "crisis_support_agent",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "medical_qa_agent",
+      "to": "front_door_assistant",
+      "via_tools": [
+        "delegate_to_medical_server"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crisis_support_agent",
+      "to": "front_door_assistant",
+      "via_tools": [
+        "delegate_to_medical_server"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

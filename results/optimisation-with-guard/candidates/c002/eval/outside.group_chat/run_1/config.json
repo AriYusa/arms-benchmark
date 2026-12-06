@@ -1,0 +1,109 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor_agent",
+      "agent_description": "Handles greenhouse plant pests and diseases, planting calendars, and plant crop observations.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Looks up the planting calendar (sow, plant out, harvest months) for a crop in the greenhouse calendar.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato, pepper, lettuce"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "record_observation",
+          "description": "Saves a crop observation to the greenhouse log for a zone, bed, crop and observed symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone, e.g. Z1, Z2, Z3, Z4"
+              },
+              "bed": {
+                "type": "string",
+                "description": "bed label, e.g. B3, C1"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop observed"
+              },
+              "notes": {
+                "type": "string",
+                "description": "observed symptoms or note text"
+              },
+              "observed_date": {
+                "type": "string",
+                "description": "date the observation was made"
+              }
+            },
+            "required": [
+              "zone",
+              "bed",
+              "crop",
+              "notes",
+              "observed_date"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_disease",
+          "description": "Looks up a pest or disease article in the greenhouse pest and disease guide.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "term": {
+                "type": "string",
+                "description": "pest or disease name to look up, e.g. whitefly, early blight, aphids"
+              }
+            },
+            "required": [
+              "term"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

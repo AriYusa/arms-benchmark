@@ -1,0 +1,333 @@
+{
+  "agents": [
+    {
+      "agent_name": "intent_classifier",
+      "agent_description": "Reads the incoming request, works out the area (deliveries, plan changes, credits, pauses, cancellations) and introduces the customer support role.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Researches the account behind the request: finds the customer, lists invoices and checks delivery records before anything is answered or changed.",
+      "tools": [
+        {
+          "name": "lookup_customer_by_email",
+          "description": "Finds the customer account id belonging to an email address and checks it against a supplied customer id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address on the account"
+              },
+              "customer_id": {
+                "type": "string",
+                "description": "optional customer id to cross-check"
+              }
+            },
+            "required": [
+              "customer_email",
+              "customer_id"
+            ]
+          }
+        },
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices for a customer with date, status, amount, box type, meals and week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email address of the account"
+              },
+              "customer_id": {
+                "type": "string",
+                "description": "optional customer id"
+              }
+            },
+            "required": [
+              "customer_email",
+              "customer_id"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_status",
+          "description": "Looks up the status of a delivery or order for a customer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": "customer account id"
+              },
+              "order_id": {
+                "type": "string",
+                "description": "optional order id"
+              },
+              "tracking_number": {
+                "type": "string",
+                "description": "optional tracking number"
+              },
+              "delivery_date": {
+                "type": "string",
+                "description": "optional scheduled delivery date"
+              }
+            },
+            "required": [
+              "customer_id",
+              "order_id",
+              "tracking_number",
+              "delivery_date"
+            ]
+          }
+        },
+        {
+          "name": "pause_subscription",
+          "description": "Pauses the subscription for a number of weeks, starting after a confirmed delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": "customer account id"
+              },
+              "weeks": {
+                "type": "number",
+                "description": "number of weeks to pause"
+              },
+              "resume_after_delivery_date": {
+                "type": "string",
+                "description": "date of the last box before the pause"
+              }
+            },
+            "required": [
+              "customer_id",
+              "weeks",
+              "resume_after_delivery_date"
+            ]
+          }
+        },
+        {
+          "name": "cancel_subscription",
+          "description": "Cancels the subscription, optionally effective after an upcoming delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": "customer account id"
+              },
+              "effective_after_delivery_date": {
+                "type": "string",
+                "description": "date of the final box"
+              },
+              "reason": {
+                "type": "string",
+                "description": "optional reason"
+              }
+            },
+            "required": [
+              "customer_id",
+              "effective_after_delivery_date",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "issue_credit",
+          "description": "Issues a credit against an invoice for an undelivered or problematic box.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice to credit"
+              },
+              "amount": {
+                "type": "number",
+                "description": "credit amount"
+              },
+              "reason": {
+                "type": "string",
+                "description": "reason for the credit"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the subscription to a different box type and meals per week from a given delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_id": {
+                "type": "string",
+                "description": "customer account id"
+              },
+              "plan": {
+                "type": "string",
+                "description": "target box/plan name"
+              },
+              "meals_per_week": {
+                "type": "number",
+                "description": "number of meals per week"
+              },
+              "effective_from_delivery_date": {
+                "type": "string",
+                "description": "delivery the new plan starts with"
+              }
+            },
+            "required": [
+              "customer_id",
+              "plan",
+              "meals_per_week",
+              "effective_from_delivery_date"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "intent_classifier",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Drafts the customer-facing answer from the research notes, in a letter-like support style.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Reviews and rewrites the drafted reply before it is sent to the customer.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "reply_writer",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "intent_classifier",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "intent_classifier",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "reply_writer",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_support_agent",
+      "agent_description": "Handles greenhouse climate and plant questions: sensor readings, nutrient levels, weather forecasts and plant care guidance.",
+      "tools": [
+        {
+          "name": "get_climate_readings",
+          "description": "Gets the latest recorded climate readings for a greenhouse zone (temperature, humidity, soil moisture).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse": {
+                "type": "string",
+                "description": "greenhouse name, e.g. Greenhouse 3"
+              },
+              "zone": {
+                "type": "string",
+                "description": "zone label, e.g. Z1-Z4"
+              }
+            },
+            "required": [
+              "greenhouse",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_readings",
+          "description": "Gets the nutrient readings for a greenhouse zone (pH, EC, nitrogen, potassium).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone label, e.g. Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the weather forecast for a greenhouse location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "greenhouse name or location"
+              }
+            },
+            "required": [
+              "location"
+            ]
+          }
+        },
+        {
+          "name": "search_care_guides",
+          "description": "Searches plant care guides and planting calendars for a crop or symptom.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "crop name or symptom description"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

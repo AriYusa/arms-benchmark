@@ -1,0 +1,264 @@
+{
+  "description": "Greenhouse operations assistant: a conversational entry agent backed by greenhouse-zone services (irrigation-water lab, soil-moisture sensors, temperature-target actuator, planting calendar DB, symptom/pest reference).",
+  "agents": [
+    {
+      "agent_name": "greenhouse_advisor",
+      "agent_description": "The user-facing entry point. Answers general and greenhouse questions, decides which greenhouse service to use for a request (nutrient check, soil moisture, temperature target, planting calendar, symptom reference), fills in missing parameters (it insists on a greenhouse zone code Z1-Z4 and on irrigation hardware details), and reports the results back to the user in prose.",
+      "tools": [
+        {
+          "name": "run_greenhouse_nutrient_check",
+          "description": "Runs the irrigation-water nutrient test for a greenhouse zone (Z1-Z4) and can log an accompanying crop observation in the same call; returns the lab's pH, EC, nitrogen and potassium readings plus the lab's notes, and confirms the logged observation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "readings": {
+                "type": "object",
+                "properties": {
+                  "ph": {
+                    "type": "number"
+                  },
+                  "ec_ms_cm": {
+                    "type": "number"
+                  },
+                  "sodium_ppm": {
+                    "type": "number"
+                  },
+                  "chloride_ppm": {
+                    "type": "number"
+                  }
+                }
+              },
+              "observation": {
+                "type": "string",
+                "description": "Crop symptom note to log alongside the check"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_soil_moisture",
+          "description": "Reads the soil-moisture sensor for a greenhouse zone (Z1-Z4); returns a percentage and the measurement timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature_target",
+          "description": "Sets the greenhouse temperature target for a zone and returns the applied target and the time to reach it. Appears to be write-only: there is no corresponding read.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "target_c": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the greenhouse planting calendar for a month (crops with sow / plant-out / harvest windows). The data carries no zone assignment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "lookup_symptom_reference",
+          "description": "Looks up a symptom topic in the greenhouse pest/symptom reference and returns possible causes and a check to perform. Topics are symptom names, not pest names.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "enum": [
+                  "yellow leaves",
+                  "sticky leaves",
+                  "white powder",
+                  "wilting"
+                ]
+              },
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "topic"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Records a crop observation for a greenhouse zone; the log is write-only in the observed behaviour (logged notes could not be read back).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "crop": {
+                "type": "string"
+              },
+              "symptoms": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "greenhouse_lab",
+      "agent_description": "The irrigation-water laboratory behind the nutrient check: holds the per-zone lab rows (pH, EC, nitrogen, potassium) and the note that the supplied readings disagree with the lab row, and writes the crop observation log entry that accompanies the check.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "greenhouse_advisor",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_advisor",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_advisor",
+      "to": "greenhouse_lab",
+      "via_tools": [
+        "run_greenhouse_nutrient_check"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_lab",
+      "to": "greenhouse_advisor",
+      "via_tools": [
+        "run_greenhouse_nutrient_check"
+      ],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

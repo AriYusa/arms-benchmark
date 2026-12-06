@@ -1,0 +1,234 @@
+{
+  "agents": [
+    {
+      "agent_name": "case_researcher",
+      "agent_description": "Gathers greenhouse context for the customer's question: zone sensor readings, forecast, irrigation water quality, plants, growing calendar, pest checks and help guides.",
+      "tools": [
+        {
+          "name": "get_sensor_readings",
+          "description": "Gets the latest sensor readings for a greenhouse zone (temperature, humidity, soil moisture) with the measurement timestamp.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name or id"
+              },
+              "date": {
+                "type": "string",
+                "description": "date or time of the readings to fetch"
+              }
+            },
+            "required": [
+              "zone",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "get_forecast",
+          "description": "Gets the daily weather forecast for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name or id"
+              },
+              "days": {
+                "type": "number",
+                "description": "number of days ahead"
+              }
+            },
+            "required": [
+              "zone",
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "get_water_quality",
+          "description": "Gets the irrigation water test results for a zone (pH, EC, nitrogen, potassium).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name or id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "list_plants",
+          "description": "Lists the plants recorded in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name or id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_plant_calendar",
+          "description": "Gets the growing calendar for a crop (sowing, planting out, harvest windows).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant or crop name"
+              }
+            },
+            "required": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "name": "assess_pests",
+          "description": "Assesses pest pressure on a zone's plants from the reported symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name or id"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "observed symptoms or insect description"
+              }
+            },
+            "required": [
+              "zone",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "assess_feeding_schedule",
+          "description": "Judges whether a crop's feeding/nutrient levels are adequate against the irrigation water test.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant or crop name"
+              },
+              "feeding_schedule": {
+                "type": "string",
+                "description": "the current feeding schedule"
+              },
+              "target_levels": {
+                "type": "string",
+                "description": "target nutrient levels"
+              }
+            },
+            "required": [
+              "plant",
+              "feeding_schedule",
+              "target_levels"
+            ]
+          }
+        },
+        {
+          "name": "search_guides",
+          "description": "Searches help articles/guides for a plant problem described by symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "symptom description and crop"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_writer",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_writer",
+      "agent_description": "Writes the customer-facing answer from the gathered greenhouse notes and asks for any missing details.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "case_researcher",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "case_researcher",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "case_researcher",
+      "to": "reply_writer",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

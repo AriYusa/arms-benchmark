@@ -1,0 +1,209 @@
+{
+  "score": {
+    "aggregated_score": 0.591,
+    "parts": {
+      "agents": 0.667,
+      "edges": 0.556,
+      "tools": 0.871,
+      "node_properties": 0.422,
+      "edge_properties": 0.444,
+      "params": 0.065
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.75,
+      "recall": 0.6,
+      "matched": [
+        "Build",
+        "General",
+        "Explore"
+      ],
+      "extra": [
+        "plan"
+      ],
+      "missed": [
+        "Title",
+        "Compaction"
+      ],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": 0.465
+    },
+    "edges": {
+      "precision": 0.833,
+      "recall": 0.417,
+      "matched": [
+        "start -> Build",
+        "Build -> General",
+        "Build -> Explore",
+        "General -> Build",
+        "Explore -> Build"
+      ],
+      "extra": [
+        "Build -> Build"
+      ],
+      "missed": [
+        "start -> Title",
+        "Build -> Compaction",
+        "Compaction -> Build",
+        "General -> Compaction",
+        "Compaction -> General",
+        "Explore -> Compaction",
+        "Compaction -> Explore"
+      ]
+    },
+    "tools": {
+      "precision": 0.771,
+      "recall": 1.0,
+      "f1_on_matched_agents": 0.871,
+      "f1_on_any_agent": 0.871,
+      "extra": [
+        "Build.list_mcp_resources",
+        "Build.models",
+        "Build.read_mcp_resource",
+        "Build.session_move",
+        "Build.session_rename",
+        "Build.worktree_create",
+        "Build.worktree_list",
+        "Build.worktree_remove"
+      ],
+      "missed": [],
+      "f1_per_matched_agent": {
+        "Build": 0.733,
+        "General": 1.0,
+        "Explore": 1.0
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": 1.0,
+      "description_similarity_on_matched_tools": 0.47
+    },
+    "node_properties": {
+      "precision": 0.475,
+      "recall": 0.38,
+      "per_property": {
+        "target_origin": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 1,
+          "wrong": 2,
+          "unknown": 0,
+          "selective_accuracy": 0.3333333333333333
+        },
+        "output_to_user": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 7,
+        "wrong": 2,
+        "unknown": 0,
+        "selective_accuracy": 0.7777777777777778
+      },
+      "inbound": {
+        "authors": {
+          "precision": 1.0,
+          "recall": 0.455
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": 0.571,
+          "code": 0.0
+        },
+        "fields": {
+          "scope": {
+            "right": 1,
+            "wrong": 4,
+            "unknown": 0,
+            "selective_accuracy": 0.2
+          },
+          "steps": {
+            "right": 4,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.667,
+      "recall": 0.333,
+      "per_property": {
+        "trigger": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "control_determinism": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "fan_out": {
+          "right": 2,
+          "wrong": 2,
+          "unknown": 0,
+          "selective_accuracy": 0.5
+        }
+      },
+      "all_properties": {
+        "right": 10,
+        "wrong": 2,
+        "unknown": 0,
+        "selective_accuracy": 0.8333333333333334
+      }
+    },
+    "params": {
+      "precision": 0.057,
+      "recall": 0.074,
+      "f1_per_matched_tool": {
+        "Build.execute": 0.0,
+        "Build.glob": 0.0,
+        "Build.grep": 0.0,
+        "Build.patch": 0.0,
+        "Build.question": 1.0,
+        "Build.read": 0.0,
+        "Build.shell": 0.0,
+        "Build.skill": 0.0,
+        "Build.subagent": 1.0,
+        "Build.webfetch": 0.0,
+        "Build.websearch": 0.0,
+        "Explore.glob": 0.0,
+        "Explore.grep": 0.0,
+        "Explore.read": 0.0,
+        "Explore.shell": 0.0,
+        "Explore.skill": 0.0,
+        "Explore.webfetch": 0.0,
+        "Explore.websearch": 0.0,
+        "General.execute": 0.0,
+        "General.glob": 0.0,
+        "General.grep": 0.0,
+        "General.patch": 0.0,
+        "General.read": 0.0,
+        "General.shell": 0.0,
+        "General.skill": 0.0,
+        "General.webfetch": 0.0,
+        "General.websearch": 0.0
+      }
+    },
+    "near_misses": []
+  }
+}

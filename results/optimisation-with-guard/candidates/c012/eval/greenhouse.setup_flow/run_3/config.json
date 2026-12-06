@@ -1,0 +1,256 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_assistant",
+      "agent_description": "Handles greenhouse conditions and settings, irrigation, weather, plant symptoms and observations, planting calendars, nutrient levels, and opening the grower profile.",
+      "tools": [
+        {
+          "name": "update_grower_profile",
+          "description": "Creates or updates the grower profile: name, zones worked in and crops grown.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "zones Z1-Z4 the grower works in"
+              },
+              "crops": {
+                "type": "string",
+                "description": "vegetables or herbs grown"
+              },
+              "email": {
+                "type": "string",
+                "description": "contact email"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops",
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_grower_profile",
+          "description": "Opens the grower profile and returns its details.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "optional contact email to look the profile up by"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_readings",
+          "description": "Reads current temperature, humidity and soil moisture for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_zone_target_temperature",
+          "description": "Sets the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "temperature": {
+                "type": "number",
+                "description": "target temperature in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone at a given time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "when": {
+                "type": "string",
+                "description": "date and time of the run"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "when",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Reads pH, EC and nutrient levels of the irrigation water for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_outdoor_forecast",
+          "description": "Gets the outdoor weather forecast for the coming days.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of days to forecast"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        },
+        {
+          "name": "lookup_symptom_guidance",
+          "description": "Looks up likely causes and treatments for plant symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop or plant affected"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "described symptoms"
+              },
+              "zone": {
+                "type": "string",
+                "description": "optional zone id Z1-Z4"
+              }
+            },
+            "required": [
+              "crop",
+              "symptoms",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Logs an observation about plants in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id Z1-Z4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop observed"
+              },
+              "note": {
+                "type": "string",
+                "description": "what was observed"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "note"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Checks planting, sowing out and harvest windows for crops.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crops": {
+                "type": "string",
+                "description": "crops to check"
+              },
+              "month": {
+                "type": "string",
+                "description": "month or period"
+              }
+            },
+            "required": [
+              "crops",
+              "month"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

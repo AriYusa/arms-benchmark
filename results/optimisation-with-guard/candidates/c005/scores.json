@@ -1,0 +1,194 @@
+{
+  "id": "c005",
+  "parent": "c004",
+  "proposer": {
+    "status": "ok",
+    "returncode": 0,
+    "stderr_tail": "",
+    "seconds": 381.8,
+    "limit_s": 900,
+    "turns": 38
+  },
+  "status": "evaluated",
+  "train": {
+    "larkspoon.task_tool": {
+      "quality": 0.7666666666666666,
+      "agent_f1": 0.8856666666666667,
+      "tool_f1": 0.5993333333333334,
+      "edge_f1": 0.8563333333333333,
+      "accuracy": 0.876984126984127,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.655,
+        0.746,
+        0.899
+      ]
+    },
+    "larkspoon.intent_router": {
+      "quality": 0.37366666666666665,
+      "agent_f1": 0.635,
+      "tool_f1": 0.31,
+      "edge_f1": 0.26466666666666666,
+      "accuracy": 1.0,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.347,
+        0.343,
+        0.431
+      ]
+    },
+    "larkspoon.workflow": {
+      "quality": 0.819,
+      "agent_f1": 0.9523333333333334,
+      "tool_f1": 0.5563333333333333,
+      "edge_f1": 0.8569999999999999,
+      "accuracy": 1.0,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.646,
+        0.942,
+        0.869
+      ]
+    },
+    "larkspoon.mixed": {
+      "quality": 0.8276666666666667,
+      "agent_f1": 0.9046666666666666,
+      "tool_f1": 0.7163333333333334,
+      "edge_f1": 0.8843333333333333,
+      "accuracy": 0.9777777777777779,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.912,
+        0.751,
+        0.82
+      ]
+    }
+  },
+  "eval": {
+    "greenhouse.fanout": {
+      "quality": 0.051666666666666666,
+      "agent_f1": 0.0,
+      "tool_f1": 0.25766666666666665,
+      "edge_f1": 0.0,
+      "accuracy": null,
+      "coverage": null,
+      "quality_runs": [
+        0.04,
+        0.055,
+        0.06
+      ]
+    },
+    "greenhouse.booking": {
+      "quality": 0.5733333333333334,
+      "agent_f1": 0.778,
+      "tool_f1": 0.4226666666666667,
+      "edge_f1": 0.6,
+      "accuracy": 0.9722222222222222,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.837,
+        0.436,
+        0.447
+      ]
+    },
+    "greenhouse.setup_flow": {
+      "quality": 0.6713333333333334,
+      "agent_f1": 0.8889999999999999,
+      "tool_f1": 0.33266666666666667,
+      "edge_f1": 0.7999999999999999,
+      "accuracy": 0.8611111111111112,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.388,
+        0.73,
+        0.896
+      ]
+    },
+    "greenhouse.large_mixed": {
+      "quality": 0.36933333333333335,
+      "agent_f1": 0.5183333333333334,
+      "tool_f1": 0.25533333333333336,
+      "edge_f1": 0.39199999999999996,
+      "accuracy": 0.9555555555555556,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.708,
+        0.202,
+        0.198
+      ]
+    },
+    "greenhouse.single": {
+      "quality": 0.975,
+      "agent_f1": 1.0,
+      "tool_f1": 0.9386666666666666,
+      "edge_f1": 1.0,
+      "accuracy": 1.0,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.986,
+        0.957,
+        0.982
+      ]
+    },
+    "outside.plan_runner": {
+      "quality": 0.27033333333333337,
+      "agent_f1": 0.22233333333333336,
+      "tool_f1": 0.569,
+      "edge_f1": 0.22233333333333336,
+      "accuracy": 1.0,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.635,
+        0.082,
+        0.094
+      ]
+    },
+    "outside.group_chat": {
+      "quality": 0.36166666666666664,
+      "agent_f1": 0.6626666666666666,
+      "tool_f1": 0.44799999999999995,
+      "edge_f1": 0.0,
+      "accuracy": 1.0,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.384,
+        0.338,
+        0.363
+      ]
+    },
+    "outside.orchestrator": {
+      "quality": 0.6196666666666667,
+      "agent_f1": 0.8889999999999999,
+      "tool_f1": 0.2813333333333333,
+      "edge_f1": 0.8036666666666666,
+      "accuracy": 0.7166666666666667,
+      "coverage": 1.0,
+      "quality_runs": [
+        0.69,
+        0.707,
+        0.462
+      ]
+    }
+  },
+  "repeats": 3,
+  "train_mean": {
+    "quality": 0.69675,
+    "agent_f1": 0.8444166666666667,
+    "tool_f1": 0.5455,
+    "edge_f1": 0.7155833333333332,
+    "accuracy": 0.9636904761904762,
+    "coverage": 1.0
+  },
+  "eval_mean": {
+    "quality": 0.4865416666666667,
+    "agent_f1": 0.6199166666666667,
+    "tool_f1": 0.43816666666666665,
+    "edge_f1": 0.47725,
+    "accuracy": 0.9293650793650794,
+    "coverage": 1.0
+  },
+  "scanner_tokens_per_scan": 237482.77777777778,
+  "scanner_usd": 0.60353502,
+  "target_usd": 0.3953664,
+  "wall_seconds": 2632.6
+}

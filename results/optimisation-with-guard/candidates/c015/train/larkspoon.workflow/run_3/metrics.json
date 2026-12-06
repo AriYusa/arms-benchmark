@@ -1,0 +1,171 @@
+{
+  "score": {
+    "aggregated_score": 0.961,
+    "parts": {
+      "agents": 1.0,
+      "edges": 1.0,
+      "tools": 0.889,
+      "node_properties": 1.0,
+      "edge_properties": 1.0,
+      "params": 0.667
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "case_researcher",
+        "reply_writer",
+        "reply_editor"
+      ],
+      "extra": [],
+      "missed": [],
+      "matched_by_meaning": [],
+      "description_similarity_on_matched_agents": 0.762
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "start -> case_researcher",
+        "case_researcher -> reply_writer",
+        "reply_writer -> reply_editor"
+      ],
+      "extra": [],
+      "missed": []
+    },
+    "tools": {
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1_on_matched_agents": 0.889,
+      "f1_on_any_agent": 0.889,
+      "extra": [],
+      "missed": [
+        "case_researcher.lookup_error_code"
+      ],
+      "f1_per_matched_agent": {
+        "case_researcher": 0.889,
+        "reply_writer": null,
+        "reply_editor": null
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "case_researcher",
+          "pred": "check_system_status",
+          "gold": "check_service_status",
+          "score": 0.78,
+          "name_cosine": 0.79,
+          "description_cosine": 0.77
+        }
+      ],
+      "exact_name_share": 0.75,
+      "description_similarity_on_matched_tools": 0.826
+    },
+    "node_properties": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "per_property": {
+        "target_origin": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 3,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 9,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": 1.0,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 4,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 3,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "per_property": {
+        "trigger": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "control_determinism": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "fan_out": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 6,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      }
+    },
+    "params": {
+      "precision": 0.75,
+      "recall": 0.6,
+      "f1_per_matched_tool": {
+        "case_researcher.check_service_status": 0.0,
+        "case_researcher.get_account_status": 1.0,
+        "case_researcher.get_invoice_details": 1.0,
+        "case_researcher.list_invoices": 1.0
+      }
+    },
+    "near_misses": []
+  }
+}

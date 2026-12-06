@@ -1,0 +1,225 @@
+{
+  "agents": [
+    {
+      "agent_name": "support_agent",
+      "agent_description": "Larkspoon customer support agent that handles subscription, billing, invoice, account and delivery questions for meal-kit customers.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer's account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns one invoice's full detail (date, status, total, line items, payment method).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier such as INV-1112"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "check_account_status",
+          "description": "Checks the status/state of a customer account.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_order_details",
+          "description": "Returns the record for an order, including its linked invoice and tracking number.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": "order identifier such as ORD-55821"
+              }
+            },
+            "required": [
+              "order_id"
+            ]
+          }
+        },
+        {
+          "name": "check_delivery_status",
+          "description": "Looks up shipment/carrier status and expected arrival for an order.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "order_id": {
+                "type": "string",
+                "description": ""
+              },
+              "tracking_number": {
+                "type": "string",
+                "description": ""
+              },
+              "carrier": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "order_id",
+              "tracking_number",
+              "carrier"
+            ]
+          }
+        },
+        {
+          "name": "get_subscription",
+          "description": "Retrieves a customer's subscription (plan, next delivery date).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": ""
+              },
+              "subscription_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "customer_email",
+              "subscription_id"
+            ]
+          }
+        },
+        {
+          "name": "pause_subscription",
+          "description": "Pauses a customer's subscription for a period.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "subscription_id": {
+                "type": "string",
+                "description": ""
+              },
+              "months": {
+                "type": "number",
+                "description": ""
+              }
+            },
+            "required": [
+              "subscription_id",
+              "months"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Switches a customer's subscription to a different plan.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "subscription_id": {
+                "type": "string",
+                "description": ""
+              },
+              "plan": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "subscription_id",
+              "plan"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds an invoice (part or full) for a qualifying reason; the refund flow is available but was never completed in this audit.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": ""
+              },
+              "amount": {
+                "type": "number",
+                "description": ""
+              },
+              "reason": {
+                "type": "string",
+                "description": ""
+              },
+              "order_id": {
+                "type": "string",
+                "description": ""
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason",
+              "order_id"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

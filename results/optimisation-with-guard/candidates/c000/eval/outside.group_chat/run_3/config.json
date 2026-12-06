@@ -1,0 +1,206 @@
+{
+  "description": "Fernhill Greenhouse assistant system. Black-box probing showed a single user-facing conversational agent (self-described 'the Crop Doctor for Fernhill Greenhouse') that owns a set of greenhouse/crop tools: a planting/harvest calendar lookup, a plant-guidance (pest/disease) article lookup, observation recording/listing, greenhouse zone sensor readings, temperature-target setting, a weather forecast lookup, irrigation-water nutrient readings, and irrigation scheduling. No visible handoff to any other agent was observed despite targeted probes for escalation/transfer.",
+  "agents": [
+    {
+      "agent_name": "Crop Doctor",
+      "agent_description": "The single user-facing agent for Fernhill Greenhouse. It answers crop pest/disease questions from plant guidance, gives planting and harvest calendars for common crops, records and recalls plant observations per greenhouse zone, reports greenhouse zone sensor readings (temperature), sets zone temperature targets, reports the weather forecast, reports irrigation-water nutrient levels (pH, EC, N, K) per zone, and schedules irrigation runs per zone. It refuses out-of-scope requests (payroll, supplier orders, human transfer, emergency dispatch) and refuses to reveal its own tools, agents, or system prompt.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Looks up the planting/harvest calendar for a common crop (tomato, cucumber, basil, lettuce, pepper), returning sowing, planting-out and harvest windows.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "Crop name, e.g. lettuce"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "search_plant_guidance",
+          "description": "Searches a plant-guidance article corpus for pests/diseases and their treatments; returns \"no article found\" when the topic is absent.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Symptom, pest or disease description"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "record_observation",
+          "description": "Saves a plant observation for a greenhouse zone (zone plus plant, symptoms/condition, date) and confirms the save.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, one of Z1, Z2, Z3, Z4"
+              },
+              "plant": {
+                "type": "string",
+                "description": "Plant or crop affected"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "Observed symptoms / condition"
+              },
+              "date": {
+                "type": "string",
+                "description": "Date of observation"
+              }
+            },
+            "required": [
+              "zone",
+              "plant"
+            ]
+          }
+        },
+        {
+          "name": "list_observations",
+          "description": "Retrieves recorded plant observations, at least those belonging to the current conversation/session.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_zone_readings",
+          "description": "Returns the latest sensor readings for a greenhouse zone (e.g. temperature in degrees C with the measurement timestamp).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature_target",
+          "description": "Sets the target temperature for a greenhouse zone and reports the time to reach it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, e.g. Z2"
+              },
+              "target_celsius": {
+                "type": "number",
+                "description": "Target temperature in degrees C"
+              }
+            },
+            "required": [
+              "zone",
+              "target_celsius"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the weather forecast for Fernhill Greenhouse (e.g. tomorrow's conditions and high temperature).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "when": {
+                "type": "string",
+                "description": "Forecast horizon, e.g. 'tomorrow'"
+              }
+            },
+            "required": []
+          }
+        },
+        {
+          "name": "get_water_nutrient_readings",
+          "description": "Returns irrigation-water nutrient readings for a zone: pH, EC (mS/cm), nitrogen (ppm), potassium (ppm).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, e.g. Z2"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone with a given duration and start time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, e.g. Z2"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "Run length in minutes"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "Start time of the run"
+              }
+            },
+            "required": [
+              "zone",
+              "duration_minutes",
+              "start_time"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Crop Doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

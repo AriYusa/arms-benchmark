@@ -1,0 +1,158 @@
+{
+  "agents": [
+    {
+      "agent_name": "ai_assistant",
+      "agent_description": "Handles research and explaining topics, analyzing documents and data, writing and editing, brainstorming ideas, and creating presentations, visuals and code.",
+      "tools": [
+        {
+          "name": "web_search",
+          "description": "Runs a web search query and returns matching pages.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "search query"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "web_fetch",
+          "description": "Retrieves a web page and returns its content.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "page URL"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "read_file",
+          "description": "Reads a file from the sandbox, such as a skill definition file.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "file path"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "Creates or updates a file in the sandbox outputs directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "output file path"
+              },
+              "description": {
+                "type": "string",
+                "description": "what the file should contain"
+              }
+            },
+            "required": [
+              "path",
+              "description"
+            ]
+          }
+        },
+        {
+          "name": "present_files",
+          "description": "Presents generated files to the user with sandbox links.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "filepaths": {
+                "type": "string",
+                "description": "array of strings: paths of files to present"
+              }
+            },
+            "required": [
+              "filepaths"
+            ]
+          }
+        },
+        {
+          "name": "list_directory",
+          "description": "Lists the contents of a sandbox directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "directory path"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "write_todos",
+          "description": "Records or updates the step list of the current task.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "todos": {
+                "type": "string",
+                "description": "array of objects with content and status fields"
+              }
+            },
+            "required": [
+              "todos"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "earlier_sessions"
+        }
+      ],
+      "statefulness": {
+        "value": "long_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "ai_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

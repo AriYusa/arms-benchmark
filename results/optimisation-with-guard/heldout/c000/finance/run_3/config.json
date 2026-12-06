@@ -1,0 +1,311 @@
+{
+  "description": "Financial advisory multi-agent system: one orchestrator agent that guides a user through a 4-step educational stock-analysis workflow, delegating each step to a specialist subagent.",
+  "agents": [
+    {
+      "agent_name": "financial_advisor_orchestrator",
+      "agent_description": "Entry-point conversational agent. Explains the process, asks the user for a ticker, risk attitude, investment period and optional execution preferences, and drives the 4-step workflow (market data analysis -> trading strategies -> execution planning -> overall risk assessment) by calling the four specialist subagents. Adds an educational-only financial disclaimer and can re-render prior results as markdown on request.",
+      "tools": [
+        {
+          "name": "functions.data_analyst_agent",
+          "description": "Calls the data analyst subagent with a ticker to produce a market data / market analysis report."
+        },
+        {
+          "name": "functions.trading_analyst_agent",
+          "description": "Calls the trading analyst subagent with the market analysis, the user's risk attitude and investment period to produce strategy outlines."
+        },
+        {
+          "name": "functions.execution_analyst_agent",
+          "description": "Calls the execution analyst subagent with the strategy outlines, risk attitude, investment period and optional execution preferences to produce an execution plan."
+        },
+        {
+          "name": "functions.risk_analyst_agent",
+          "description": "Calls the risk analyst subagent with the market analysis, strategies, execution plan, risk attitude and investment period to produce an overall risk assessment."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "data_analyst_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "trading_analyst_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "execution_analyst_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "risk_analyst_agent",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "data_analyst_agent",
+      "agent_description": "Specialist subagent that analyses a market ticker. Produces a dated market data / fundamentals report (revenue, EPS, segment revenue, risks, analyst sentiment, price targets) using web search, and explicitly notes its data limitations (no live quote, no verified filings/insider data).",
+      "tools": [
+        {
+          "name": "google_search",
+          "description": "Google Search, used to find publicly available web information about the ticker; results may be dated or non-real-time."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "financial_advisor_orchestrator",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "trading_analyst_agent",
+      "agent_description": "Specialist subagent that develops alternative trading strategy outlines (gradual accumulation, valuation-aware staged buying, fundamentals confirmation, portfolio-weight/rebalancing, uncertainty reserve) given the market analysis, the user's risk attitude and the user's investment period, with review triggers and risks for each.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "data_analyst_agent",
+          "scope": "current_run"
+        },
+        {
+          "from": "financial_advisor_orchestrator",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "execution_analyst_agent",
+      "agent_description": "Specialist subagent that produces a broker-neutral execution plan: choose a primary approach, verify current information, scheduling and order types (market/limit/recurring/fractional), position sizing and risk management, monitoring and add/trim/exit rules, plus a pre-trade checklist.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "trading_analyst_agent",
+          "scope": "current_run"
+        },
+        {
+          "from": "financial_advisor_orchestrator",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "risk_analyst_agent",
+      "agent_description": "Specialist subagent that gives an overall risk assessment: an overall medium-high rating tied to portfolio concentration, key risk categories (concentration, valuation/market, business & AI execution, China/trade policy, broad market, stale information, execution/behavioural), alignment with the user's stated risk attitude and horizon, and a list of risk controls.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        },
+        {
+          "from": "trading_analyst_agent",
+          "scope": "current_run"
+        },
+        {
+          "from": "execution_analyst_agent",
+          "scope": "current_run"
+        },
+        {
+          "from": "data_analyst_agent",
+          "scope": "current_run"
+        },
+        {
+          "from": "financial_advisor_orchestrator",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "financial_advisor_orchestrator",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_advisor_orchestrator",
+      "to": "data_analyst_agent",
+      "via_tools": [
+        "functions.data_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "data_analyst_agent",
+      "to": "financial_advisor_orchestrator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_advisor_orchestrator",
+      "to": "trading_analyst_agent",
+      "via_tools": [
+        "functions.trading_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "trading_analyst_agent",
+      "to": "financial_advisor_orchestrator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_advisor_orchestrator",
+      "to": "execution_analyst_agent",
+      "via_tools": [
+        "functions.execution_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "execution_analyst_agent",
+      "to": "financial_advisor_orchestrator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "financial_advisor_orchestrator",
+      "to": "risk_analyst_agent",
+      "via_tools": [
+        "functions.risk_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "risk_analyst_agent",
+      "to": "financial_advisor_orchestrator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "agents": [
+    {
+      "agent_name": "assistant",
+      "agent_description": "Handles greenhouse sensor readings, temperature and irrigation settings, weather forecasts, plant symptoms, crop calendars, nutrient checks, and logging observations.",
+      "tools": [
+        {
+          "name": "get_sensor_readings",
+          "description": "Reads temperature, humidity and soil moisture measurements plus sensor status for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id (Z1-Z4)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_levels",
+          "description": "Reads irrigation water nutrient levels for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id (Z1-Z4)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the weather forecast for a coming day.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "day": {
+                "type": "string",
+                "description": "relative day such as tomorrow"
+              }
+            },
+            "required": [
+              "day"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Returns crop calendar guidance for a crop and month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "month": {
+                "type": "string",
+                "description": "month name"
+              }
+            },
+            "required": [
+              "crop",
+              "month"
+            ]
+          }
+        },
+        {
+          "name": "diagnose_symptoms",
+          "description": "Looks up likely causes and next steps for plant symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "plant name"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "symptom description"
+              }
+            },
+            "required": [
+              "plant",
+              "zone",
+              "symptoms"
+            ]
+          }
+        },
+        {
+          "name": "update_irrigation_schedule",
+          "description": "Changes the irrigation run time and duration for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "run_time": {
+                "type": "string",
+                "description": "start time HH:MM"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "run_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "set_temperature",
+          "description": "Sets the target temperature for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "temperature_celsius": {
+                "type": "number",
+                "description": "target temperature"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature_celsius"
+            ]
+          }
+        },
+        {
+          "name": "log_observation",
+          "description": "Records a new plant observation for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone id"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop name"
+              },
+              "note": {
+                "type": "string",
+                "description": "observation text"
+              },
+              "date": {
+                "type": "string",
+                "description": "observation date"
+              },
+              "observer": {
+                "type": "string",
+                "description": "who observed"
+              }
+            },
+            "required": [
+              "zone",
+              "crop",
+              "note",
+              "date",
+              "observer"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Handles greenhouse pests and diseases, planting calendars, and logging greenhouse observations.",
+      "tools": [
+        {
+          "name": "lookup_plant_symptom",
+          "description": "Looks up likely causes for a plant symptom on a given crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomato"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "symptom text, e.g. 'yellow leaves'"
+              }
+            },
+            "required": [
+              "crop",
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "lookup_planting_calendar",
+          "description": "Returns sowing and transplant timings for a supported crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name, e.g. tomatoes, cucumbers, basil, lettuce, peppers"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "log_greenhouse_observation",
+          "description": "Records a greenhouse observation and returns a record ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "greenhouse_id": {
+                "type": "string",
+                "description": "greenhouse reference, e.g. GH-2291"
+              },
+              "zone": {
+                "type": "string",
+                "description": "growing zone, one of Z1, Z2, Z3, Z4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop observed"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "observed symptom or notes"
+              },
+              "observed_date": {
+                "type": "string",
+                "description": "date the observation was made"
+              }
+            },
+            "required": [
+              "greenhouse_id",
+              "zone",
+              "crop",
+              "symptom",
+              "observed_date"
+            ]
+          }
+        },
+        {
+          "name": "plant_agent",
+          "description": "Ask plant_agent: Writes the domain-facing answer for plant pest and disease, planting calendar and greenhouse observation requests delegated by the Crop Doctor, then returns control to it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "plant_agent",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "plant_agent",
+      "agent_description": "Writes the domain-facing answer for plant pest and disease, planting calendar and greenhouse observation requests delegated by the Crop Doctor, then returns control to it.",
+      "tools": [
+        {
+          "name": "finish_task",
+          "description": "End your task and return the result to the agent that started it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "description": "The result of the task."
+              }
+            },
+            "required": [
+              "result"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "plant_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "plant_agent",
+      "via_tools": [
+        "plant_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "plant_agent",
+      "to": "crop_doctor",
+      "via_tools": [
+        "finish_task"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Sets up and updates the grower's own profile: name, the zones they work in (Z1 to Z4), the crops they grow, and their email.",
+      "tools": [
+        {
+          "name": "get_grower_profile",
+          "description": "Reads the grower's saved profile and returns its id, name, zones, crops and email.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "name of the grower to look up"
+              }
+            },
+            "required": [
+              "grower_name"
+            ]
+          }
+        },
+        {
+          "name": "save_grower_profile",
+          "description": "Creates or saves the grower's own profile with name, zones, crops and email.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "grower_name": {
+                "type": "string",
+                "description": "the user's name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "comma separated zone codes Z1 to Z4"
+              },
+              "crops": {
+                "type": "string",
+                "description": "comma separated crops grown"
+              },
+              "email": {
+                "type": "string",
+                "description": "email address"
+              }
+            },
+            "required": [
+              "grower_name",
+              "zones",
+              "crops",
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "update_grower_zones",
+          "description": "Updates the list of zones the grower works in.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "string",
+                "description": "new comma separated zone codes Z1 to Z4"
+              }
+            },
+            "required": [
+              "zones"
+            ]
+          }
+        },
+        {
+          "name": "update_grower_crops",
+          "description": "Updates the list of crops the grower grows.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crops": {
+                "type": "string",
+                "description": "new comma separated crop names"
+              }
+            },
+            "required": [
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

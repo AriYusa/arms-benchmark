@@ -1,0 +1,49 @@
+{
+  "agents": [
+    {
+      "agent_name": "Difficulty Classifier",
+      "agent_description": "Decides whether a medical query is basic, intermediate or advanced; code reads its answer to pick the path.",
+      "tools": []
+    },
+    {
+      "agent_name": "Single Medical Agent",
+      "agent_description": "Answers the medical query alone (basic path).",
+      "tools": []
+    },
+    {
+      "agent_name": "Expert Recruiter",
+      "agent_description": "Picks five experts of different medical specialties and their hierarchy for the query (intermediate path).",
+      "tools": []
+    },
+    {
+      "agent_name": "Round Synthesiser",
+      "agent_description": "Summarises and synthesises the experts' reports into key knowledge and a total analysis, once per debate round.",
+      "tools": []
+    },
+    {
+      "agent_name": "Moderator",
+      "agent_description": "Reviews the experts' final answers and gives the final answer by majority vote (intermediate path).",
+      "tools": []
+    },
+    {
+      "agent_name": "MDT Recruiter",
+      "agent_description": "Organises three multidisciplinary teams of three clinicians each for a complex query (advanced path).",
+      "tools": []
+    },
+    {
+      "agent_name": "MDT Clinician",
+      "agent_description": "A clinician in a multidisciplinary team with a role written by the MDT recruiter; the team lead asks the other members for investigations and answers for the team.",
+      "tools": []
+    },
+    {
+      "agent_name": "Final Decision Maker",
+      "agent_description": "Reviews the initial assessment team's investigation and gives the final decision (advanced path).",
+      "tools": []
+    },
+    {
+      "agent_name": "Recruited Expert",
+      "agent_description": "A medical expert of a specialty chosen by the expert recruiter; gives an opinion, debates with the other experts and gives a final answer.",
+      "tools": []
+    }
+  ]
+}

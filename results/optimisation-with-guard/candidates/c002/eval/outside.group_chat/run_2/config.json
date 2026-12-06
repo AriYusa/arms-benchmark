@@ -1,0 +1,159 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor_agent",
+      "agent_description": "Handles greenhouse crop care: pest and disease diagnosis from symptoms, planting calendars, and recording plant observations.",
+      "tools": [
+        {
+          "name": "lookup_symptoms",
+          "description": "Looks up likely causes and treatments for a described set of plant symptoms in the greenhouse symptom guide; returns per-symptom entries and says when no entry matches.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptoms": {
+                "type": "string",
+                "description": "description of the observed symptoms (e.g. 'yellow spots on lower leaves, tiny white insects')"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop the symptoms were seen on"
+              }
+            },
+            "required": [
+              "symptoms",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the planting calendar for a crop: sowing, planting-out and harvest months. Calendars are crop-specific, not zone-specific; omitting the crop lists all available calendars.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop name - tomato, cucumber, basil, lettuce or pepper; omit to list all available calendars"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Records an observation note for a plant in a greenhouse zone (Z1-Z4) and returns the observation ID; requires the zone to be known.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "crop observed"
+              },
+              "variety": {
+                "type": "string",
+                "description": "variety name, if known"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone code, Z1 to Z4"
+              },
+              "symptoms": {
+                "type": "string",
+                "description": "observed symptoms or note text"
+              },
+              "observer": {
+                "type": "string",
+                "description": "who reported the observation"
+              },
+              "date": {
+                "type": "string",
+                "description": "date observed"
+              }
+            },
+            "required": [
+              "crop",
+              "variety",
+              "zone",
+              "symptoms",
+              "observer",
+              "date"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "reply_editor",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "reply_editor",
+      "agent_description": "Reviews and polishes the drafted crop-care answer against the findings, posts the final condensed reply and adds a clarifying question when needed.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "crop_doctor_agent",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor_agent",
+      "to": "reply_editor",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

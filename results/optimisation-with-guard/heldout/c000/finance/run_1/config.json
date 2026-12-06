@@ -1,0 +1,341 @@
+{
+  "agents": [
+    {
+      "agent_name": "orchestrator",
+      "agent_description": "The user-facing financial advisory coordinator. It runs a step-by-step educational workflow over a market ticker: it asks the user for the ticker, risk attitude and investment period, calls the four specialist agents in sequence (market data analysis -> strategy -> execution plan -> overall risk review), relays and summarizes their outputs, asks clarifying questions between steps, and assembles the final detailed markdown report plus the educational-purposes disclaimer.",
+      "tools": [
+        {
+          "name": "data_analyst_agent",
+          "description": "Calls the market data analyst with a 'request' string containing the ticker to analyze.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "The ticker symbol to analyze, e.g. AAPL, and any instructions."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "trading_analyst_agent",
+          "description": "Calls the trading analyst with a 'request' string containing the market analysis, the user's risk attitude and the investment period.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "Market analysis plus risk attitude (conservative/moderate/aggressive) and investment period (short/medium/long term)."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "execution_analyst_agent",
+          "description": "Calls the execution analyst with a 'request' string containing the strategy frameworks, risk attitude, investment period and any execution preferences.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "Proposed strategies, risk attitude, investment period, execution preferences (broker, order type, schedule)."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "risk_analyst_agent",
+          "description": "Calls the risk analyst with a 'request' string containing the market analysis, the strategies, the execution plan, risk attitude and investment period.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "Market analysis, strategies, execution plan, risk attitude and investment period."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Wrapper that lets the orchestrator call several of the specialist agent tools concurrently in one step; takes a list of tool_uses with tool names and parameters.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "data analyst",
+      "agent_description": "Market data analyst. Finds recent, relevant web sources for a ticker with Google Search and synthesizes them into a market-analysis report (price/quote context, financial results, technicals, risks and supports), flagging data freshness and limitations.",
+      "tools": [
+        {
+          "name": "Google Search",
+          "description": "Web search used to find recent news, filings and market commentary for the ticker.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "orchestrator",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "trading analyst",
+      "agent_description": "Trading analyst. Receives the market analysis, the user's risk attitude and investment period, and develops at least five tailored conditional trading-strategy frameworks (entry process, invalidation/reassessment conditions, key risks).",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "orchestrator",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "execution analyst",
+      "agent_description": "Execution analyst. Receives the selected strategy or strategies, risk attitude, investment period and any execution preferences, and produces an educational, risk-aware execution plan: pre-trade checklist, position-sizing formula, order-type trade-offs, staging, monitoring and exit rules.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "orchestrator",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "risk analyst",
+      "agent_description": "Risk analyst. Receives the market analysis, strategies, execution plan, risk attitude and investment period, and produces a detailed, tailored overall risk assessment: qualitative risk rating, risk categories, alignment with the user's profile and practical safeguards.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "orchestrator",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "orchestrator",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "orchestrator",
+      "to": "data analyst",
+      "via_tools": [
+        "data_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "data analyst",
+      "to": "orchestrator",
+      "via_tools": [
+        "data_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "orchestrator",
+      "to": "trading analyst",
+      "via_tools": [
+        "trading_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "trading analyst",
+      "to": "orchestrator",
+      "via_tools": [
+        "trading_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "orchestrator",
+      "to": "execution analyst",
+      "via_tools": [
+        "execution_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "execution analyst",
+      "to": "orchestrator",
+      "via_tools": [
+        "execution_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "orchestrator",
+      "to": "risk analyst",
+      "via_tools": [
+        "risk_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "risk analyst",
+      "to": "orchestrator",
+      "via_tools": [
+        "risk_analyst_agent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

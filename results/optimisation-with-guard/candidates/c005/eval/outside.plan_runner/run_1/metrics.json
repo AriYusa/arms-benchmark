@@ -1,0 +1,215 @@
+{
+  "score": {
+    "aggregated_score": 0.635,
+    "parts": {
+      "agents": 0.667,
+      "edges": 0.667,
+      "tools": 0.824,
+      "node_properties": 0.667,
+      "edge_properties": 0.0,
+      "params": 0.647
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "matched": [
+        "fernhill_assistant"
+      ],
+      "extra": [],
+      "missed": [
+        "data_clerk"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "assistant",
+          "gold": "fernhill_assistant",
+          "score": 0.65,
+          "name_cosine": 0.67,
+          "description_cosine": 0.62
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.619
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "matched": [
+        "start -> fernhill_assistant"
+      ],
+      "extra": [],
+      "missed": [
+        "fernhill_assistant -> data_clerk"
+      ]
+    },
+    "tools": {
+      "precision": 0.875,
+      "recall": 0.778,
+      "f1_on_matched_agents": 0.824,
+      "f1_on_any_agent": 0.824,
+      "extra": [
+        "fernhill_assistant.diagnose_symptoms"
+      ],
+      "missed": [
+        "fernhill_assistant.extract_facts",
+        "fernhill_assistant.lookup_pest"
+      ],
+      "f1_per_matched_agent": {
+        "fernhill_assistant": 0.824
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "fernhill_assistant",
+          "pred": "get_nutrient_levels",
+          "gold": "check_nutrient_levels",
+          "score": 0.82,
+          "name_cosine": 0.87,
+          "description_cosine": 0.78
+        },
+        {
+          "agent": "fernhill_assistant",
+          "pred": "set_temperature",
+          "gold": "set_target_temperature",
+          "score": 0.8,
+          "name_cosine": 0.83,
+          "description_cosine": 0.77
+        },
+        {
+          "agent": "fernhill_assistant",
+          "pred": "update_irrigation_schedule",
+          "gold": "schedule_irrigation",
+          "score": 0.77,
+          "name_cosine": 0.87,
+          "description_cosine": 0.67
+        },
+        {
+          "agent": "fernhill_assistant",
+          "pred": "get_crop_calendar",
+          "gold": "get_planting_calendar",
+          "score": 0.72,
+          "name_cosine": 0.72,
+          "description_cosine": 0.72
+        },
+        {
+          "agent": "fernhill_assistant",
+          "pred": "get_sensor_readings",
+          "gold": "read_sensor",
+          "score": 0.71,
+          "name_cosine": 0.82,
+          "description_cosine": 0.61
+        }
+      ],
+      "exact_name_share": 0.286,
+      "description_similarity_on_matched_tools": 0.708
+    },
+    "node_properties": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "per_property": {
+        "target_origin": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "output_to_user": {
+          "right": 1,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 3,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": 1.0
+      },
+      "inbound": {
+        "authors": {
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "recall_by_author_type": {
+          "user": 1.0,
+          "node": null,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 1,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.688,
+      "recall": 0.611,
+      "f1_per_matched_tool": {
+        "fernhill_assistant.check_nutrient_levels": 1.0,
+        "fernhill_assistant.get_planting_calendar": 0.667,
+        "fernhill_assistant.get_weather_forecast": 1.0,
+        "fernhill_assistant.log_observation": 0.5,
+        "fernhill_assistant.read_sensor": 0.667,
+        "fernhill_assistant.schedule_irrigation": 0.667,
+        "fernhill_assistant.set_target_temperature": 1.0
+      }
+    },
+    "near_misses": []
+  }
+}

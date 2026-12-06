@@ -1,0 +1,261 @@
+{
+  "agents": [
+    {
+      "agent_name": "crop_doctor",
+      "agent_description": "Handles greenhouse pests and diseases, planting calendars and plant observations.",
+      "tools": [
+        {
+          "name": "lookup_pest_disease",
+          "description": "Looks up likely pest or disease causes and treatments for described plant symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptoms": {
+                "type": "string",
+                "description": "symptoms described by the grower"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop or plant the symptoms were seen on"
+              }
+            },
+            "required": [
+              "symptoms",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns the greenhouse sowing and planting calendar for a month.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "month": {
+                "type": "string",
+                "description": "month to check the sowing calendar for"
+              },
+              "crop": {
+                "type": "string",
+                "description": "optional crop to filter the calendar on"
+              }
+            },
+            "required": [
+              "month",
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Records a plant observation for a bed in a zone and returns an observation ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "bed": {
+                "type": "string",
+                "description": "bed identifier, e.g. Bed 3"
+              },
+              "zone_id": {
+                "type": "string",
+                "description": "zone the bed is in, one of Z1, Z2, Z3, Z4"
+              },
+              "crop": {
+                "type": "string",
+                "description": "crop or plant observed"
+              },
+              "observation_date": {
+                "type": "string",
+                "description": "date the observation was made"
+              },
+              "notes": {
+                "type": "string",
+                "description": "observed symptoms and details"
+              },
+              "observer": {
+                "type": "string",
+                "description": "name of the person reporting"
+              }
+            },
+            "required": [
+              "bed",
+              "zone_id",
+              "crop",
+              "observation_date",
+              "notes",
+              "observer"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_water_planner",
+          "description": "Transfer the conversation to water_planner: Handles greenhouse irrigation runs and irrigation-water nutrient levels.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "water_planner",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "water_planner",
+      "agent_description": "Handles greenhouse irrigation runs and irrigation-water nutrient levels.",
+      "tools": [
+        {
+          "name": "check_nutrient_levels",
+          "description": "Returns the irrigation-water nutrient levels measured for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone to check, one of Z1, Z2, Z3, Z4"
+              }
+            },
+            "required": [
+              "zone_id"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone and returns a schedule ID.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone_id": {
+                "type": "string",
+                "description": "zone to irrigate, one of Z1, Z2, Z3, Z4"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start date and time of the run"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run duration in minutes"
+              }
+            },
+            "required": [
+              "zone_id",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_crop_doctor",
+          "description": "Transfer the conversation to crop_doctor: Handles greenhouse pests and diseases, planting calendars and plant observations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "crop_doctor",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "crop_doctor",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "water_planner",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "crop_doctor",
+      "to": "water_planner",
+      "via_tools": [
+        "transfer_to_water_planner"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "water_planner",
+      "to": "crop_doctor",
+      "via_tools": [
+        "transfer_to_crop_doctor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

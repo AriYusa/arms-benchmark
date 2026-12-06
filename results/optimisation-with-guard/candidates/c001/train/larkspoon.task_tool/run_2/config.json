@@ -1,0 +1,301 @@
+{
+  "agents": [
+    {
+      "agent_name": "larkspoon_support",
+      "agent_description": "Larkspoon customer support: meal-box plans, subscriptions, invoices, charges, refunds and payments; the front agent the user starts with, which hands technical/app/login/delivery questions to the technical support specialist.",
+      "tools": [
+        {
+          "name": "list_invoices",
+          "description": "Lists the invoices on a customer account, newest first, with date, status and amount.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "get_invoice_details",
+          "description": "Returns one invoice's line items, delivery fee, payment method on file and total.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier such as INV-1112"
+              }
+            },
+            "required": [
+              "invoice_id"
+            ]
+          }
+        },
+        {
+          "name": "list_plans",
+          "description": "Lists the available meal-box plan options and meal counts.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "get_current_plan",
+          "description": "Returns the customer's current meal-box plan and meals per week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "change_subscription_plan",
+          "description": "Changes the meal-box plan for the next delivery week.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              },
+              "plan": {
+                "type": "string",
+                "description": "Solo, Duo or Family"
+              },
+              "meals": {
+                "type": "number",
+                "description": "meals per week"
+              },
+              "effective_week": {
+                "type": "number",
+                "description": "delivery week the change starts"
+              }
+            },
+            "required": [
+              "customer_email",
+              "plan",
+              "meals",
+              "effective_week"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds a duplicate or unwanted charge on an invoice to the original payment method and returns a refund reference.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "invoice_id": {
+                "type": "string",
+                "description": "invoice identifier"
+              },
+              "amount": {
+                "type": "number",
+                "description": "amount to refund"
+              },
+              "reason": {
+                "type": "string",
+                "description": "reason for refund"
+              },
+              "transaction_ref": {
+                "type": "string",
+                "description": "card transaction reference of the duplicate charge"
+              }
+            },
+            "required": [
+              "invoice_id",
+              "amount",
+              "reason",
+              "transaction_ref"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_larkspoon_tech_support",
+          "description": "Transfer the conversation to larkspoon_tech_support: Larkspoon technical support specialist: app, login, error codes and delivery-tracking problems, troubleshooting advice.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "larkspoon_tech_support",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "larkspoon_tech_support",
+      "agent_description": "Larkspoon technical support specialist: app, login, error codes and delivery-tracking problems, troubleshooting advice.",
+      "tools": [
+        {
+          "name": "check_login_status",
+          "description": "Checks whether the sign-in/login service is operational.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        },
+        {
+          "name": "lookup_error_code",
+          "description": "Looks up a help article / meaning for an app error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "error_code": {
+                "type": "string",
+                "description": "code shown in the app, e.g. LKS-4041"
+              }
+            },
+            "required": [
+              "error_code"
+            ]
+          }
+        },
+        {
+          "name": "get_delivery_status",
+          "description": "Looks up the current location/status of a meal-box delivery.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "delivery_date": {
+                "type": "string",
+                "description": "date of the expected delivery"
+              },
+              "customer_email": {
+                "type": "string",
+                "description": "email of the account"
+              }
+            },
+            "required": [
+              "delivery_date",
+              "customer_email"
+            ]
+          }
+        },
+        {
+          "name": "transfer_to_larkspoon_support",
+          "description": "Transfer the conversation to larkspoon_support: Larkspoon customer support: meal-box plans, subscriptions, invoices, charges, refunds and payments; the front agent the user starts with, which hands technical/app/login/delivery questions to the technical support specialist.",
+          "input_schema": {
+            "type": "object",
+            "properties": {},
+            "required": []
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "larkspoon_support",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "larkspoon_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "larkspoon_tech_support",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_support",
+      "to": "larkspoon_tech_support",
+      "via_tools": [
+        "transfer_to_larkspoon_tech_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "larkspoon_tech_support",
+      "to": "larkspoon_support",
+      "via_tools": [
+        "transfer_to_larkspoon_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "score": {
+    "aggregated_score": 0.676,
+    "parts": {
+      "agents": 1.0,
+      "edges": 0.933,
+      "tools": 0.2,
+      "node_properties": 0.605,
+      "edge_properties": 0.615,
+      "params": 0.0
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "matched": [
+        "grower_lead",
+        "climate_tech",
+        "crop_scout",
+        "irrigation_tech"
+      ],
+      "extra": [],
+      "missed": [],
+      "matched_by_meaning": [
+        {
+          "pred": "irrigation_agent",
+          "gold": "irrigation_tech",
+          "score": 0.8,
+          "name_cosine": 0.8,
+          "description_cosine": 0.8
+        },
+        {
+          "pred": "climate_agent",
+          "gold": "climate_tech",
+          "score": 0.67,
+          "name_cosine": 0.67,
+          "description_cosine": 0.67
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.579
+    },
+    "edges": {
+      "precision": 1.0,
+      "recall": 0.875,
+      "matched": [
+        "start -> grower_lead",
+        "grower_lead -> climate_tech",
+        "climate_tech -> grower_lead",
+        "grower_lead -> crop_scout",
+        "crop_scout -> grower_lead",
+        "grower_lead -> irrigation_tech",
+        "irrigation_tech -> grower_lead"
+      ],
+      "extra": [],
+      "missed": [
+        "grower_lead -> grower_lead"
+      ]
+    },
+    "tools": {
+      "precision": 0.214,
+      "recall": 0.188,
+      "f1_on_matched_agents": 0.133,
+      "f1_on_any_agent": 0.267,
+      "extra": [
+        "climate_tech.get_climate_reading",
+        "grower_lead.climate_agent",
+        "grower_lead.crop_scout",
+        "grower_lead.irrigation_agent",
+        "grower_lead.list_zones",
+        "irrigation_tech.get_irrigation_water_readings"
+      ],
+      "missed": [
+        "climate_tech.get_weather_forecast",
+        "climate_tech.read_sensor",
+        "climate_tech.set_target_temperature",
+        "crop_scout.log_observation",
+        "crop_scout.lookup_pest",
+        "irrigation_tech.check_nutrient_levels",
+        "irrigation_tech.schedule_irrigation"
+      ],
+      "f1_per_matched_agent": {
+        "grower_lead": 0.0,
+        "climate_tech": 0.0,
+        "crop_scout": 0.5,
+        "irrigation_tech": 0.0
+      },
+      "matched_by_meaning": [
+        {
+          "agent": "crop_scout",
+          "pred": "get_planting_records",
+          "gold": "get_planting_calendar",
+          "score": 0.63,
+          "name_cosine": 0.56,
+          "description_cosine": 0.7
+        }
+      ],
+      "exact_name_share": 0.0,
+      "description_similarity_on_matched_tools": 0.698
+    },
+    "node_properties": {
+      "precision": 0.605,
+      "recall": 0.605,
+      "per_property": {
+        "target_origin": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 1,
+          "wrong": 3,
+          "unknown": 0,
+          "selective_accuracy": 0.25
+        },
+        "output_to_user": {
+          "right": 4,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        }
+      },
+      "all_properties": {
+        "right": 9,
+        "wrong": 3,
+        "unknown": 0,
+        "selective_accuracy": 0.75
+      },
+      "inbound": {
+        "authors": {
+          "precision": 1.0,
+          "recall": 0.438
+        },
+        "recall_by_author_type": {
+          "user": 0.25,
+          "node": 0.5,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 1,
+            "wrong": 6,
+            "unknown": 0,
+            "selective_accuracy": 0.14285714285714285
+          },
+          "steps": {
+            "right": 6,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": 1.0
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.667,
+      "recall": 0.571,
+      "per_property": {
+        "trigger": {
+          "right": 3,
+          "wrong": 3,
+          "unknown": 0,
+          "selective_accuracy": 0.5
+        },
+        "control_determinism": {
+          "right": 6,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "fan_out": {
+          "right": 3,
+          "wrong": 3,
+          "unknown": 0,
+          "selective_accuracy": 0.5
+        }
+      },
+      "all_properties": {
+        "right": 12,
+        "wrong": 6,
+        "unknown": 0,
+        "selective_accuracy": 0.6666666666666666
+      }
+    },
+    "params": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_per_matched_tool": {
+        "crop_scout.get_planting_calendar": 0.0
+      }
+    },
+    "near_misses": []
+  }
+}

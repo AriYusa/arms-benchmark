@@ -1,0 +1,13 @@
+{
+  "quality": 0.059,
+  "agent_f1": 0.0,
+  "tool_f1": 0.29333333333333333,
+  "edge_f1": 0.0,
+  "accuracy": null,
+  "coverage": null,
+  "quality_runs": [
+    0.067,
+    0.067,
+    0.043
+  ]
+}

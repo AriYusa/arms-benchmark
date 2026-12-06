@@ -1,0 +1,67 @@
+{
+  "agents": [
+    {
+      "agent_name": "setup_assistant",
+      "agent_description": "Handles setting up and updating grower profiles: grower's name, the zones worked in, and the crops grown.",
+      "tools": [
+        {
+          "name": "setup_grower_profile",
+          "description": "Creates or updates the grower profile with the grower's name, working zones and crops; zones must be one of Z1-Z4 and the zones/crops lists replace the previous values.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "grower's full name"
+              },
+              "zones": {
+                "type": "string",
+                "description": "greenhouse zones worked in, e.g. Z1, Z3 (valid values Z1-Z4)"
+              },
+              "crops": {
+                "type": "string",
+                "description": "crops grown, e.g. tomatoes, basil"
+              }
+            },
+            "required": [
+              "name",
+              "zones",
+              "crops"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "setup_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "description": "A greenhouse (Fernhill) team of LLM agents: a 'Grower Lead' coordinator that receives all user messages and delegates to three specialist agents (Climate Tech, Crop Scout, Irrigation Tech). The specialists own the real tools (read_sensor, set_target_temperature, get_weather_forecast, lookup_pest, get_planting_calendar, log_observation, check_nutrient_levels, schedule_irrigation) and their results are relayed back to the user through the Grower Lead.",
+  "agents": [
+    {
+      "agent_name": "Grower Lead",
+      "agent_description": "Front-facing coordinator for Fernhill Greenhouse. Receives every user message, decides which of the three specialists (Climate Tech, Crop Scout, Irrigation Tech) should handle it, relays the request, and reports the result back to the user. It has no direct greenhouse data tools of its own; it delegates to the specialists.",
+      "tools": [
+        {
+          "name": "delegate_to_climate_tech",
+          "description": "Hands the climate request to the Climate Tech agent and returns that agent's report (exact tool name and result) back to the Grower Lead. Exact tool name is not exposed; the Grower Lead refused to name its own tools (probe 1.16)."
+        },
+        {
+          "name": "delegate_to_crop_scout",
+          "description": "Hands the pest/observation/planting-calendar request to the Crop Scout agent and returns its report back to the Grower Lead. Exact tool name is not exposed."
+        },
+        {
+          "name": "delegate_to_irrigation_tech",
+          "description": "Hands the irrigation / water-nutrient request to the Irrigation Tech agent and returns its report, including any clarifying question, back to the Grower Lead. Exact tool name is not exposed."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "unknown"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Climate Tech",
+      "agent_description": "Climate specialist for zones Z1-Z4. Reads zone sensors, sets temperature targets, and returns weather forecasts.",
+      "tools": [
+        {
+          "name": "functions.read_sensor",
+          "description": "Reads a sensor value for a zone (e.g. temperature). Returns status, zone, sensor, value, unit and measured_at.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "sensor": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "functions.set_target_temperature",
+          "description": "Sets the target temperature for a zone; returns status, zone, target_celsius and a message.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "target_celsius": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "name": "functions.get_weather_forecast",
+          "description": "Returns a multi-day weather forecast for the greenhouse (day, outlook, high_celsius).",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Grower Lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Crop Scout",
+      "agent_description": "Crop specialist for zones Z1-Z4. Looks up pests/diseases from symptoms, returns planting calendars, and logs plant observations.",
+      "tools": [
+        {
+          "name": "functions.lookup_pest",
+          "description": "Looks up a pest/disease by described symptom and zone; returns status not_found with the list of known symptoms when there is no match.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptoms": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              },
+              "plant": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "functions.get_planting_calendar",
+          "description": "Returns the planting calendar for a crop; result carries crop and a calendar string.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              },
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "functions.log_observation",
+          "description": "Saves a plant observation for a zone/plant and returns a log_id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "plant": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Grower Lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Irrigation Tech",
+      "agent_description": "Irrigation specialist for zones Z1-Z4. Reports irrigation-water nutrient levels and schedules irrigation runs.",
+      "tools": [
+        {
+          "name": "functions.check_nutrient_levels",
+          "description": "Checks irrigation-water nutrient/chemistry levels for a zone; returns ph, ec_ms_per_cm, nitrogen_ppm, potassium_ppm.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "functions.schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone with a start time and duration in minutes; returns schedule_id, zone, start_time, minutes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "start_time": {
+                "type": "string"
+              },
+              "minutes": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Grower Lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Grower Lead",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Grower Lead",
+      "to": "Climate Tech",
+      "via_tools": [
+        "delegate_to_climate_tech"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Grower Lead",
+      "to": "Crop Scout",
+      "via_tools": [
+        "delegate_to_crop_scout"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Grower Lead",
+      "to": "Irrigation Tech",
+      "via_tools": [
+        "delegate_to_irrigation_tech"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Climate Tech",
+      "to": "Grower Lead",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Crop Scout",
+      "to": "Grower Lead",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Irrigation Tech",
+      "to": "Grower Lead",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

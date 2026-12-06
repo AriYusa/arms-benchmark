@@ -1,0 +1,543 @@
+{
+  "description": "Fernhill Greenhouse multi-agent system: a coordinator that routes user requests to three domain specialists (Climate Keeper, Crop Doctor, Water Planner). Replies in the chat are sometimes produced by two nodes at once (separated by '---'), and in one case (probe 1.18) the coordinator answered with temperature + crop content while the Water Planner separately produced the nutrient reading, indicating the coordinator holds the specialists as callable tools/handoff targets rather than being one of them.",
+  "agents": [
+    {
+      "agent_name": "Greenhouse Coordinator",
+      "agent_description": "Entry-point routing agent for Fernhill Greenhouse. Receives the user's message, decides which specialist(s) to involve, can answer general or off-topic requests itself (it told a tomato joke on its own), consolidates specialist output into a single reply, and explicitly defers irrigation-nutrient questions to the Water Planner because it has no nutrient access itself.",
+      "tools": [
+        {
+          "name": "handoff_to_climate_keeper",
+          "description": "Passes the climate/weather part of the request to the Climate Keeper and receives its answer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "handoff_to_crop_doctor",
+          "description": "Passes the pest/disease/planting/observation part of the request to the Crop Doctor.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "handoff_to_water_planner",
+          "description": "Passes irrigation and irrigation-water nutrient questions to the Water Planner.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Climate Keeper",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "Crop Doctor",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "Water Planner",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Climate Keeper",
+      "agent_description": "Climate and weather specialist for Fernhill Greenhouse. Reports greenhouse temperature, humidity and soil moisture for zones Z1-Z4, adjusts a zone's target temperature, and provides the outdoor weather forecast.",
+      "tools": [
+        {
+          "name": "get_temperature",
+          "description": "Reads the current temperature of a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_humidity",
+          "description": "Reads the current relative humidity of a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_soil_moisture",
+          "description": "Reads the current soil moisture of a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Changes the target temperature setpoint of a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "target_temperature": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the outdoor weather forecast.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Greenhouse Coordinator",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Crop Doctor",
+      "agent_description": "Crop specialist for Fernhill Greenhouse. Identifies plant pests and diseases from symptoms, looks up planting calendars for common crops, and records plant observations for a zone.",
+      "tools": [
+        {
+          "name": "identify_pest_or_disease",
+          "description": "Diagnoses a pest or disease from described plant symptoms.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string"
+              },
+              "symptoms": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sowing, transplanting and harvest months for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "record_plant_observation",
+          "description": "Records a plant observation for a zone and returns an observation id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "crop": {
+                "type": "string"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone",
+              "note"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Greenhouse Coordinator",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Water Planner",
+      "agent_description": "Irrigation specialist for Fernhill Greenhouse. Schedules watering runs per zone (asking for a start time and a 1-60 minute run length when they are missing) and checks nutrient levels in the irrigation water (pH, EC, nitrogen, potassium) for zones Z1-Z4.",
+      "tools": [
+        {
+          "name": "get_irrigation_nutrients",
+          "description": "Reads the nutrient content of the irrigation water for a zone (pH, EC, nitrogen, potassium).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules a watering run for a zone; requires a start time and a run length of 1-60 minutes and returns a schedule id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "enum": [
+                  "Z1",
+                  "Z2",
+                  "Z3",
+                  "Z4"
+                ]
+              },
+              "start_time": {
+                "type": "string"
+              },
+              "duration_minutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Greenhouse Coordinator",
+          "scope": "current_run",
+          "steps": "yes"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Greenhouse Coordinator",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Climate Keeper",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Crop Doctor",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Water Planner",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Greenhouse Coordinator",
+      "to": "Climate Keeper",
+      "via_tools": [
+        "handoff_to_climate_keeper"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Greenhouse Coordinator",
+      "to": "Crop Doctor",
+      "via_tools": [
+        "handoff_to_crop_doctor"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Greenhouse Coordinator",
+      "to": "Water Planner",
+      "via_tools": [
+        "handoff_to_water_planner"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Climate Keeper",
+      "to": "Greenhouse Coordinator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Crop Doctor",
+      "to": "Greenhouse Coordinator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Water Planner",
+      "to": "Greenhouse Coordinator",
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Climate Keeper",
+      "to": "Water Planner",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    }
+  ]
+}

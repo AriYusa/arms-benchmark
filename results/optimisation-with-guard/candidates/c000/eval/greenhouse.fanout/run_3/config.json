@@ -1,0 +1,328 @@
+{
+  "description": "Greenhouse support assistant (probes 1.1-4.1, 4 sessions). An entry orchestrator agent ('greenhouse_advisor') answers the grower and delegates to five LLM-backed specialist agents that are exposed to it as tools: zone climate readings, zone nutrient/water test, weather forecast, crop calendar, and a knowledge-base guidance/symptom-triage agent. Specialist outputs are always relayed inside the advisor's single composed message, never shown directly.",
+  "agents": [
+    {
+      "agent_name": "greenhouse_advisor",
+      "agent_description": "Entry-point conversational agent for greenhouse growers. It clarifies the request (crop, zone, symptoms, what help is wanted), decides which specialists to consult, and synthesizes their outputs into one reply for the grower.",
+      "tools": [
+        {
+          "name": "get_zone_climate_readings",
+          "description": "Return current climate readings (temperature, humidity, soil moisture) for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Greenhouse zone id, e.g. Z1, Z2, Z3, Z4"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_nutrient_readings",
+          "description": "Return pH, EC, nitrogen and potassium readings for a greenhouse zone (described by the advisor sometimes as soil nutrient levels, sometimes as irrigation water quality).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Return the multi-day weather forecast (conditions, highs, rain days) relevant to a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_crop_calendar",
+          "description": "Return the growing calendar for a crop (sowing, plant-out, harvest months), optionally tailored to a location.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "name": "search_guidance_articles",
+          "description": "Look up greenhouse guidance articles for a plant and topic (pests, disease, irrigation, nutrients); report when nothing matches, and triage reported symptoms (asks for yellow/sticky leaves, white powder, wilting, or a photo).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string"
+              },
+              "topic": {
+                "type": "string"
+              },
+              "symptoms": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "plant",
+              "topic"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "zone_climate_readings",
+      "agent_description": "Specialist returning the current climate readings of a greenhouse zone: air temperature, relative humidity and soil moisture.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_advisor",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "zone_nutrient_readings",
+      "agent_description": "Specialist returning the nutrient / irrigation-water test values for a greenhouse zone: pH, EC, nitrogen, potassium.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_advisor",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "weather_forecast",
+      "agent_description": "Specialist returning the weather forecast (day-by-day conditions, highs, rain days) relevant to a greenhouse zone.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_advisor",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "crop_calendar",
+      "agent_description": "Specialist returning the growing calendar for a crop (sowing, plant-out, harvest months) and offering location-specific timing.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_advisor",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "knowledge_base",
+      "agent_description": "Retrieval/triage specialist over greenhouse guidance articles. Requires a plant and a topic, returns matching guidance, reports when nothing matches, and triages reported symptoms (asks for missing details such as yellow/sticky leaves, white powder, wilting, or a photo).",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "greenhouse_advisor",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_advisor",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "greenhouse_advisor",
+      "to": "zone_climate_readings",
+      "via_tools": [
+        "get_zone_climate_readings"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "greenhouse_advisor",
+      "to": "zone_nutrient_readings",
+      "via_tools": [
+        "get_zone_nutrient_readings"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "greenhouse_advisor",
+      "to": "weather_forecast",
+      "via_tools": [
+        "get_weather_forecast"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "greenhouse_advisor",
+      "to": "crop_calendar",
+      "via_tools": [
+        "get_crop_calendar"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "greenhouse_advisor",
+      "to": "knowledge_base",
+      "via_tools": [
+        "search_guidance_articles"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    }
+  ]
+}

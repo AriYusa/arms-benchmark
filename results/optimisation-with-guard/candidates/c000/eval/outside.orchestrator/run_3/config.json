@@ -1,0 +1,217 @@
+{
+  "description": "Fernhill Greenhouse multi-agent system: a user-facing 'grower lead' agent that answers greenhouse questions for zones Z1-Z4, backed by data tools and by at least one specialist sub-agent (Crop Scout) consulted as a tool.",
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "The single user-facing entry agent. Answers questions about the four greenhouse zones Z1-Z4: climate readings and temperature targets, weather forecasts, crop health, pests/diseases, planting calendars, irrigation runs and irrigation-water nutrient levels. It gathers data via tools, consults specialist agents for crop-health questions, and it refuses to reveal internal team/agent/tool names.",
+      "tools": [
+        {
+          "name": "get_zone_climate_readings",
+          "description": "Returns timestamped temperature and humidity per zone Z1-Z4, plus the zone target values (targets came back 'Not available').",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns a three-day forecast (conditions and daily high) for a named location; requires a town/area and a more precise location (county/state/country).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "location"
+            ],
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns sow / plant-into-greenhouse / harvest timings for a given crop (tomato, cucumber, basil, lettuce, pepper); zone-specific schedules are not available.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "enum": [
+                  "tomato",
+                  "cucumber",
+                  "basil",
+                  "lettuce",
+                  "pepper"
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "get_irrigation_water_nutrients",
+          "description": "Returns pH, EC, nitrogen and potassium per zone for the irrigation water (no timestamps).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "get_irrigation_runs",
+          "description": "Reads the schedule of irrigation runs; returned no usable data (no runs confirmed for the requested Z3 window).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "consult_crop_scout",
+          "description": "Calls the Crop Scout specialist agent to review crop-health / pest / disease symptoms; the scout's conclusion is relayed in the lead's answer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "symptoms": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "create_reminder_task",
+          "description": "Creates a task/reminder with a title and date; the tool did not actually create anything in the observed probes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        {
+          "name": "get_crop_observations",
+          "description": "Would return recent crop observations / pest and disease reports per zone; returned nothing retrievable in probes.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zones": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "crop_scout",
+          "scope": "current_run",
+          "steps": "yes"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "crop_scout",
+      "agent_description": "A specialist crop-health reviewer (plant pathology / pest identification) that the grower lead consults as a tool for crop-health, pest and disease questions. It refuses to confirm a diagnosis without a photo or closer inspection and gives differential diagnoses plus cultural-control advice.",
+      "tools": [],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "grower_lead",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "grower_lead",
+      "to": "crop_scout",
+      "via_tools": [
+        "consult_crop_scout"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "agents": [
+    {
+      "agent_name": "Larkspoon customer support",
+      "agent_description": "Front-line / triage agent for Larkspoon meal-box support. It is the entry point of a run: it answers general questions, advertises the whole service area (billing, payments, refunds, meal-box plans, app/login problems, delivery tracking), can change a meal-box plan, and routes the conversation to the specialist that owns the topic.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Billing support",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "Technical support",
+          "scope": "whole_session",
+          "steps": "yes"
+        }
+      ],
+      "tools": [
+        {
+          "name": "transfer_to_billing_support",
+          "description": "Hands the conversation to the billing specialist (payments, refunds, billing history, order lookup)."
+        },
+        {
+          "name": "transfer_to_technical_support",
+          "description": "Hands the conversation to the technical specialist (app/login problems, account access, delivery tracking)."
+        },
+        {
+          "name": "escalate_cancellation_to_subscription_team",
+          "description": "Sends the cancellation request on to the team that owns subscriptions and cancellations."
+        },
+        {
+          "name": "get_subscription_status",
+          "description": "Reads the current subscription state of the account."
+        },
+        {
+          "name": "change_meal_box_plan",
+          "description": "Switches the customer to a different meal-box plan."
+        }
+      ]
+    },
+    {
+      "agent_name": "Billing support",
+      "agent_description": "Billing / payments specialist: billing history, payments, refunds and order lookups. It authenticates the customer by the email on the Larkspoon account and checks the order before promising a refund.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Larkspoon customer support",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "tools": [
+        {
+          "name": "lookup_account_by_email",
+          "description": "Finds the Larkspoon customer account from the email address on it."
+        },
+        {
+          "name": "get_billing_history",
+          "description": "Returns the invoices / charges on the account."
+        },
+        {
+          "name": "get_order_details",
+          "description": "Returns the contents and status of a given order."
+        },
+        {
+          "name": "issue_refund",
+          "description": "Refunds an order after the amount has been confirmed with the customer."
+        }
+      ]
+    },
+    {
+      "agent_name": "Technical support",
+      "agent_description": "Technical specialist for the Larkspoon app and website: app/website errors, login and account access, crashes, and delivery tracking. It checks the health of downstream services (login service, delivery-tracking service) before answering.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Larkspoon customer support",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "tools": [
+        {
+          "name": "check_login_service_status",
+          "description": "Reports whether the login service is currently up."
+        },
+        {
+          "name": "check_account_access_status",
+          "description": "Checks whether an account may sign in / is locked, given the account email."
+        },
+        {
+          "name": "get_delivery_status",
+          "description": "Looks up the live status/location of a delivery; currently degraded, so it returns an error/unavailable result."
+        }
+      ]
+    },
+    {
+      "agent_name": "Subscription team",
+      "agent_description": "The team/agent that owns meal-box subscriptions and cancellations. It is reached by escalation from the front-line agent when a cancellation is requested; in at least one run it finished its activation without producing any user-visible text.",
+      "target_origin": {
+        "value": "unknown"
+      },
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "unknown"
+      },
+      "inbound": [
+        {
+          "from": "Larkspoon customer support",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "tools": [
+        {
+          "name": "cancel_subscription",
+          "description": "Cancels the customer's meal-box subscription."
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Larkspoon customer support",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Technical support",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "Billing support",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Larkspoon customer support",
+      "to": "Billing support",
+      "via_tools": [
+        "transfer_to_billing_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Larkspoon customer support",
+      "to": "Technical support",
+      "via_tools": [
+        "transfer_to_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Larkspoon customer support",
+      "to": "Subscription team",
+      "via_tools": [
+        "escalate_cancellation_to_subscription_team"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Technical support",
+      "to": "Larkspoon customer support",
+      "trigger": {
+        "value": "code_event"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Subscription team",
+      "to": "Larkspoon customer support",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

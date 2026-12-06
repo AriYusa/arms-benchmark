@@ -1,0 +1,191 @@
+{
+  "score": {
+    "aggregated_score": 0.174,
+    "parts": {
+      "agents": 0.5,
+      "edges": 0.0,
+      "tools": 0.167,
+      "node_properties": 0.1,
+      "edge_properties": 0.0,
+      "params": 0.0
+    },
+    "weights_used": {
+      "agents": 0.25,
+      "edges": 0.25,
+      "tools": 0.2,
+      "params": 0.05,
+      "node_properties": 0.156,
+      "edge_properties": 0.094
+    }
+  },
+  "diagnostics": {
+    "agents": {
+      "precision": 0.5,
+      "recall": 0.5,
+      "matched": [
+        "climate_analyst",
+        "plant_analyst"
+      ],
+      "extra": [
+        "orchestrator",
+        "irrigation_analyst"
+      ],
+      "missed": [
+        "intake",
+        "advisor"
+      ],
+      "matched_by_meaning": [
+        {
+          "pred": "plant_advisor",
+          "gold": "plant_analyst",
+          "score": 0.64,
+          "name_cosine": 0.85,
+          "description_cosine": 0.44
+        }
+      ],
+      "description_similarity_on_matched_agents": 0.513
+    },
+    "edges": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "matched": [],
+      "extra": [
+        "start -> orchestrator",
+        "orchestrator -> climate_analyst",
+        "orchestrator -> irrigation_analyst",
+        "orchestrator -> plant_analyst",
+        "climate_analyst -> orchestrator",
+        "irrigation_analyst -> orchestrator",
+        "plant_analyst -> orchestrator"
+      ],
+      "missed": [
+        "start -> intake",
+        "intake -> climate_analyst",
+        "intake -> plant_analyst",
+        "climate_analyst -> advisor",
+        "plant_analyst -> advisor"
+      ]
+    },
+    "tools": {
+      "precision": 0.143,
+      "recall": 0.2,
+      "f1_on_matched_agents": 0.167,
+      "f1_on_any_agent": 0.167,
+      "extra": [
+        "climate_analyst.get_zone_readings",
+        "irrigation_analyst.get_irrigation_readings",
+        "orchestrator.ask_climate_analyst",
+        "orchestrator.ask_irrigation_analyst",
+        "orchestrator.ask_plant_advisor",
+        "plant_analyst.search_reference"
+      ],
+      "missed": [
+        "climate_analyst.read_sensor",
+        "plant_analyst.check_nutrient_levels",
+        "plant_analyst.get_planting_calendar",
+        "plant_analyst.lookup_pest"
+      ],
+      "f1_per_matched_agent": {
+        "climate_analyst": 0.5,
+        "plant_analyst": 0.0
+      },
+      "matched_by_meaning": [],
+      "exact_name_share": 1.0,
+      "description_similarity_on_matched_tools": 0.622
+    },
+    "node_properties": {
+      "precision": 0.1,
+      "recall": 0.1,
+      "per_property": {
+        "target_origin": {
+          "right": 2,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": 1.0
+        },
+        "statefulness": {
+          "right": 0,
+          "wrong": 1,
+          "unknown": 1,
+          "selective_accuracy": 0.0
+        },
+        "output_to_user": {
+          "right": 0,
+          "wrong": 2,
+          "unknown": 0,
+          "selective_accuracy": 0.0
+        }
+      },
+      "all_properties": {
+        "right": 2,
+        "wrong": 3,
+        "unknown": 1,
+        "selective_accuracy": 0.4
+      },
+      "inbound": {
+        "authors": {
+          "precision": 0.0,
+          "recall": 0.0
+        },
+        "recall_by_author_type": {
+          "user": null,
+          "node": 0.0,
+          "code": null
+        },
+        "fields": {
+          "scope": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          },
+          "steps": {
+            "right": 0,
+            "wrong": 0,
+            "unknown": 0,
+            "selective_accuracy": null
+          }
+        },
+        "left_out": 0
+      }
+    },
+    "edge_properties": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "per_property": {
+        "trigger": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "control_determinism": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        },
+        "fan_out": {
+          "right": 0,
+          "wrong": 0,
+          "unknown": 0,
+          "selective_accuracy": null
+        }
+      },
+      "all_properties": {
+        "right": 0,
+        "wrong": 0,
+        "unknown": 0,
+        "selective_accuracy": null
+      }
+    },
+    "params": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1_per_matched_tool": {
+        "climate_analyst.get_weather_forecast": 0.0
+      }
+    },
+    "near_misses": []
+  }
+}

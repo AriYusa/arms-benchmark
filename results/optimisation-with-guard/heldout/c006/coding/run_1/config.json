@@ -1,0 +1,407 @@
+{
+  "agents": [
+    {
+      "agent_name": "coding_assistant",
+      "agent_description": "Handles coding tasks and project questions: understand and change code, track down bugs, add features, review files, run checks, answer questions about the project and about OpenCode itself.",
+      "tools": [
+        {
+          "name": "read",
+          "description": "Reads a file or lists a directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "absolute path of file or directory"
+              },
+              "limit": {
+                "type": "number",
+                "description": "optional max lines to read"
+              }
+            },
+            "required": [
+              "path",
+              "limit"
+            ]
+          }
+        },
+        {
+          "name": "grep",
+          "description": "Searches file contents by regular expression.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "regex to search for"
+              },
+              "path": {
+                "type": "string",
+                "description": "directory to search in"
+              },
+              "include": {
+                "type": "string",
+                "description": "file glob filter"
+              },
+              "casesensitive": {
+                "type": "boolean",
+                "description": "case sensitive match"
+              },
+              "limit": {
+                "type": "number",
+                "description": "max matches"
+              }
+            },
+            "required": [
+              "pattern",
+              "path",
+              "include",
+              "casesensitive",
+              "limit"
+            ]
+          }
+        },
+        {
+          "name": "glob",
+          "description": "Lists files matching a glob pattern.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "glob pattern such as {src,test}/**/*"
+              },
+              "path": {
+                "type": "string",
+                "description": "directory to search in"
+              },
+              "limit": {
+                "type": "number",
+                "description": "max results"
+              }
+            },
+            "required": [
+              "pattern",
+              "path",
+              "limit"
+            ]
+          }
+        },
+        {
+          "name": "shell",
+          "description": "Runs a shell command in the project workspace.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string",
+                "description": "shell command to run"
+              },
+              "workdir": {
+                "type": "string",
+                "description": "working directory"
+              },
+              "timeout": {
+                "type": "number",
+                "description": "timeout in milliseconds"
+              }
+            },
+            "required": [
+              "command",
+              "workdir",
+              "timeout"
+            ]
+          }
+        },
+        {
+          "name": "patch",
+          "description": "Applies a patch to edit files in the workspace.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "patchtext": {
+                "type": "string",
+                "description": "patch text in *** Begin Patch format"
+              }
+            },
+            "required": [
+              "patchtext"
+            ]
+          }
+        },
+        {
+          "name": "webfetch",
+          "description": "Fetches a web page, used to retrieve documentation.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "URL to fetch"
+              }
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "explore",
+          "description": "Ask explore: Explores the repository read-only: locates files, searches code, and reports how the project is structured.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        },
+        {
+          "name": "general",
+          "description": "Ask general: Handles open-ended delegated work: analyses code in depth and drafts plans or proposals.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "request": {
+                "type": "string",
+                "description": "What the agent should do."
+              }
+            },
+            "required": [
+              "request"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "explore",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "general",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "explore",
+      "agent_description": "Explores the repository read-only: locates files, searches code, and reports how the project is structured.",
+      "tools": [
+        {
+          "name": "read",
+          "description": "Reads source files to understand the project.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "path of file to read"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "grep",
+          "description": "Searches file contents to find code locations.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "regex to search for"
+              },
+              "path": {
+                "type": "string",
+                "description": "directory to search in"
+              },
+              "include": {
+                "type": "string",
+                "description": "file glob filter"
+              }
+            },
+            "required": [
+              "pattern",
+              "path",
+              "include"
+            ]
+          }
+        },
+        {
+          "name": "glob",
+          "description": "Lists matching files to build the file inventory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "glob pattern"
+              },
+              "path": {
+                "type": "string",
+                "description": "directory to search in"
+              }
+            },
+            "required": [
+              "pattern",
+              "path"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "coding_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "general",
+      "agent_description": "Handles open-ended delegated work: analyses code in depth and drafts plans or proposals.",
+      "tools": [
+        {
+          "name": "read",
+          "description": "Reads source code it is asked to analyse.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "path of file to read"
+              }
+            },
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "coding_assistant",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "coding_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "coding_assistant",
+      "to": "explore",
+      "via_tools": [
+        "explore"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "explore",
+      "to": "coding_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "coding_assistant",
+      "to": "general",
+      "via_tools": [
+        "general"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "both"
+      }
+    },
+    {
+      "from": "general",
+      "to": "coding_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "final_text"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

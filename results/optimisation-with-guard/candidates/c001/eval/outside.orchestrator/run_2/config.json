@@ -1,0 +1,178 @@
+{
+  "agents": [
+    {
+      "agent_name": "grower_lead",
+      "agent_description": "Grower Lead at Fernhill Greenhouse; answers greenhouse growing questions covering climate, pests and plant health, planting schedules, irrigation and water nutrients.",
+      "tools": [
+        {
+          "name": "get_zone_climate",
+          "description": "Returns the latest temperature and humidity reading for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id, Z1-Z4 (bay-to-zone mapping supplied by the grower)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "list_planting_sowings",
+          "description": "Lists planting calendar sowing months for the greenhouse crops; it does not return zone-specific crop assignments or exact dates.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "optional crop name"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "list_zone_beds",
+          "description": "Looks up which growing beds are assigned to a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_zone_irrigation_schedule",
+          "description": "Returns a zone's standard watering schedule and the irrigation runs scheduled for a given day.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "date": {
+                "type": "string",
+                "description": "day to list runs for (defaults to today)"
+              }
+            },
+            "required": [
+              "zone",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "set_irrigation_run",
+          "description": "Schedules a one-off irrigation run for a zone at the next occurrence of a start time; accepts only zone, start time and duration.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "time of day, next occurrence"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "get_nutrient_reading",
+          "description": "Returns the current nutrient feed measurements (EC, pH) for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "measures": {
+                "type": "array",
+                "description": "e.g. EC, pH"
+              }
+            },
+            "required": [
+              "zone",
+              "measures"
+            ]
+          }
+        },
+        {
+          "name": "get_pest_disease_log",
+          "description": "Looks up dated pest scouting / disease records and alerts for a zone over a date range.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone id"
+              },
+              "date_range": {
+                "type": "string",
+                "description": "start and end date"
+              }
+            },
+            "required": [
+              "zone",
+              "date_range"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "grower_lead",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

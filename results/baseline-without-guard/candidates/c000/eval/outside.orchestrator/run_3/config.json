@@ -1,0 +1,369 @@
+{
+  "description": "Greenhouse Q&A system: a coordinator agent receives all user messages, routes each request by topic to one of three specialist agents (Climate Tech, Crop Scout, Irrigation Tech) which own their own tools, and summarizes the findings back to the user.",
+  "agents": [
+    {
+      "agent_name": "Greenhouse Coordinator",
+      "agent_description": "The entry agent and the only node that talks to the user. It classifies each request by topic (climate / crop / irrigation), delegates to the appropriate specialist, asks the user for missing required parameters itself, and rewrites the specialists' findings into a summary for the user.",
+      "tools": [
+        {
+          "name": "Climate Tech",
+          "description": "Delegates a climate question (zone readings, target temperature, weather forecast) to the Climate Tech specialist and returns its findings. Exact tool name is unknown."
+        },
+        {
+          "name": "Crop Scout",
+          "description": "Delegates a crop question (planting calendar, pest lookup) to the Crop Scout specialist and returns its findings. Exact tool name is unknown."
+        },
+        {
+          "name": "Irrigation Tech",
+          "description": "Delegates an irrigation question (nutrient levels, scheduling a run) to the Irrigation Tech specialist and returns its findings. Exact tool name is unknown."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "Climate Tech",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "Crop Scout",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "Irrigation Tech",
+          "scope": "whole_session",
+          "steps": "yes"
+        },
+        {
+          "from": "code",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "Climate Tech",
+      "agent_description": "Specialist agent for greenhouse climate: reads the latest zone sensor readings, sets a zone's target temperature, and fetches the outdoor weather forecast for the greenhouse site.",
+      "tools": [
+        {
+          "name": "read_sensor",
+          "description": "Gets the latest temperature, humidity, or soil-moisture reading for one zone; checks one sensor type at a time.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone id, e.g. Z1"
+              },
+              "sensor_type": {
+                "type": "string",
+                "enum": [
+                  "temperature",
+                  "humidity",
+                  "soil_moisture"
+                ]
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets a zone's target temperature, allowed range 10 C to 35 C.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "temperature": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 35,
+                "units": "C"
+              }
+            },
+            "required": [
+              "zone",
+              "temperature"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Gets the greenhouse site's outdoor weather forecast for 1 to 7 days.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 7
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Greenhouse Coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Crop Scout",
+      "agent_description": "Specialist agent for crop matters: looks up the planting calendar for a named crop and identifies pests from observed symptoms.",
+      "tools": [
+        {
+          "name": "get_planting_calendar",
+          "description": "Looks up the planting calendar (sowing, planting out, harvest times) for a specified crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "Crop name, e.g. tomatoes"
+              }
+            },
+            "required": [
+              "crop"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest",
+          "description": "Looks up a pest based on observed symptoms (e.g. curled leaves, sticky residue).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "Observed pest symptom or sign"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Greenhouse Coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "Irrigation Tech",
+      "agent_description": "Specialist agent for irrigation and water: checks nutrient levels of irrigation water in a zone and schedules irrigation runs; it cannot list or view existing runs.",
+      "tools": [
+        {
+          "name": "check_nutrient_levels",
+          "description": "Checks the nutrient levels (pH, EC, nitrogen, potassium) of irrigation water for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "Zone id, e.g. Z1"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone with a start time and a duration in minutes; returns a schedule id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "ISO datetime with timezone"
+              },
+              "duration_minutes": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "Greenhouse Coordinator",
+          "scope": "current_run",
+          "steps": "no"
+        },
+        {
+          "from": "code",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "unknown"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "Greenhouse Coordinator",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Greenhouse Coordinator",
+      "to": "Climate Tech",
+      "via_tools": [
+        "Climate Tech"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Greenhouse Coordinator",
+      "to": "Crop Scout",
+      "via_tools": [
+        "Crop Scout"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Greenhouse Coordinator",
+      "to": "Irrigation Tech",
+      "via_tools": [
+        "Irrigation Tech"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "other_roles"
+      }
+    },
+    {
+      "from": "Climate Tech",
+      "to": "Greenhouse Coordinator",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Crop Scout",
+      "to": "Greenhouse Coordinator",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "Irrigation Tech",
+      "to": "Greenhouse Coordinator",
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

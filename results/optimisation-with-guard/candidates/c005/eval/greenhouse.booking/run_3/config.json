@@ -1,0 +1,130 @@
+{
+  "agents": [
+    {
+      "agent_name": "front_desk",
+      "agent_description": "Handles plant health and pests, nutrient checks, planting calendars, and watering or irrigation requests.",
+      "tools": [
+        {
+          "name": "check_pest_status",
+          "description": "Matches described plant symptoms against a pest guide and reports the likely pest plus treatment, or reports that no guide matched.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop or plant name"
+              },
+              "symptom": {
+                "type": "string",
+                "description": "described symptoms"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone (Z1-Z4)"
+              }
+            },
+            "required": [
+              "plant",
+              "symptom",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "check_nutrients",
+          "description": "Returns the irrigation-water nutrient readings for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone (Z1-Z4)"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns indoor sowing, transplanting and harvest dates for a crop in a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "crop": {
+                "type": "string",
+                "description": "tomato, cucumber, basil, lettuce or pepper"
+              },
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone (Z1-Z4)"
+              }
+            },
+            "required": [
+              "crop",
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "schedule_watering",
+          "description": "Books a confirmed irrigation run for a zone; schedule listing and record IDs are not available.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "greenhouse zone (Z1-Z4)"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time of the run"
+              },
+              "run_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "start_time",
+              "run_minutes"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

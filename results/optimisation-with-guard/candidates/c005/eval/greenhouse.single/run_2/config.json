@@ -1,0 +1,209 @@
+{
+  "agents": [
+    {
+      "agent_name": "greenhouse_assistant",
+      "agent_description": "Handles greenhouse readings, target temperatures, irrigation scheduling, pest or disease symptom lookups, plant observations, planting calendars, water nutrients and weather forecasts.",
+      "tools": [
+        {
+          "name": "get_zone_reading",
+          "description": "Reads temperature, humidity and soil moisture for a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name, e.g. Zone 3"
+              },
+              "measurement": {
+                "type": "string",
+                "description": "temperature, humidity or soil moisture"
+              }
+            },
+            "required": [
+              "zone",
+              "measurement"
+            ]
+          }
+        },
+        {
+          "name": "set_target_temperature",
+          "description": "Sets the target temperature of a greenhouse zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name, e.g. Zone 1"
+              },
+              "target_temperature_celsius": {
+                "type": "number",
+                "description": "desired target in Celsius"
+              }
+            },
+            "required": [
+              "zone",
+              "target_temperature_celsius"
+            ]
+          }
+        },
+        {
+          "name": "schedule_irrigation",
+          "description": "Schedules an irrigation run for a zone and returns a schedule id.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name, e.g. Zone 2"
+              },
+              "day": {
+                "type": "string",
+                "description": "day of the run, e.g. tomorrow"
+              },
+              "start_time": {
+                "type": "string",
+                "description": "start time, e.g. 06:00"
+              },
+              "duration_minutes": {
+                "type": "number",
+                "description": "run length in minutes"
+              }
+            },
+            "required": [
+              "zone",
+              "day",
+              "start_time",
+              "duration_minutes"
+            ]
+          }
+        },
+        {
+          "name": "lookup_pest_symptom",
+          "description": "Looks up known pest or disease symptoms and their likely cause and treatment.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "symptom": {
+                "type": "string",
+                "description": "symptom such as yellow leaves, sticky leaves, white powder, wilting"
+              }
+            },
+            "required": [
+              "symptom"
+            ]
+          }
+        },
+        {
+          "name": "log_plant_observation",
+          "description": "Records a plant observation for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name, e.g. Zone 2"
+              },
+              "plant": {
+                "type": "string",
+                "description": "plant name, e.g. basil"
+              },
+              "note": {
+                "type": "string",
+                "description": "observed issue, e.g. leaf edges are curling"
+              },
+              "date": {
+                "type": "string",
+                "description": "when the issue was first noticed, e.g. yesterday"
+              }
+            },
+            "required": [
+              "zone",
+              "plant",
+              "note",
+              "date"
+            ]
+          }
+        },
+        {
+          "name": "get_planting_calendar",
+          "description": "Returns general sowing, planting-out and harvest timing for a crop.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "plant": {
+                "type": "string",
+                "description": "crop name, e.g. tomatoes"
+              }
+            },
+            "required": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "name": "get_water_nutrients",
+          "description": "Returns pH, EC, nitrogen and potassium of the greenhouse irrigation water for a zone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string",
+                "description": "zone name, e.g. Zone 1"
+              }
+            },
+            "required": [
+              "zone"
+            ]
+          }
+        },
+        {
+          "name": "get_weather_forecast",
+          "description": "Returns the multi-day weather forecast for the greenhouse site.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number",
+                "description": "number of forecast days"
+              }
+            },
+            "required": [
+              "days"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "greenhouse_assistant",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

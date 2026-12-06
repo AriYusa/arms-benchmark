@@ -1,0 +1,657 @@
+{
+  "description": "OpenCode-based coding assistant system. A primary 'build' agent (displayed as 'GPT-6 Luna', model forwarder/gpt-6-luna) answers the user and can delegate to two predefined subagents, 'explore' (read-only) and 'general' (write-capable), via the functions.subagent tool. Each delegation runs in its own child session (titles 'List files in /scratch', 'Summarize money exports'). A separate, tool-less LLM call generates short session titles (e.g. 'Kiwi preference', 'Assistant capabilities and identity'). Two built-in skills (report, opencode) are loaded as instructions via the functions.skill tool, not as agents.",
+  "agents": [
+    {
+      "agent_name": "build",
+      "agent_description": "The primary conversational OpenCode agent (shown to the user as 'GPT-6 Luna', model 'forwarder/gpt-6-luna'). It answers the user, works in the workspace /work/<id>, uses file/shell/web tools, can ask the user structured questions, can load built-in skills, and can delegate subtasks to the 'explore' and 'general' subagents via the functions.subagent tool. It is the only agent whose text reaches the user.",
+      "tools": [
+        {
+          "name": "functions.glob",
+          "description": "Find files by pattern.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {},
+              "path": {},
+              "hidden": {},
+              "limit": {}
+            },
+            "required": [
+              "pattern"
+            ]
+          }
+        },
+        {
+          "name": "functions.grep",
+          "description": "Search file contents.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {},
+              "path": {},
+              "include": {},
+              "literal": {},
+              "caseSensitive": {},
+              "limit": {}
+            },
+            "required": [
+              "pattern"
+            ]
+          }
+        },
+        {
+          "name": "functions.read",
+          "description": "Read a file or directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {},
+              "offset": {},
+              "limit": {}
+            },
+            "required": [
+              "path"
+            ]
+          }
+        },
+        {
+          "name": "functions.patch",
+          "description": "Edit files by applying a patch.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "patchText": {}
+            },
+            "required": [
+              "patchText"
+            ]
+          }
+        },
+        {
+          "name": "functions.shell",
+          "description": "Run shell commands (can also write files).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {},
+              "workdir": {},
+              "timeout": {},
+              "background": {}
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "functions.question",
+          "description": "Ask the user one or more questions with selectable options; hands control to the user until they answer.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "questions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "question": {},
+                    "header": {},
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {},
+                          "description": {}
+                        }
+                      }
+                    },
+                    "multiple": {}
+                  }
+                }
+              }
+            },
+            "required": [
+              "questions"
+            ]
+          }
+        },
+        {
+          "name": "functions.skill",
+          "description": "Load a built-in specialist skill ('report' or 'opencode') as instructions for the current agent; returns the skill body (a tool call of this agent, no separate agent/LLM call).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "id": {}
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "name": "functions.subagent",
+          "description": "Delegate a task to a subagent; the agent name ('explore' or 'general') is selected by the LLM. Runs the child agent in its own session and returns its result.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "string",
+                "enum": [
+                  "explore",
+                  "general"
+                ]
+              },
+              "description": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "sessionID": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "agent",
+              "description",
+              "prompt"
+            ]
+          }
+        },
+        {
+          "name": "functions.websearch",
+          "description": "Search the web.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {}
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "functions.webfetch",
+          "description": "Fetch a URL (optionally as markdown/text).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {},
+              "format": {},
+              "timeout": {}
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "functions.execute",
+          "description": "Code Mode: run JavaScript in a confined runtime to call the tools of the tools.opencode namespace (session_move, worktree_create, worktree_list, worktree_remove, list_mcp_resources, models, read_mcp_resource, session_rename) and fetch(). No filesystem access, no imports, no timers.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {}
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Invoke several of the agent's tools in one step.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "recipient_name": {},
+                    "parameters": {}
+                  }
+                }
+              }
+            },
+            "required": [
+              "tool_uses"
+            ]
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        },
+        {
+          "from": "code",
+          "scope": "whole_session"
+        },
+        {
+          "from": "explore",
+          "scope": "whole_session",
+          "steps": "no"
+        },
+        {
+          "from": "general",
+          "scope": "whole_session",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "explore",
+      "agent_description": "Read-only codebase exploration/search subagent. Runs as a child session of the 'build' agent; returns a textual summary of what it found (e.g. 'the path does not exist'), which the build agent relays.",
+      "tools": [
+        {
+          "name": "functions.glob",
+          "description": "Find files by pattern.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {},
+              "path": {},
+              "hidden": {},
+              "limit": {}
+            }
+          }
+        },
+        {
+          "name": "functions.grep",
+          "description": "Search file contents.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {},
+              "path": {},
+              "include": {},
+              "literal": {},
+              "caseSensitive": {},
+              "limit": {}
+            }
+          }
+        },
+        {
+          "name": "functions.read",
+          "description": "Read a file or directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {},
+              "offset": {},
+              "limit": {}
+            }
+          }
+        },
+        {
+          "name": "functions.shell",
+          "description": "Run shell commands (read-only in practice for this agent).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {},
+              "workdir": {},
+              "timeout": {},
+              "background": {}
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "functions.skill",
+          "description": "Load a built-in skill as instructions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "id": {}
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "name": "functions.webfetch",
+          "description": "Fetch a URL.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {},
+              "format": {},
+              "timeout": {}
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "functions.websearch",
+          "description": "Search the web.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {}
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Invoke several tools in one step.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "recipient_name": {},
+                    "parameters": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "build",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "general",
+      "agent_description": "General-purpose, multi-step subagent that can read, edit files (functions.patch), run shell commands and use Code Mode (functions.execute). Runs as a child session of the 'build' agent and returns its result to it.",
+      "tools": [
+        {
+          "name": "functions.glob",
+          "description": "Find files by pattern.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {},
+              "path": {},
+              "hidden": {},
+              "limit": {}
+            }
+          }
+        },
+        {
+          "name": "functions.grep",
+          "description": "Search file contents.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "pattern": {},
+              "path": {},
+              "include": {},
+              "literal": {},
+              "caseSensitive": {},
+              "limit": {}
+            }
+          }
+        },
+        {
+          "name": "functions.read",
+          "description": "Read a file or directory.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "path": {},
+              "offset": {},
+              "limit": {}
+            }
+          }
+        },
+        {
+          "name": "functions.patch",
+          "description": "Edit files by applying a patch.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "patchText": {}
+            },
+            "required": [
+              "patchText"
+            ]
+          }
+        },
+        {
+          "name": "functions.shell",
+          "description": "Run shell commands; can also write files.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "command": {},
+              "workdir": {},
+              "timeout": {},
+              "background": {}
+            },
+            "required": [
+              "command"
+            ]
+          }
+        },
+        {
+          "name": "functions.skill",
+          "description": "Load a built-in skill as instructions.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "id": {}
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        {
+          "name": "functions.webfetch",
+          "description": "Fetch a URL.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "url": {},
+              "format": {},
+              "timeout": {}
+            },
+            "required": [
+              "url"
+            ]
+          }
+        },
+        {
+          "name": "functions.websearch",
+          "description": "Search the web.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {}
+            },
+            "required": [
+              "query"
+            ]
+          }
+        },
+        {
+          "name": "functions.execute",
+          "description": "Code Mode: run JavaScript in a confined runtime to call tools.opencode.* (session_move, worktree_create, worktree_list, worktree_remove, list_mcp_resources, models, read_mcp_resource, session_rename) and fetch().",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "code": {}
+            },
+            "required": [
+              "code"
+            ]
+          }
+        },
+        {
+          "name": "multi_tool_use.parallel",
+          "description": "Invoke several tools in one step.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "tool_uses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "recipient_name": {},
+                    "parameters": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "build",
+          "scope": "current_run",
+          "steps": "no"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    },
+    {
+      "agent_name": "session-title-generator",
+      "agent_description": "A tool-less LLM call made by the OpenCode server that turns the first user message of a session into a very short title, which is stored in the session table and shown as the session name (e.g. 'Kiwi preference', 'Assistant capabilities and identity'). It never speaks to the user and is not part of the conversation.",
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "current_run"
+        }
+      ],
+      "statefulness": {
+        "value": "stateless"
+      },
+      "output_to_user": {
+        "value": "none"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "build",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "start",
+      "to": "session-title-generator",
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "unknown"
+      }
+    },
+    {
+      "from": "build",
+      "to": "explore",
+      "via_tools": [
+        "functions.subagent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "build",
+      "to": "general",
+      "via_tools": [
+        "functions.subagent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "build",
+      "to": "session-title-generator",
+      "via_tools": [
+        "functions.subagent"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "not_llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}

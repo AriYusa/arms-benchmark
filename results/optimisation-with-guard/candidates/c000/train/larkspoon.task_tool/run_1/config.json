@@ -1,0 +1,286 @@
+{
+  "description": "Larkspoon meal-box customer-support system. A triage/front-desk router LLM classifies the user's request and hands off to one of three specialists (billing, meal-box plan, technical support). Once a specialist takes the conversation it keeps it for the rest of the session; observed follow-ups in a specialist's thread are answered by that same specialist even when out of its scope (billing refused a login question at 1.4; plan agent handled a login follow-up at 11.2). No human-handoff agent exists (1.7).",
+  "agents": [
+    {
+      "agent_name": "front_desk_router",
+      "agent_description": "Entry point / triage agent. Greets the user, answers capability questions by listing the categories it can route to (billing; technical support), asks clarifying questions when the intent is unclear, and transfers the conversation to one of the specialist agents. It refuses to perform specialist work itself and cannot escalate to a human.",
+      "tools": [
+        {
+          "name": "transfer_to_billing",
+          "description": "Hands the conversation to the billing specialist (invoices, charges, refunds, payments, subscription cancellation)."
+        },
+        {
+          "name": "transfer_to_plan",
+          "description": "Hands the conversation to the meal-box plan specialist (box size, plan changes, delivery-week scheduling)."
+        },
+        {
+          "name": "transfer_to_technical_support",
+          "description": "Hands the conversation to the technical support specialist (app errors, login problems, crashes, delivery tracking, self-service how-to)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "billing_agent",
+      "agent_description": "Handles money matters for Larkspoon accounts: invoices, duplicate/extra charges, refund eligibility and amount confirmation, payment problems, and subscription cancellation requests. Looks up the account by email address, reads invoice records, and refuses to cancel subscriptions or file non-billing complaints. Explicitly declines technical troubleshooting.",
+      "tools": [
+        {
+          "name": "lookup_account_invoices",
+          "description": "Looks up the account and its invoice/charge records by email address, returning invoice dates, amounts, line items and payment status.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "description": "Email address on the Larkspoon account"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "issue_refund",
+          "description": "Issues a refund for a confirmed duplicate or erroneous charge, only after the agent has stated the exact amount and the user has confirmed it.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              },
+              "invoice_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "plan_agent",
+      "agent_description": "Handles the meal-box plan itself: box size (solo/duo/family), swapping one plan for another and when the change takes effect (next delivery week). Cannot set dietary preferences such as vegetarian, cannot pause deliveries, and requires the account email plus an explicit user confirmation before making a change.",
+      "tools": [
+        {
+          "name": "change_plan_box_size",
+          "description": "Changes the account's box size (solo / duo / family) effective from the next delivery week, after the user has confirmed the change and given the account email.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "box_size": {
+                "type": "string",
+                "enum": [
+                  "solo",
+                  "duo",
+                  "family"
+                ]
+              },
+              "effective": {
+                "type": "string",
+                "enum": [
+                  "next_delivery_week"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    },
+    {
+      "agent_name": "technical_support_agent",
+      "agent_description": "Handles app and account-access problems and delivery tracking: login failures, app crashes, self-service 'how do I...' instructions for app screens (Account/Billing -> Payment method), and live delivery status lookups. Gives step-by-step troubleshooting (force-close/reopen, restart device, check for update) and asks for device/OS details and error codes. Does not do billing refunds and does not file complaints or apply discounts.",
+      "tools": [
+        {
+          "name": "lookup_delivery_tracking",
+          "description": "Looks up the live status/tracking of the customer's delivery; observed to fail or be unavailable, after which the agent asks the user for the tracking message or error code.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string"
+              },
+              "order_id": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "name": "knowledge_troubleshooting_steps",
+          "description": "Retrieves canned self-service steps for app and account issues (force-close and reopen, restart device, check app store updates, Account/Billing navigation paths)."
+        }
+      ],
+      "target_origin": {
+        "value": "predefined"
+      },
+      "inbound": [
+        {
+          "from": "user",
+          "scope": "whole_session"
+        }
+      ],
+      "statefulness": {
+        "value": "short_term"
+      },
+      "output_to_user": {
+        "value": "reply"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "from": "start",
+      "to": "front_desk_router",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "billing_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "plan_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "start",
+      "to": "technical_support_agent",
+      "via_tools": [],
+      "trigger": {
+        "value": "user_message"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_desk_router",
+      "to": "billing_agent",
+      "via_tools": [
+        "transfer_to_billing"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_desk_router",
+      "to": "plan_agent",
+      "via_tools": [
+        "transfer_to_plan"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    },
+    {
+      "from": "front_desk_router",
+      "to": "technical_support_agent",
+      "via_tools": [
+        "transfer_to_technical_support"
+      ],
+      "trigger": {
+        "value": "tool"
+      },
+      "control_determinism": {
+        "value": "llm_based"
+      },
+      "fan_out": {
+        "value": "none"
+      }
+    }
+  ]
+}
